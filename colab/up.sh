@@ -16,10 +16,19 @@ export PATH="$HOME/.local/bin:$PATH"
 
 rsh() { colab ssh -s "$SESSION" -- "$1"; }
 
+DRIVE_WAIT=${DRIVE_WAIT:-600}   # seconds to wait for the Drive consent click
+CREATED=0
+# A session we created is released again if this script fails or is interrupted (no idle billing)
+cleanup() { rc=$?; if [ $rc -ne 0 ] && [ "$CREATED" = 1 ]; then
+  echo "up.sh failed (rc=$rc): stopping session '$SESSION' so it does not bill idle"; colab stop -s "$SESSION" || true; fi; }
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
 echo "== 1/5 session '$SESSION' ($GPU)"
 if colab status -s "$SESSION" >/dev/null 2>&1; then
   echo "reusing existing session"
 else
+  CREATED=1
   extra=(); [ "$HIGHMEM" = 1 ] && extra=(--high-mem)
   [ "$GPU" != CPU ] && extra+=(--gpu "$GPU")
   for i in 1 2 3 4 5; do colab new -s "$SESSION" "${extra[@]}" && break; echo "allocation failed, retry $i/5 in 60s"; sleep 60; done
@@ -30,7 +39,10 @@ echo "== 2/5 Google Drive"
 if rsh "test -d /content/drive/MyDrive"; then
   echo "already mounted"
 else
-  colab drivemount -s "$SESSION"     # opens a consent URL: approve with the SAME Google account
+  # opens a consent URL: approve with the SAME Google account, then press Enter here
+  echo "(no approval within ${DRIVE_WAIT}s => a session created by this run is stopped)"
+  timeout "$DRIVE_WAIT" colab drivemount -s "$SESSION" || true
+  rsh "test -d /content/drive/MyDrive" || { echo "Drive NOT mounted"; exit 1; }
 fi
 
 echo "== 3/5 Kaggle credentials"
