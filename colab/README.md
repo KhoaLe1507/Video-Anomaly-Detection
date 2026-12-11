@@ -32,8 +32,9 @@ cd /content/Video-Anomaly-Detection
 python colab/smoke_test.py                                            # GPU test, no data needed
 tmux new -s data 'bash colab/setup_data.sh 2>&1 | tee data_setup.log'  # FIRST TIME ONLY (~1-1.5 h)
 python -m src.preflight --mode checks                                 # needs the cache
-tmux new -s train 'python -m src.train --config configs/r2plus1d_colab_a100.yaml'
-python -m src.train --config configs/r2plus1d_colab_a100.yaml --resume   # after a reset
+bash colab/train.sh quick                                            # ~10 min real-data test run
+bash colab/train.sh full                                             # full run; auto --resume after a reset
+tmux attach -t train                                                 # watch (detach: Ctrl-b d)
 ```
 Always train inside `tmux`: the SSH link can drop (Colab proxy tokens last 1 h); reconnect and `tmux attach`.
 Single GPU, so plain `python -m ...` replaces `torchrun --nproc_per_node=2`.
