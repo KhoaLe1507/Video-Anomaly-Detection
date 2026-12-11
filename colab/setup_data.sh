@@ -14,12 +14,13 @@ W=$(nproc)
 [ -d /content/drive/MyDrive ] || { echo "Drive not mounted: run 'colab drivemount -s vad' from WSL first"; exit 1; }
 
 # Kaggle credentials: /root/.kaggle (uploaded by up.sh) or Drive VAD/secrets/
-if ! ls /root/.kaggle/kaggle.json /root/.kaggle/access_token >/dev/null 2>&1; then
+has_token() { [ -f /root/.kaggle/kaggle.json ] || [ -f /root/.kaggle/access_token ]; }
+if ! has_token; then
   for f in kaggle.json access_token; do
     [ -f "$DRIVE/secrets/$f" ] && mkdir -p /root/.kaggle && cp "$DRIVE/secrets/$f" /root/.kaggle/ && chmod 600 /root/.kaggle/$f
   done
 fi
-ls /root/.kaggle/kaggle.json /root/.kaggle/access_token 2>/dev/null || { echo "No Kaggle token (put kaggle.json in ~/.kaggle on your PC, or in Drive VAD/secrets/)"; exit 1; }
+has_token || { echo "No Kaggle token (put kaggle.json in ~/.kaggle on your PC, or in Drive VAD/secrets/)"; exit 1; }
 
 pip install -q -U "kaggle>=1.7.4"   # new-style tokens (~/.kaggle/access_token) need a recent client
 python -c "import kaggle" && echo "kaggle client ok"
