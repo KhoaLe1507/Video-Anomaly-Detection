@@ -21,6 +21,9 @@ if ! ls /root/.kaggle/kaggle.json /root/.kaggle/access_token >/dev/null 2>&1; th
 fi
 ls /root/.kaggle/kaggle.json /root/.kaggle/access_token 2>/dev/null || { echo "No Kaggle token (put kaggle.json in ~/.kaggle on your PC, or in Drive VAD/secrets/)"; exit 1; }
 
+pip install -q -U "kaggle>=1.7.4"   # new-style tokens (~/.kaggle/access_token) need a recent client
+python -c "import kaggle" && echo "kaggle client ok"
+
 df -h /content | tail -1
 echo "== download + verify + extract (resumable)"
 python tools/download_dota.py --root data/DoTA
