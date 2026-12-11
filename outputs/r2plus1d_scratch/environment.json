@@ -1,0 +1,48 @@
+{
+ "torch": "2.14.0+cu130",
+ "cuda": "13.0",
+ "cudnn": 92400,
+ "gpus": [
+  {
+   "name": "NVIDIA GeForce RTX 5060 Ti",
+   "capability": [
+    12,
+    0
+   ],
+   "total_mem_gib": 15.48
+  },
+  {
+   "name": "NVIDIA GeForce RTX 5060 Ti",
+   "capability": [
+    12,
+    0
+   ],
+   "total_mem_gib": 15.48
+  }
+ ],
+ "torchvision": "0.29.0+cu130",
+ "sklearn": "1.9.1",
+ "numpy": "2.5.3",
+ "python": "3.12.14",
+ "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+ "driver": "595.99.02",
+ "cpu_count": 32,
+ "world_size": 2,
+ "ddp": true,
+ "params_total": 31301151,
+ "params_trainable": 31301151,
+ "global_batch": 128,
+ "lr_scaled": 0.0006,
+ "steps_per_epoch": 2351,
+ "train_windows": 300970,
+ "val_windows": 33938,
+ "test_windows": 142747,
+ "train_videos": 2947,
+ "val_videos": 328,
+ "test_videos": 1402,
+ "train_pos_rate": 0.32503904043592385,
+ "class_weights": [
+  0.7407835721969604,
+  1.5382767915725708
+ ]
+}

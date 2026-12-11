@@ -1,0 +1,7 @@
+{
+ "status": "completed",
+ "global_step": 55257,
+ "epoch": 4800.065151001018,
+ "training_hours": 2.6327186708980137,
+ "peak_gpu_mem_gib": 4.7411274909973145
+}

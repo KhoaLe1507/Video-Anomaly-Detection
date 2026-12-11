@@ -1,0 +1,54 @@
+experiment: r2plus1d_scratch
+output_dir: outputs/r2plus1d_scratch
+data:
+  cache_dir: data/DoTA/cache_128
+  official_dir: data/DoTA/dataset
+  val_fraction: 0.1
+  num_frames: 8
+  frame_stride: 1
+  input_size: 112
+  pad_mode: replicate_first
+  crop_scale:
+  - 0.5
+  - 1.0
+  crop_ratio:
+  - 0.75
+  - 1.3333
+  hflip: 0.5
+  color_jitter: 0.2
+  num_workers: 10
+  samples_per_epoch: null
+model:
+  name: r2plus1d_18
+  pretrained: false
+  num_classes: 2
+train:
+  optimizer: adamw
+  learning_rate: 0.0003
+  lr_ref_batch: 64
+  weight_decay: 0.01
+  scheduler: cosine
+  warmup_epochs: 2
+  epochs: 30
+  batch_size_per_gpu: 64
+  gradient_accumulation: 1
+  mixed_precision: bf16
+  gradient_clip_norm: 1.0
+  class_weighting: inverse_frequency
+  label_smoothing: 0.0
+  seed: 42
+  early_stopping_patience: 0
+  checkpoint_metric: validation_auc
+  max_training_hours: 24.0
+  reserve_hours: 1.0
+  channels_last: true
+  compile: false
+logging:
+  step_log_interval: 50
+  gpu_log_interval_s: 30
+  last_ckpt_interval_steps: 1000
+  periodic_every_epochs: 5
+  periodic_keep: 3
+eval:
+  primary_frame_set: simpletad
+  batch_size_per_gpu: 128

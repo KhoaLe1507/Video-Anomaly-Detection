@@ -1,0 +1,36 @@
+# TASK2 Phase 1b: short fixed-recipe fine-tune ("probe") from each MAE milestone + one V1 probe (random init).
+# Identical for every probe; only --init differs. Metrics + val predictions only, no weights saved. Test is never read.
+experiment: videomae_s_probe
+output_dir: outputs/videomae_s_mae/probes
+
+data:
+  cache_dir: data/DoTA/cache_128
+  official_dir: data/DoTA/dataset
+  val_fraction: 0.10
+  num_frames: 16
+  frame_stride: 1
+  input_size: 112
+  crop_scale: [0.5, 1.0]
+  hflip: 0.5
+  num_workers: 10
+
+model:
+  arch: vit_s
+  patch: 16
+  tubelet: 2
+
+train:
+  samples: 1200000            # fixed probe length (~4 passes over ~301k train windows, ~35 min at 590 clips/s); half of Phase 2 length
+  batch_size_per_gpu: 64
+  eval_batch_per_gpu: 128
+  lr: 1.0e-3                  # Simple-TAD fine-tune lr
+  min_lr: 1.0e-6
+  warmup_frac: 0.1
+  layer_decay: 0.6            # Simple-TAD, for MAE-initialized encoders
+  layer_decay_random_init: 1.0  # V1: layer decay would freeze random low layers (0.6^13 ~ 1e-3); standard from-scratch ViT uses none
+  drop_path: 0.1              # probe is short; full Phase 2 uses 0.2 + RandAug
+  weight_decay: 0.05
+  betas: [0.9, 0.999]
+  grad_clip: 5.0
+  seed: 42
+  eval_fracs: [0.5, 1.0]

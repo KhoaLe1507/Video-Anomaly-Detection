@@ -1,0 +1,10 @@
+Warning: Looks like you're using an outdated `kaggle` version (installed: 2.2.4), please consider upgrading to the latest version (2.2.5)
+torch==2.14.0+cu130
+torchvision==0.29.0+cu130
+numpy==2.5.3
+pandas==3.0.6
+scikit-learn==1.9.1
+matplotlib==3.11.2
+PyYAML==6.0.3
+pillow==12.3.0
+kaggle==2.2.4

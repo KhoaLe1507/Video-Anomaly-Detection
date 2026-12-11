@@ -1,0 +1,7 @@
+{
+ "status": "bench",
+ "global_step": 300,
+ "epoch": 26.060400407193757,
+ "training_hours": 0.01845769829220242,
+ "peak_gpu_mem_gib": 4.7389912605285645
+}

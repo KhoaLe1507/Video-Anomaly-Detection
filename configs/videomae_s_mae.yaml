@@ -1,0 +1,44 @@
+# TASK2 Phase 1: VideoMAE ViT-S MAE pretraining FROM SCRATCH on DoTA-train (no labels, no pretrained weights).
+experiment: videomae_s_mae_phase1
+output_dir: outputs/videomae_s_mae/mae
+
+data:
+  cache_dir: data/DoTA/cache_128
+  official_dir: data/DoTA/dataset
+  val_fraction: 0.10            # same seed-42 split as TASK.md (checked in preflight)
+  num_frames: 16
+  frame_stride: 1               # 10 FPS
+  input_size: 112
+  crop_scale: [0.4, 1.0]        # temporally consistent random resized crop (GPU)
+  crop_ratio: [0.75, 1.3333]
+  hflip: 0.5
+  num_workers: 10               # per GPU process
+
+model:
+  arch: vit_s
+  patch: 16
+  tubelet: 2
+  decoder_depth: 4
+  mask_ratio: 0.9               # tube masking (VideoMAE from-scratch setting)
+  norm_pix_target: true
+
+train:
+  epochs: 4800                  # set from preflight (TASK2 rule: 4800 if it fits in <= ~15 h, else 3200)
+  milestones: [800, 1600, 2400, 3200, 4800]
+  batch_size_per_gpu: 128
+  base_lr: 1.5e-4               # VideoMAE: lr = base_lr * global_batch / 256
+  min_lr: 1.0e-5
+  warmup_epochs: 40
+  weight_decay: 0.05
+  betas: [0.9, 0.95]
+  grad_clip: 5.0                # safety only; grad norm is logged
+  mixed_precision: bf16
+  seed: 42
+  max_training_hours: 16.0      # hard stop (Phase 1 share of the 48 h budget)
+
+logging:
+  step_log_interval: 50
+  eval_every_epochs: 200        # recon loss on fixed train/val clips + normal-vs-accident clips + mask-ratio sweep
+  viz_every_epochs: 400         # reconstruction grids + PCA feature maps (also at every milestone)
+  last_ckpt_minutes: 15
+  gpu_log_interval_s: 30

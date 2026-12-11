@@ -1,0 +1,4 @@
+2026-11-24 01:28:38,868 INFO params total 24.03M encoder 21.88M | global batch 256 | 11.51 steps/epoch | total 55257 steps | lr 1.50e-04
+2026-11-24 01:29:05,499 INFO [eval ep 10] train_fixed 0.9904 val 0.9913 normal 0.9899 accident 0.9937
+2026-11-24 01:29:32,260 INFO [eval ep 20] train_fixed 0.9575 val 0.9607 normal 0.9592 accident 0.9631
+2026-11-24 01:29:45,635 INFO done: step 300, epoch 26.1, 0.02 h

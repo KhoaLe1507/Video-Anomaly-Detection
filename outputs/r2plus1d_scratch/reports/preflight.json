@@ -1,0 +1,200 @@
+{
+ "checks": {
+  "env": {
+   "torch": "2.14.0+cu130",
+   "cuda": "13.0",
+   "cudnn": 92400,
+   "gpus": [
+    {
+     "name": "NVIDIA GeForce RTX 5060 Ti",
+     "capability": [
+      12,
+      0
+     ],
+     "total_mem_gib": 15.48
+    },
+    {
+     "name": "NVIDIA GeForce RTX 5060 Ti",
+     "capability": [
+      12,
+      0
+     ],
+     "total_mem_gib": 15.48
+    }
+   ],
+   "torchvision": "0.29.0+cu130",
+   "sklearn": "1.9.1",
+   "numpy": "2.5.3",
+   "python": "3.12.14",
+   "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+   "driver": "595.99.02",
+   "cpu_count": 32
+  },
+  "cuda_matmul_bf16_ok": true,
+  "model": {
+   "params_total": 31301151,
+   "params_trainable": 31301151,
+   "conv_layers_differing_between_seeds": 39,
+   "hub_checkpoint_dir_unchanged": true,
+   "stem_conv_weight_std": 0.030312461778521538,
+   "bn_weights_all_one": true,
+   "note": "weights=None; different seeds give different weights; BN at default init -> random initialization"
+  },
+  "forward_backward": {
+   "output_shape": [
+    4,
+    2
+   ],
+   "loss": 0.9704223275184631,
+   "params_without_grad": [],
+   "first_layer_grad_norm": 70.8485107421875,
+   "fc_grad_norm": 8.634512901306152
+  },
+  "forward_16_frames_shape": [
+   2,
+   2
+  ],
+  "dataloader": {
+   "train_windows": 300970,
+   "val_windows": 33938,
+   "videos": {
+    "train": 2947,
+    "val": 328,
+    "test": 1402
+   },
+   "sample_shape": [
+    3,
+    8,
+    112,
+    112
+   ],
+   "dtype": "torch.uint8",
+   "target_matches_official_label": true,
+   "first_window_indices(t=0)": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "window_indices(t=20)": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "train_pos_rate": 0.32503904043592385,
+   "val_pos_rate": 0.34156402852260004,
+   "train_val_video_overlap": 0,
+   "test_in_trainval": 0,
+   "label_mismatches_in_2000": 0,
+   "cpu_loader_clips_per_s_1proc_10workers": 2724.2
+  },
+  "overfit_64": {
+   "loss_first": 0.9477876424789429,
+   "loss_step50": 0.00010509392450330779,
+   "loss_last": 4.0721944969845936e-05,
+   "train_acc_eval_mode": 1.0,
+   "passed": true
+  },
+  "recorded": "2026-11-20 14:21:32"
+ },
+ "bench_w2_bs64_T8_S112": {
+  "world": 2,
+  "bs_per_gpu": 64,
+  "global_batch": 128,
+  "num_frames": 8,
+  "input_size": 112,
+  "workers_per_gpu": 12,
+  "compile": false,
+  "timed_steps": 250,
+  "warmup_steps": 50,
+  "s_per_step": 0.44437044811248777,
+  "clips_per_s_global": 288.0479576076538,
+  "data_wait_frac_rank0": 0.0001249452236589789,
+  "peak_alloc_gib": 9.05795955657959,
+  "peak_reserved_gib": 9.80078125,
+  "loss_last": 0.5258742570877075,
+  "peak_alloc_gib_all_ranks": [
+   9.05795955657959,
+   9.05795955657959
+  ],
+  "recorded": "2026-11-20 14:24:27"
+ },
+ "bench_w2_bs64_T8_S112_compile": {
+  "world": 2,
+  "bs_per_gpu": 64,
+  "global_batch": 128,
+  "num_frames": 8,
+  "input_size": 112,
+  "workers_per_gpu": 12,
+  "compile": true,
+  "timed_steps": 250,
+  "warmup_steps": 60,
+  "s_per_step": 0.4286781072616577,
+  "clips_per_s_global": 298.5923419734402,
+  "data_wait_frac_rank0": 0.00013010410475202452,
+  "peak_alloc_gib": 9.082898139953613,
+  "peak_reserved_gib": 10.23046875,
+  "loss_last": 0.44290709495544434,
+  "peak_alloc_gib_all_ranks": [
+   9.082898139953613,
+   9.082898139953613
+  ],
+  "recorded": "2026-11-20 14:27:31"
+ },
+ "bench_w2_bs96_T8_S112": {
+  "world": 2,
+  "bs_per_gpu": 96,
+  "global_batch": 192,
+  "num_frames": 8,
+  "input_size": 112,
+  "workers_per_gpu": 12,
+  "compile": false,
+  "timed_steps": 250,
+  "warmup_steps": 50,
+  "s_per_step": 0.6817651052474976,
+  "clips_per_s_global": 281.62192303799304,
+  "data_wait_frac_rank0": 7.451573928313399e-05,
+  "peak_alloc_gib": 12.149511337280273,
+  "peak_reserved_gib": 13.541015625,
+  "loss_last": 0.5401166677474976,
+  "peak_alloc_gib_all_ranks": [
+   12.149511337280273,
+   13.374648571014404
+  ],
+  "recorded": "2026-11-20 14:31:19"
+ },
+ "schedule_decision": {
+  "chosen": {
+   "bs_per_gpu": 64,
+   "world": 2,
+   "global_batch": 128,
+   "compile": false,
+   "grad_accum": 1,
+   "epochs": 30,
+   "lr": 0.0006
+  },
+  "measured_clips_per_s": 288.0479576076538,
+  "peak_alloc_gib": 9.05795955657959,
+  "est_epoch_min": 18.4,
+  "est_total_h_30ep": 9.21,
+  "budget_h": 24,
+  "reserve_h": 1,
+  "rationale": "bs96 slower (282/s), bs128 OOM, compile only +3.6% -> eager bs64. 30 epochs (~9.3h) fit 24h budget; early stopping on val AUC (patience 6).",
+  "recorded": "2026-11-20 14:31:35"
+ },
+ "bench_w2_bs128_T8_S112": {
+  "world": 2,
+  "bs_per_gpu": 128,
+  "result": "CUDA OutOfMemoryError (tried to allocate 222 MiB; 14.71 GiB allocated by PyTorch of 15.48 GiB capacity)",
+  "recorded": "2026-11-20 ~14:25 (added post hoc from console output)"
+ }
+}

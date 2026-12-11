@@ -1,0 +1,124 @@
+{
+ "param_counts": {
+  "vit_s_112_p16": {
+   "tokens": 392,
+   "mae_total_M": 24.035,
+   "encoder_M": 21.884,
+   "classifier_M": 21.885
+  },
+  "vit_s_112_p8": {
+   "tokens": 1568,
+   "mae_total_M": 23.37,
+   "encoder_M": 21.441,
+   "classifier_M": 21.443
+  },
+  "vit_s_224_p16": {
+   "tokens": 1568,
+   "mae_total_M": 24.035,
+   "encoder_M": 21.884,
+   "classifier_M": 21.885
+  },
+  "vit_b_112_p16": {
+   "tokens": 392,
+   "mae_total_M": 94.222,
+   "encoder_M": 86.235,
+   "classifier_M": 86.238
+  }
+ },
+ "split_check": {
+  "train": 2947,
+  "val": 328,
+  "test": 1402,
+  "identical_to_r2plus1d_run": true
+ },
+ "checks": {
+  "mask_ratio": 0.898,
+  "mask_tube_ok": true,
+  "patchify_order_ok": true,
+  "overfit_loss_first": 1.2065,
+  "overfit_loss_last": 0.2453,
+  "overfit_ok": true
+ },
+ "gpu_bench_synthetic_1gpu": {
+  "vit_s_112_p16": {
+   "mae": {
+    "batch": 128,
+    "clips_per_s_1gpu": 953.0,
+    "peak_gib": 4.64
+   },
+   "finetune": {
+    "batch": 64,
+    "clips_per_s_1gpu": 316.2,
+    "peak_gib": 4.94
+   }
+  },
+  "vit_s_112_p8": {
+   "mae": {
+    "batch": 64,
+    "clips_per_s_1gpu": 304.6,
+    "peak_gib": 5.85
+   },
+   "finetune": {
+    "batch": 16,
+    "clips_per_s_1gpu": 70.6,
+    "peak_gib": 4.71
+   }
+  },
+  "vit_s_224_p16": {
+   "mae": {
+    "batch": 64,
+    "clips_per_s_1gpu": 217.2,
+    "peak_gib": 8.8
+   },
+   "finetune": {
+    "batch": 16,
+    "clips_per_s_1gpu": 66.1,
+    "peak_gib": 5.33
+   }
+  },
+  "vit_b_112_p16": {
+   "mae": {
+    "batch": 64,
+    "clips_per_s_1gpu": 401.9,
+    "peak_gib": 4.85
+   },
+   "finetune": {
+    "batch": 32,
+    "clips_per_s_1gpu": 114.3,
+    "peak_gib": 6.37
+   }
+  }
+ },
+ "loader_cache128_w8": {
+  "clips_per_s": 2142.4,
+  "batch": 128,
+  "workers": 8
+ },
+ "loader_cache128_w14": {
+  "clips_per_s": 2807.5,
+  "batch": 128,
+  "workers": 14
+ },
+ "jpeg224_cpu_w16": {
+  "clips_per_s": 166.9,
+  "note": "cold-ish page cache; 16 frames/clip, PIL draft + resize"
+ },
+ "e2e_ddp2_bench": {
+  "config": "vit_s 16x112 p16 mask0.9, global batch 256",
+  "clips_per_s_global_train": 1550,
+  "note": "300 steps incl. eval/viz every 10 ep; train-only intervals 1545-1566 clips/s",
+  "logs": "outputs/videomae_s_mae/mae_bench/logs"
+ },
+ "phase1_schedule_decision": {
+  "epochs": 4800,
+  "rule": "4800 if <= ~15 h (TASK2 sec.5)",
+  "estimated_hours": 2.74,
+  "milestones": [
+   800,
+   1600,
+   2400,
+   3200,
+   4800
+  ]
+ }
+}

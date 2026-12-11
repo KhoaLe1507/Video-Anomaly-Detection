@@ -1,0 +1,896 @@
+{
+ "source": "Kaggle mirror uom200399g/dota-dataset (third-party re-upload of official 10FPS frames)",
+ "official_reference": "github.com/MoonBlvd/Detection-of-Traffic-Anomaly dataset/ (annotations zip, metadata_*.json, *_split.txt)",
+ "frames_dir": "/home/huynhvien/projects/VideoAnomaly/data/DoTA/dota/frames",
+ "validated_at": "2026-11-20 12:59:40",
+ "split": {
+  "train": 3275,
+  "test": 1402,
+  "train_unique": 3275,
+  "test_unique": 1402,
+  "overlap": 0,
+  "meta_train": 3275,
+  "meta_test": 1402,
+  "split_equals_metadata": true
+ },
+ "annotations": {
+  "videos": 4677,
+  "expected_frames": 477650,
+  "anomaly_frames": 156728,
+  "videos_with_invalid_anomaly_bounds": [
+   "gXezhrOijmQ_004598"
+  ],
+  "num_frames_equals_end_minus_start_plus1": 4676,
+  "classes": [
+   [
+    "ego: turning",
+    951
+   ],
+   [
+    "other: turning",
+    745
+   ],
+   [
+    "ego: lateral",
+    478
+   ],
+   [
+    "ego: moving_ahead_or_waiting",
+    417
+   ],
+   [
+    "ego: oncoming",
+    371
+   ],
+   [
+    "other: lateral",
+    248
+   ],
+   [
+    "other: moving_ahead_or_waiting",
+    246
+   ],
+   [
+    "other: leave_to_right",
+    218
+   ],
+   [
+    "other: leave_to_left",
+    191
+   ],
+   [
+    "ego: leave_to_left",
+    179
+   ],
+   [
+    "ego: leave_to_right",
+    144
+   ],
+   [
+    "other: oncoming",
+    107
+   ],
+   [
+    "other: pedestrian",
+    56
+   ],
+   [
+    "other: start_stop_or_stationary",
+    51
+   ],
+   [
+    "ego: obstacle",
+    48
+   ],
+   [
+    "ego: unknown",
+    48
+   ],
+   [
+    "other: obstacle",
+    47
+   ],
+   [
+    "ego: pedestrian",
+    44
+   ],
+   [
+    "other: unknown",
+    44
+   ],
+   [
+    "ego: start_stop_or_stationary",
+    44
+   ]
+  ]
+ },
+ "folders": {
+  "present": 4880,
+  "missing_official": [],
+  "extra_not_official": [
+   "0RJPQ_97dcs_001811",
+   "0qfbmt4G8Rw_000072",
+   "0qfbmt4G8Rw_001953",
+   "0qfbmt4G8Rw_002073",
+   "0qfbmt4G8Rw_004848",
+   "0z7J7rOpTic_000552",
+   "0z7J7rOpTic_001496",
+   "0z7J7rOpTic_002257",
+   "1u69z-wsDIc_002249",
+   "1u69z-wsDIc_002349",
+   "1u69z-wsDIc_005429",
+   "2TmFM9p1KF8_002381",
+   "2TmFM9p1KF8_002770",
+   "3Sqeb-l1RPA_003007",
+   "3sGShQb_HwU_001927",
+   "3u_CIo9IaWo_005235",
+   "4K_6s1n6BpU_000051",
+   "4K_6s1n6BpU_002680",
+   "5vKPYV5w6pw_001618",
+   "6E2N9ld0eHg_005199",
+   "88LcRU7uEFE_001588",
+   "88LcRU7uEFE_003727",
+   "D_pyFV4nKd4_005293",
+   "DyzL2sahobA_004130",
+   "HaC3LrJiTmQ_003257",
+   "Hx8FMhmdOQU_002225",
+   "IFhWIS-Gwps_000793",
+   "Izf9l3VWQuo_005126",
+   "JkYzYrJpSoQ_005738",
+   "K1r3m5OrmB4_001920",
+   "L334aqEJxys_000073",
+   "LbKd5Ho0wDM_000021",
+   "Nc9SDBksPPA_001673",
+   "O9uvBFovKj8_001247",
+   "O9uvBFovKj8_005575",
+   "PYL3JcSsS6o_002288",
+   "PfJ2CudpCgE_005436",
+   "Q7VBPeGwJWw_001271",
+   "QeuzUfHIWYU_001877",
+   "RASKiMoxhOE_000821",
+   "RASKiMoxhOE_003683",
+   "RASKiMoxhOE_003766",
+   "RASKiMoxhOE_005252",
+   "Rrcjy5t8b20_000051",
+   "Rrcjy5t8b20_000788",
+   "Rrcjy5t8b20_001272",
+   "Rrcjy5t8b20_001570",
+   "Rrcjy5t8b20_002463",
+   "Rrcjy5t8b20_004426",
+   "Sihe6aeyLHg_001468",
+   "Sihe6aeyLHg_001680",
+   "T7TkJVmGyts_003833",
+   "T89zSiaMNgM_001830",
+   "T89zSiaMNgM_003952",
+   "T89zSiaMNgM_004194",
+   "TlBhM9Xbr2o_001386",
+   "TlBhM9Xbr2o_002052",
+   "TlBhM9Xbr2o_004560",
+   "Tsl84N96WM8_000681",
+   "Tsl84N96WM8_002821",
+   "Tsl84N96WM8_002961",
+   "Tsl84N96WM8_004057",
+   "UKBuDqU8qTM_002419",
+   "UKBuDqU8qTM_004429",
+   "UKBuDqU8qTM_005430",
+   "UOjQsfDXjO0_002296",
+   "UbDCiQVuzPY_003982",
+   "UjkeNSr2dXQ_004215",
+   "V3--0ubJkNE_000782",
+   "V3--0ubJkNE_001065",
+   "V3--0ubJkNE_005390",
+   "V3--0ubJkNE_005611",
+   "Vtpe3HAIEm4_003915",
+   "Vtpe3HAIEm4_004156",
+   "Vtpe3HAIEm4_005460",
+   "VxWJchENocA_000400",
+   "VxWJchENocA_000486",
+   "VxWJchENocA_002928",
+   "W6YrlYyWguc_002666",
+   "W6YrlYyWguc_003136",
+   "W6YrlYyWguc_004897",
+   "WWyeuvpHmfc_000937",
+   "WWyeuvpHmfc_002932",
+   "WWyeuvpHmfc_003736",
+   "X8VgGb1fJDU_002694",
+   "X8VgGb1fJDU_003266",
+   "Y4rb2_HaBdQ_000132",
+   "Y4rb2_HaBdQ_002528",
+   "Y4rb2_HaBdQ_002608",
+   "Y4rb2_HaBdQ_003342",
+   "Y4rb2_HaBdQ_003657",
+   "Y4rb2_HaBdQ_004248",
+   "Y4rb2_HaBdQ_004341",
+   "Y4rb2_HaBdQ_004402",
+   "YBEYOS3A3Ic_000285",
+   "YBEYOS3A3Ic_001319",
+   "YBEYOS3A3Ic_003638",
+   "YBEYOS3A3Ic_003826",
+   "YBEYOS3A3Ic_004119",
+   "YBEYOS3A3Ic_004385",
+   "YBEYOS3A3Ic_005000",
+   "ZIts2XH28SA_004154",
+   "ZIts2XH28SA_004274",
+   "Zpo0kwg1XEQ_001218",
+   "Zpo0kwg1XEQ_002131",
+   "Zpo0kwg1XEQ_003787",
+   "Zpo0kwg1XEQ_003872",
+   "Zpo0kwg1XEQ_004197",
+   "a_VxrUq9PmA_002217",
+   "bI9JzQSrEGo_002809",
+   "dZG1VKsgs60_003715",
+   "h55PiQMnlJY_001623",
+   "h55PiQMnlJY_004643",
+   "ha-IeID24As_005106",
+   "hdOtS-BpUPY_005130",
+   "hdOtS-BpUPY_005313",
+   "jv7vz_55H8M_002814",
+   "kVhgFPPG-wo_004996",
+   "kjVywUi1WK4_002431",
+   "kjVywUi1WK4_002546",
+   "kjVywUi1WK4_003388",
+   "kjVywUi1WK4_004534",
+   "kld-iYpdjyo_002233",
+   "kld-iYpdjyo_003847",
+   "kld-iYpdjyo_005066",
+   "krPRThe7R4g_004085",
+   "l1XbmdmGr0Q_001095",
+   "l1XbmdmGr0Q_001834",
+   "l1XbmdmGr0Q_002197",
+   "l1XbmdmGr0Q_002818",
+   "l1XbmdmGr0Q_003584",
+   "l1XbmdmGr0Q_003805",
+   "lKMwX4nA64k_000576",
+   "lKMwX4nA64k_000898",
+   "lKMwX4nA64k_002193",
+   "lKMwX4nA64k_002849",
+   "lKMwX4nA64k_004014",
+   "lKMwX4nA64k_004117",
+   "lKMwX4nA64k_005512",
+   "lKMwX4nA64k_005782",
+   "lKMwX4nA64k_006013",
+   "lmykriTbncM_000271",
+   "lmykriTbncM_001573",
+   "nHvTqyRntbY_000323",
+   "nHvTqyRntbY_000722",
+   "nHvTqyRntbY_003317",
+   "nHvTqyRntbY_004956",
+   "p-fBcE77G4c_001235",
+   "p-fBcE77G4c_001578",
+   "p-fBcE77G4c_003930",
+   "p8q77QzOdUs_000431",
+   "p8q77QzOdUs_005120",
+   "pQdl0apLT70_001030",
+   "pQdl0apLT70_003574",
+   "pWZSG2cUdEo_000465",
+   "pWZSG2cUdEo_002102",
+   "qzMjfBx1KI0_001876",
+   "qzMjfBx1KI0_003180",
+   "r6_ZhT7rmhM_003481",
+   "sdqIDbZJfy0_005325",
+   "t4Cvbdtebk0_002054",
+   "t4Cvbdtebk0_005584",
+   "t_bCDlNOhJc_002593",
+   "t_bCDlNOhJc_004265",
+   "t_bCDlNOhJc_004666",
+   "u33fdjUY_Iw_001875",
+   "u33fdjUY_Iw_002768",
+   "u33fdjUY_Iw_003705",
+   "u33fdjUY_Iw_006382",
+   "uFwnmh0GpBo_003337",
+   "uFwnmh0GpBo_003597",
+   "uFwnmh0GpBo_003707",
+   "uO2zGO5ydBc_000459",
+   "uO2zGO5ydBc_000611",
+   "uO2zGO5ydBc_005128",
+   "ujVRDgGVzlQ_000051",
+   "ujVRDgGVzlQ_004781",
+   "vZSr9dhRxlE_000480",
+   "vZSr9dhRxlE_002236",
+   "vZSr9dhRxlE_002552",
+   "xToi8YVZM8o_001400",
+   "xToi8YVZM8o_003842",
+   "xToi8YVZM8o_004451",
+   "xToi8YVZM8o_004551",
+   "xVfPBzDnI2Q_001189",
+   "xjbbH74SwTg_003595",
+   "xpOyD-qrQUw_001226",
+   "xpOyD-qrQUw_003752",
+   "y1vGuUK0db4_001864",
+   "y1vGuUK0db4_003324",
+   "y1vGuUK0db4_003568",
+   "y1vGuUK0db4_003779",
+   "y1vGuUK0db4_004390",
+   "y1vGuUK0db4_004922",
+   "y4Evv5By6sg_000181",
+   "y4Evv5By6sg_002622",
+   "y4Evv5By6sg_004805",
+   "y4Evv5By6sg_005459",
+   "yB6fjM1UUC0_004736",
+   "yhtzAKqRyXw_001098",
+   "yhtzAKqRyXw_004480",
+   "yr0gNIxRluE_004215",
+   "zRZ9PJguIfE_005282"
+  ]
+ },
+ "frames": {
+  "frames_found": 480687,
+  "videos_complete": 4598,
+  "videos_missing_frames": {},
+  "videos_extra_files": {
+   "0RJPQ_97dcs_001640": [
+    "000068.jpg",
+    "000069.jpg",
+    "000070.jpg",
+    "000071.jpg",
+    "000072.jpg"
+   ],
+   "1u69z-wsDIc_000294": [
+    "000045.jpg",
+    "000046.jpg",
+    "000047.jpg",
+    "000048.jpg",
+    "000049.jpg"
+   ],
+   "3sGShQb_HwU_000072": [
+    "000064.jpg",
+    "000065.jpg",
+    "000066.jpg",
+    "000067.jpg",
+    "000068.jpg"
+   ],
+   "3u_CIo9IaWo_000221": [
+    "000055.jpg",
+    "000056.jpg",
+    "000057.jpg",
+    "000058.jpg",
+    "000059.jpg"
+   ],
+   "3u_CIo9IaWo_002692": [
+    "000046.jpg",
+    "000047.jpg",
+    "000048.jpg",
+    "000049.jpg",
+    "000050.jpg"
+   ],
+   "4OGV0AbV91U_000434": [
+    "000055.jpg",
+    "000056.jpg",
+    "000057.jpg",
+    "000058.jpg",
+    "000059.jpg"
+   ],
+   "5vKPYV5w6pw_003028": [
+    "000042.jpg",
+    "000043.jpg",
+    "000044.jpg",
+    "000045.jpg",
+    "000046.jpg"
+   ],
+   "5vKPYV5w6pw_003767": [
+    "000053.jpg",
+    "000054.jpg",
+    "000055.jpg",
+    "000056.jpg",
+    "000057.jpg"
+   ],
+   "6E2N9ld0eHg_001373": [
+    "000055.jpg",
+    "000056.jpg",
+    "000057.jpg",
+    "000058.jpg",
+    "000059.jpg"
+   ],
+   "6E2N9ld0eHg_003898": [
+    "000060.jpg",
+    "000061.jpg",
+    "000062.jpg",
+    "000063.jpg",
+    "000064.jpg"
+   ],
+   "88LcRU7uEFE_001348": [
+    "000040.jpg",
+    "000041.jpg",
+    "000042.jpg",
+    "000043.jpg",
+    "000044.jpg"
+   ],
+   "88LcRU7uEFE_003534": [
+    "000040.jpg",
+    "000041.jpg",
+    "000042.jpg",
+    "000043.jpg",
+    "000044.jpg"
+   ],
+   "CyeT8rEQOpQ_000546": [
+    "000058.jpg",
+    "000059.jpg",
+    "000060.jpg",
+    "000061.jpg",
+    "000062.jpg"
+   ],
+   "DSBGS6aRzgc_000771": [
+    "000052.jpg",
+    "000053.jpg",
+    "000054.jpg",
+    "000055.jpg",
+    "000056.jpg"
+   ],
+   "D_pyFV4nKd4_001265": [
+    "000058.jpg",
+    "000059.jpg",
+    "000060.jpg",
+    "000061.jpg",
+    "000062.jpg"
+   ],
+   "DkjTJcCXipY_000543": [
+    "000049.jpg",
+    "000050.jpg",
+    "000051.jpg",
+    "000052.jpg",
+    "000053.jpg"
+   ],
+   "DyzL2sahobA_000311": [
+    "000061.jpg",
+    "000062.jpg",
+    "000063.jpg",
+    "000064.jpg",
+    "000065.jpg"
+   ],
+   "Eq7_uD2yN5Y_000073": [
+    "000046.jpg",
+    "000047.jpg",
+    "000048.jpg",
+    "000049.jpg",
+    "000050.jpg"
+   ],
+   "Hkui6PJboFg_000164": [
+    "000054.jpg",
+    "000055.jpg",
+    "000056.jpg",
+    "000057.jpg",
+    "000058.jpg"
+   ],
+   "HzVbo46kkBA_002218": [
+    "000062.jpg",
+    "000063.jpg",
+    "000064.jpg",
+    "000065.jpg",
+    "000066.jpg"
+   ],
+   "IOoVklIZLMw_000191": [
+    "000053.jpg",
+    "000054.jpg",
+    "000055.jpg",
+    "000056.jpg",
+    "000057.jpg"
+   ],
+   "IOoVklIZLMw_003156": [
+    "000068.jpg",
+    "000069.jpg",
+    "000070.jpg",
+    "000071.jpg",
+    "000072.jpg"
+   ],
+   "Izf9l3VWQuo_003543": [
+    "000064.jpg",
+    "000065.jpg",
+    "000066.jpg",
+    "000067.jpg",
+    "000068.jpg"
+   ],
+   "JHfjuFrnpjA_003052": [
+    "000046.jpg",
+    "000047.jpg",
+    "000048.jpg",
+    "000049.jpg",
+    "000050.jpg"
+   ],
+   "JkYzYrJpSoQ_000925": [
+    "000095.jpg",
+    "000096.jpg",
+    "000097.jpg",
+    "000098.jpg",
+    "000099.jpg"
+   ],
+   "JkYzYrJpSoQ_002103": [
+    "000067.jpg",
+    "000068.jpg",
+    "000069.jpg",
+    "000070.jpg",
+    "000071.jpg"
+   ],
+   "JkYzYrJpSoQ_005028": [
+    "000061.jpg",
+    "000062.jpg",
+    "000063.jpg",
+    "000064.jpg",
+    "000065.jpg"
+   ],
+   "L334aqEJxys_000820": [
+    "000086.jpg",
+    "000087.jpg",
+    "000088.jpg",
+    "000089.jpg",
+    "000090.jpg"
+   ],
+   "L334aqEJxys_001874": [
+    "000092.jpg",
+    "000093.jpg",
+    "000094.jpg",
+    "000095.jpg",
+    "000096.jpg"
+   ],
+   "LfKfK4I5RPE_002396": [
+    "000043.jpg",
+    "000044.jpg",
+    "000045.jpg",
+    "000046.jpg",
+    "000047.jpg"
+   ],
+   "O9uvBFovKj8_003988": [
+    "000063.jpg",
+    "000064.jpg",
+    "000065.jpg",
+    "000066.jpg",
+    "000067.jpg"
+   ],
+   "O9uvBFovKj8_004208": [
+    "000067.jpg",
+    "000068.jpg",
+    "000069.jpg",
+    "000070.jpg",
+    "000071.jpg"
+   ],
+   "O9uvBFovKj8_004288": [
+    "000062.jpg",
+    "000063.jpg",
+    "000064.jpg",
+    "000065.jpg",
+    "000066.jpg"
+   ],
+   "PYL3JcSsS6o_001492": [
+    "000076.jpg",
+    "000077.jpg",
+    "000078.jpg",
+    "000079.jpg",
+    "000080.jpg"
+   ],
+   "PYL3JcSsS6o_004236": [
+    "000058.jpg",
+    "000059.jpg",
+    "000060.jpg",
+    "000061.jpg",
+    "000062.jpg"
+   ],
+   "Pbw0A-RCjcw_002212": [
+    "000047.jpg",
+    "000048.jpg",
+    "000049.jpg",
+    "000050.jpg",
+    "000051.jpg"
+   ],
+   "PqbpIHZvjMA_001249": [
+    "000043.jpg",
+    "000044.jpg",
+    "000045.jpg",
+    "000046.jpg",
+    "000047.jpg"
+   ],
+   "PqbpIHZvjMA_002500": [
+    "000130.jpg",
+    "000131.jpg",
+    "000132.jpg",
+    "000133.jpg",
+    "000134.jpg"
+   ],
+   "Q7VBPeGwJWw_000670": [
+    "000063.jpg",
+    "000064.jpg",
+    "000065.jpg",
+    "000066.jpg",
+    "000067.jpg"
+   ],
+   "Q7VBPeGwJWw_002431": [
+    "000041.jpg",
+    "000042.jpg",
+    "000043.jpg",
+    "000044.jpg",
+    "000045.jpg"
+   ],
+   "QeuzUfHIWYU_001096": [
+    "000054.jpg",
+    "000055.jpg",
+    "000056.jpg",
+    "000057.jpg",
+    "000058.jpg"
+   ],
+   "RASKiMoxhOE_000156": [
+    "000034.jpg",
+    "000035.jpg",
+    "000036.jpg",
+    "000037.jpg",
+    "000038.jpg"
+   ],
+   "T7TkJVmGyts_000281": [
+    "000107.jpg",
+    "000108.jpg",
+    "000109.jpg",
+    "000110.jpg",
+    "000111.jpg"
+   ],
+   "T89zSiaMNgM_003762": [
+    "000042.jpg",
+    "000043.jpg",
+    "000044.jpg",
+    "000045.jpg",
+    "000046.jpg"
+   ],
+   "TNZv-NBcV5U_003566": [
+    "000045.jpg",
+    "000046.jpg",
+    "000047.jpg",
+    "000048.jpg",
+    "000049.jpg"
+   ],
+   "Tsl84N96WM8_002462": [
+    "000079.jpg",
+    "000080.jpg",
+    "000081.jpg",
+    "000082.jpg",
+    "000083.jpg"
+   ],
+   "UOjQsfDXjO0_004067": [
+    "000076.jpg",
+    "000077.jpg",
+    "000078.jpg",
+    "000079.jpg",
+    "000080.jpg"
+   ],
+   "Z9K13eBUwJM_003008": [
+    "000044.jpg",
+    "000045.jpg",
+    "000046.jpg",
+    "000047.jpg",
+    "000048.jpg"
+   ],
+   "Z9K13eBUwJM_004263": [
+    "000039.jpg",
+    "000040.jpg",
+    "000041.jpg",
+    "000042.jpg",
+    "000043.jpg"
+   ],
+   "bcpfYpmDcp0_002436": [
+    "000034.jpg",
+    "000035.jpg",
+    "000036.jpg",
+    "000037.jpg",
+    "000038.jpg"
+   ],
+   "eN6y6-4C1Rc_006040": [
+    "000052.jpg",
+    "000053.jpg",
+    "000054.jpg"
+   ],
+   "f482qwPz7ns_004500": [
+    "000048.jpg",
+    "000049.jpg",
+    "000050.jpg",
+    "000051.jpg",
+    "000052.jpg"
+   ],
+   "fWJbp43k644_002866": [
+    "000040.jpg",
+    "000041.jpg",
+    "000042.jpg",
+    "000043.jpg",
+    "000044.jpg"
+   ],
+   "fb5i7JlmJdg_004802": [
+    "000057.jpg",
+    "000058.jpg",
+    "000059.jpg",
+    "000060.jpg",
+    "000061.jpg"
+   ],
+   "fsqORUrKLYg_003960": [
+    "000066.jpg",
+    "000067.jpg",
+    "000068.jpg",
+    "000069.jpg",
+    "000070.jpg"
+   ],
+   "gDjeTHGWX9c_006066": [
+    "000036.jpg",
+    "000037.jpg",
+    "000038.jpg",
+    "000039.jpg",
+    "000040.jpg"
+   ],
+   "gXezhrOijmQ_002220": [
+    "000069.jpg",
+    "000070.jpg",
+    "000071.jpg",
+    "000072.jpg",
+    "000073.jpg"
+   ],
+   "gXezhrOijmQ_004598": [
+    "000114.jpg",
+    "000115.jpg",
+    "000116.jpg",
+    "000117.jpg",
+    "000118.jpg"
+   ],
+   "h4OXsRSWLLc_000022": [
+    "000056.jpg",
+    "000057.jpg",
+    "000058.jpg",
+    "000059.jpg",
+    "000060.jpg"
+   ],
+   "hdOtS-BpUPY_001772": [
+    "000073.jpg",
+    "000074.jpg",
+    "000075.jpg",
+    "000076.jpg",
+    "000077.jpg"
+   ],
+   "hdOtS-BpUPY_002971": [
+    "000049.jpg",
+    "000050.jpg",
+    "000051.jpg",
+    "000052.jpg",
+    "000053.jpg"
+   ],
+   "ieP36TLihGM_000754": [
+    "000072.jpg",
+    "000073.jpg",
+    "000074.jpg",
+    "000075.jpg",
+    "000076.jpg"
+   ],
+   "ieP36TLihGM_002793": [
+    "000040.jpg",
+    "000041.jpg",
+    "000042.jpg",
+    "000043.jpg",
+    "000044.jpg"
+   ],
+   "l1XbmdmGr0Q_002539": [
+    "000043.jpg",
+    "000044.jpg",
+    "000045.jpg",
+    "000046.jpg",
+    "000047.jpg"
+   ],
+   "lKMwX4nA64k_003855": [
+    "000035.jpg",
+    "000036.jpg",
+    "000037.jpg",
+    "000038.jpg",
+    "000039.jpg"
+   ],
+   "lKMwX4nA64k_005856": [
+    "000033.jpg",
+    "000034.jpg",
+    "000035.jpg",
+    "000036.jpg",
+    "000037.jpg"
+   ],
+   "mrIFkGZbNjc_000195": [
+    "000077.jpg",
+    "000078.jpg",
+    "000079.jpg",
+    "000080.jpg",
+    "000081.jpg"
+   ],
+   "mrIFkGZbNjc_001353": [
+    "000049.jpg",
+    "000050.jpg",
+    "000051.jpg",
+    "000052.jpg",
+    "000053.jpg"
+   ],
+   "nADqn-DZ-Dc_000211": [
+    "000054.jpg",
+    "000055.jpg",
+    "000056.jpg",
+    "000057.jpg",
+    "000058.jpg"
+   ],
+   "pQdl0apLT70_005068": [
+    "000035.jpg",
+    "000036.jpg",
+    "000037.jpg",
+    "000038.jpg",
+    "000039.jpg"
+   ],
+   "r6_ZhT7rmhM_000436": [
+    "000075.jpg",
+    "000076.jpg",
+    "000077.jpg",
+    "000078.jpg",
+    "000079.jpg"
+   ],
+   "r6_ZhT7rmhM_001346": [
+    "000045.jpg",
+    "000046.jpg",
+    "000047.jpg",
+    "000048.jpg",
+    "000049.jpg"
+   ],
+   "r6_ZhT7rmhM_002951": [
+    "000061.jpg",
+    "000062.jpg",
+    "000063.jpg",
+    "000064.jpg",
+    "000065.jpg"
+   ],
+   "r6_ZhT7rmhM_004291": [
+    "000033.jpg",
+    "000034.jpg",
+    "000035.jpg",
+    "000036.jpg",
+    "000037.jpg"
+   ],
+   "ujVRDgGVzlQ_001536": [
+    "000043.jpg",
+    "000044.jpg",
+    "000045.jpg",
+    "000046.jpg",
+    "000047.jpg"
+   ],
+   "xVfPBzDnI2Q_002752": [
+    "000049.jpg",
+    "000050.jpg",
+    "000051.jpg",
+    "000052.jpg",
+    "000053.jpg"
+   ],
+   "y4Evv5By6sg_001348": [
+    "000068.jpg",
+    "000069.jpg",
+    "000070.jpg",
+    "000071.jpg",
+    "000072.jpg"
+   ],
+   "yB6fjM1UUC0_001057": [
+    "000090.jpg",
+    "000091.jpg",
+    "000092.jpg",
+    "000093.jpg",
+    "000094.jpg"
+   ],
+   "yr0gNIxRluE_000231": [
+    "000059.jpg",
+    "000060.jpg",
+    "000061.jpg",
+    "000062.jpg",
+    "000063.jpg"
+   ]
+  },
+  "zero_byte_frames": {},
+  "corrupt_frames": {},
+  "resolutions": {
+   "1280x720": 480687
+  },
+  "total_bytes": 56348434085
+ },
+ "mirror_annotations": {
+  "identical": 4677,
+  "different": [],
+  "missing": [],
+  "extra": []
+ },
+ "verdict": {
+  "all_official_videos_present": true,
+  "no_extra_videos": false,
+  "frame_count_exact_match": false,
+  "all_frames_decodable": true,
+  "annotations_byte_identical": true,
+  "note": "No official per-frame checksums exist for DoTA, so pixel-level identity with the authors' Drive archive cannot be proven; structure, counts, annotations and decodability are verified."
+ },
+ "per_video_csv": "outputs/r2plus1d_scratch/dataset_manifest_videos.csv",
+ "elapsed_s": 89.4
+}

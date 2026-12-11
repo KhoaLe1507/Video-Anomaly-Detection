@@ -1,0 +1,630 @@
+W1124 07:58:53.713000 1209087 torch/distributed/run.py:982] 
+W1124 07:58:53.713000 1209087 torch/distributed/run.py:982] *****************************************
+W1124 07:58:53.713000 1209087 torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1124 07:58:53.713000 1209087 torch/distributed/run.py:982] *****************************************
+/home/huynhvien/ml/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank0]:[W1124 07:58:55.409107146 ProcessGroupNCCL.cpp:5310] Guessing device ID based on global rank. This can cause a hang if rank to GPU mapping is heterogeneous. You can specify device_id in init_process_group()
+2026-11-24 07:58:55,608 INFO loaded encoder from outputs/videomae_s_mae/mae/milestones/ep4800.pth (MAE epoch 4800), 146 tensors
+2026-11-24 07:58:56,325 INFO v2_ep4800: init=outputs/videomae_s_mae/mae/milestones/ep4800.pth ld=0.6 steps=9375 gb=128 pos=0.325
+2026-11-24 07:59:18,957 INFO step 100/9375 loss 0.6553 lr 1.07e-04 566 clips/s
+2026-11-24 07:59:40,658 INFO step 200/9375 loss 0.6105 lr 2.13e-04 590 clips/s
+2026-11-24 08:00:02,405 INFO step 300/9375 loss 0.5945 lr 3.20e-04 589 clips/s
+2026-11-24 08:00:24,144 INFO step 400/9375 loss 0.5228 lr 4.27e-04 588 clips/s
+2026-11-24 08:00:45,878 INFO step 500/9375 loss 0.5478 lr 5.34e-04 589 clips/s
+2026-11-24 08:01:07,637 INFO step 600/9375 loss 0.5074 lr 6.40e-04 589 clips/s
+2026-11-24 08:01:29,389 INFO step 700/9375 loss 0.5367 lr 7.47e-04 588 clips/s
+2026-11-24 08:01:51,123 INFO step 800/9375 loss 0.5483 lr 8.54e-04 588 clips/s
+2026-11-24 08:02:12,878 INFO step 900/9375 loss 0.5040 lr 9.61e-04 589 clips/s
+2026-11-24 08:02:34,613 INFO step 1000/9375 loss 0.5053 lr 1.00e-03 588 clips/s
+2026-11-24 08:02:56,345 INFO step 1100/9375 loss 0.5040 lr 9.99e-04 589 clips/s
+2026-11-24 08:03:18,079 INFO step 1200/9375 loss 0.5100 lr 9.98e-04 589 clips/s
+2026-11-24 08:03:39,807 INFO step 1300/9375 loss 0.5028 lr 9.95e-04 589 clips/s
+2026-11-24 08:04:01,558 INFO step 1400/9375 loss 0.4934 lr 9.93e-04 589 clips/s
+2026-11-24 08:04:23,307 INFO step 1500/9375 loss 0.4607 lr 9.89e-04 589 clips/s
+2026-11-24 08:04:45,041 INFO step 1600/9375 loss 0.4812 lr 9.85e-04 588 clips/s
+2026-11-24 08:05:06,799 INFO step 1700/9375 loss 0.4628 lr 9.80e-04 589 clips/s
+2026-11-24 08:05:28,536 INFO step 1800/9375 loss 0.4685 lr 9.74e-04 588 clips/s
+2026-11-24 08:05:50,274 INFO step 1900/9375 loss 0.4479 lr 9.68e-04 589 clips/s
+2026-11-24 08:06:12,014 INFO step 2000/9375 loss 0.4360 lr 9.61e-04 589 clips/s
+2026-11-24 08:06:33,752 INFO step 2100/9375 loss 0.4087 lr 9.54e-04 589 clips/s
+2026-11-24 08:06:55,495 INFO step 2200/9375 loss 0.4675 lr 9.46e-04 589 clips/s
+2026-11-24 08:07:17,262 INFO step 2300/9375 loss 0.4521 lr 9.37e-04 589 clips/s
+2026-11-24 08:07:39,003 INFO step 2400/9375 loss 0.4016 lr 9.28e-04 588 clips/s
+2026-11-24 08:08:00,743 INFO step 2500/9375 loss 0.4203 lr 9.18e-04 589 clips/s
+2026-11-24 08:08:22,490 INFO step 2600/9375 loss 0.3883 lr 9.07e-04 589 clips/s
+2026-11-24 08:08:44,262 INFO step 2700/9375 loss 0.4144 lr 8.96e-04 589 clips/s
+2026-11-24 08:09:06,011 INFO step 2800/9375 loss 0.4039 lr 8.85e-04 588 clips/s
+2026-11-24 08:09:27,759 INFO step 2900/9375 loss 0.3876 lr 8.73e-04 589 clips/s
+2026-11-24 08:09:49,506 INFO step 3000/9375 loss 0.4188 lr 8.60e-04 589 clips/s
+2026-11-24 08:10:11,250 INFO step 3100/9375 loss 0.3708 lr 8.47e-04 589 clips/s
+2026-11-24 08:10:33,001 INFO step 3200/9375 loss 0.3692 lr 8.33e-04 588 clips/s
+2026-11-24 08:10:54,753 INFO step 3300/9375 loss 0.3407 lr 8.19e-04 588 clips/s
+2026-11-24 08:11:16,499 INFO step 3400/9375 loss 0.3753 lr 8.04e-04 589 clips/s
+2026-11-24 08:11:38,247 INFO step 3500/9375 loss 0.3629 lr 7.89e-04 589 clips/s
+2026-11-24 08:11:59,996 INFO step 3600/9375 loss 0.3656 lr 7.74e-04 589 clips/s
+2026-11-24 08:12:21,749 INFO step 3700/9375 loss 0.3603 lr 7.58e-04 588 clips/s
+2026-11-24 08:12:43,521 INFO step 3800/9375 loss 0.3366 lr 7.42e-04 589 clips/s
+2026-11-24 08:13:05,294 INFO step 3900/9375 loss 0.3571 lr 7.26e-04 588 clips/s
+2026-11-24 08:13:27,043 INFO step 4000/9375 loss 0.3066 lr 7.09e-04 588 clips/s
+2026-11-24 08:13:48,814 INFO step 4100/9375 loss 0.2865 lr 6.92e-04 589 clips/s
+2026-11-24 08:14:10,561 INFO step 4200/9375 loss 0.3419 lr 6.75e-04 588 clips/s
+2026-11-24 08:14:32,314 INFO step 4300/9375 loss 0.3545 lr 6.57e-04 588 clips/s
+2026-11-24 08:14:54,088 INFO step 4400/9375 loss 0.3045 lr 6.39e-04 588 clips/s
+2026-11-24 08:15:15,839 INFO step 4500/9375 loss 0.2803 lr 6.21e-04 588 clips/s
+2026-11-24 08:15:37,592 INFO step 4600/9375 loss 0.3223 lr 6.03e-04 588 clips/s
+2026-11-24 08:16:20,224 INFO [val @ 4687] AUC 0.7747 AP 0.7148 ego 0.8479 non-ego 0.6628
+2026-11-24 08:16:23,073 INFO step 4700/9375 loss 0.3050 lr 5.85e-04 282 clips/s
+2026-11-24 08:16:44,813 INFO step 4800/9375 loss 0.2679 lr 5.67e-04 588 clips/s
+2026-11-24 08:17:06,585 INFO step 4900/9375 loss 0.2825 lr 5.48e-04 588 clips/s
+2026-11-24 08:17:28,339 INFO step 5000/9375 loss 0.3102 lr 5.30e-04 588 clips/s
+2026-11-24 08:17:50,097 INFO step 5100/9375 loss 0.2390 lr 5.11e-04 588 clips/s
+2026-11-24 08:18:11,878 INFO step 5200/9375 loss 0.3050 lr 4.93e-04 588 clips/s
+2026-11-24 08:18:33,639 INFO step 5300/9375 loss 0.2552 lr 4.74e-04 588 clips/s
+2026-11-24 08:18:55,398 INFO step 5400/9375 loss 0.2576 lr 4.55e-04 588 clips/s
+2026-11-24 08:19:17,177 INFO step 5500/9375 loss 0.2542 lr 4.37e-04 588 clips/s
+2026-11-24 08:19:38,937 INFO step 5600/9375 loss 0.2659 lr 4.18e-04 588 clips/s
+2026-11-24 08:20:00,694 INFO step 5700/9375 loss 0.2604 lr 4.00e-04 588 clips/s
+2026-11-24 08:20:22,472 INFO step 5800/9375 loss 0.2919 lr 3.82e-04 588 clips/s
+2026-11-24 08:20:44,239 INFO step 5900/9375 loss 0.2561 lr 3.64e-04 588 clips/s
+2026-11-24 08:21:05,992 INFO step 6000/9375 loss 0.2812 lr 3.46e-04 588 clips/s
+2026-11-24 08:21:27,769 INFO step 6100/9375 loss 0.2384 lr 3.29e-04 588 clips/s
+2026-11-24 08:21:49,549 INFO step 6200/9375 loss 0.2732 lr 3.11e-04 588 clips/s
+2026-11-24 08:22:11,303 INFO step 6300/9375 loss 0.2591 lr 2.94e-04 588 clips/s
+2026-11-24 08:22:33,079 INFO step 6400/9375 loss 0.2889 lr 2.78e-04 588 clips/s
+2026-11-24 08:22:54,831 INFO step 6500/9375 loss 0.2914 lr 2.61e-04 588 clips/s
+2026-11-24 08:23:16,584 INFO step 6600/9375 loss 0.2384 lr 2.45e-04 588 clips/s
+2026-11-24 08:23:38,360 INFO step 6700/9375 loss 0.2335 lr 2.29e-04 588 clips/s
+2026-11-24 08:24:00,112 INFO step 6800/9375 loss 0.2309 lr 2.14e-04 588 clips/s
+2026-11-24 08:24:21,863 INFO step 6900/9375 loss 0.2173 lr 1.99e-04 588 clips/s
+2026-11-24 08:24:43,637 INFO step 7000/9375 loss 0.2222 lr 1.84e-04 588 clips/s
+2026-11-24 08:25:05,391 INFO step 7100/9375 loss 0.2531 lr 1.70e-04 588 clips/s
+2026-11-24 08:25:27,143 INFO step 7200/9375 loss 0.2169 lr 1.56e-04 588 clips/s
+2026-11-24 08:25:48,919 INFO step 7300/9375 loss 0.2476 lr 1.43e-04 588 clips/s
+2026-11-24 08:26:10,672 INFO step 7400/9375 loss 0.2224 lr 1.30e-04 588 clips/s
+2026-11-24 08:26:32,447 INFO step 7500/9375 loss 0.2191 lr 1.18e-04 588 clips/s
+2026-11-24 08:26:54,200 INFO step 7600/9375 loss 0.2516 lr 1.06e-04 588 clips/s
+2026-11-24 08:27:15,953 INFO step 7700/9375 loss 0.1843 lr 9.51e-05 588 clips/s
+2026-11-24 08:27:37,705 INFO step 7800/9375 loss 0.2393 lr 8.45e-05 588 clips/s
+2026-11-24 08:27:59,459 INFO step 7900/9375 loss 0.2082 lr 7.45e-05 588 clips/s
+2026-11-24 08:28:21,211 INFO step 8000/9375 loss 0.1984 lr 6.51e-05 588 clips/s
+2026-11-24 08:28:42,986 INFO step 8100/9375 loss 0.2146 lr 5.63e-05 588 clips/s
+2026-11-24 08:29:04,742 INFO step 8200/9375 loss 0.2493 lr 4.81e-05 588 clips/s
+2026-11-24 08:29:26,516 INFO step 8300/9375 loss 0.1879 lr 4.05e-05 588 clips/s
+2026-11-24 08:29:48,271 INFO step 8400/9375 loss 0.2098 lr 3.36e-05 588 clips/s
+2026-11-24 08:30:10,031 INFO step 8500/9375 loss 0.2216 lr 2.73e-05 588 clips/s
+2026-11-24 08:30:31,788 INFO step 8600/9375 loss 0.1927 lr 2.17e-05 588 clips/s
+2026-11-24 08:30:53,563 INFO step 8700/9375 loss 0.2470 lr 1.67e-05 588 clips/s
+2026-11-24 08:31:15,318 INFO step 8800/9375 loss 0.2165 lr 1.24e-05 588 clips/s
+2026-11-24 08:31:37,095 INFO step 8900/9375 loss 0.2551 lr 8.82e-06 588 clips/s
+2026-11-24 08:31:58,869 INFO step 9000/9375 loss 0.2232 lr 5.89e-06 588 clips/s
+2026-11-24 08:32:20,627 INFO step 9100/9375 loss 0.2405 lr 3.63e-06 588 clips/s
+2026-11-24 08:32:42,402 INFO step 9200/9375 loss 0.1961 lr 2.07e-06 588 clips/s
+2026-11-24 08:33:04,177 INFO step 9300/9375 loss 0.1933 lr 1.20e-06 588 clips/s
+2026-11-24 08:33:43,140 INFO [val @ 9375] AUC 0.7740 AP 0.7077 ego 0.8398 non-ego 0.6768
+2026-11-24 08:33:43,495 INFO done v2_ep4800 in 0.58 h
+W1124 08:33:45.737000 1213086 torch/distributed/run.py:982] 
+W1124 08:33:45.737000 1213086 torch/distributed/run.py:982] *****************************************
+W1124 08:33:45.737000 1213086 torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1124 08:33:45.737000 1213086 torch/distributed/run.py:982] *****************************************
+/home/huynhvien/ml/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank0]:[W1124 08:33:47.355016694 ProcessGroupNCCL.cpp:5310] Guessing device ID based on global rank. This can cause a hang if rank to GPU mapping is heterogeneous. You can specify device_id in init_process_group()
+2026-11-24 08:33:48,230 INFO v1_random: init=none ld=1.0 steps=9375 gb=128 pos=0.325
+2026-11-24 08:34:11,031 INFO step 100/9375 loss 0.6929 lr 1.07e-04 562 clips/s
+2026-11-24 08:34:32,765 INFO step 200/9375 loss 0.6947 lr 2.13e-04 589 clips/s
+2026-11-24 08:34:54,509 INFO step 300/9375 loss 0.6948 lr 3.20e-04 589 clips/s
+2026-11-24 08:35:16,236 INFO step 400/9375 loss 0.6955 lr 4.27e-04 589 clips/s
+2026-11-24 08:35:37,978 INFO step 500/9375 loss 0.6928 lr 5.34e-04 589 clips/s
+2026-11-24 08:35:59,702 INFO step 600/9375 loss 0.6927 lr 6.40e-04 589 clips/s
+2026-11-24 08:36:21,447 INFO step 700/9375 loss 0.6940 lr 7.47e-04 589 clips/s
+2026-11-24 08:36:43,178 INFO step 800/9375 loss 0.6949 lr 8.54e-04 588 clips/s
+2026-11-24 08:37:04,912 INFO step 900/9375 loss 0.6938 lr 9.61e-04 589 clips/s
+2026-11-24 08:37:26,659 INFO step 1000/9375 loss 0.6961 lr 1.00e-03 589 clips/s
+2026-11-24 08:37:48,408 INFO step 1100/9375 loss 0.6994 lr 9.99e-04 589 clips/s
+2026-11-24 08:38:10,134 INFO step 1200/9375 loss 0.6984 lr 9.98e-04 589 clips/s
+2026-11-24 08:38:31,858 INFO step 1300/9375 loss 0.6923 lr 9.95e-04 589 clips/s
+2026-11-24 08:38:53,587 INFO step 1400/9375 loss 0.6877 lr 9.93e-04 589 clips/s
+2026-11-24 08:39:15,315 INFO step 1500/9375 loss 0.6871 lr 9.89e-04 589 clips/s
+2026-11-24 08:39:37,044 INFO step 1600/9375 loss 0.6797 lr 9.85e-04 589 clips/s
+2026-11-24 08:39:58,800 INFO step 1700/9375 loss 0.6875 lr 9.80e-04 589 clips/s
+2026-11-24 08:40:20,532 INFO step 1800/9375 loss 0.6968 lr 9.74e-04 588 clips/s
+2026-11-24 08:40:42,261 INFO step 1900/9375 loss 0.6911 lr 9.68e-04 589 clips/s
+2026-11-24 08:41:04,013 INFO step 2000/9375 loss 0.6976 lr 9.61e-04 589 clips/s
+2026-11-24 08:41:25,742 INFO step 2100/9375 loss 0.6806 lr 9.54e-04 588 clips/s
+2026-11-24 08:41:47,495 INFO step 2200/9375 loss 0.6872 lr 9.46e-04 589 clips/s
+2026-11-24 08:42:09,229 INFO step 2300/9375 loss 0.6868 lr 9.37e-04 588 clips/s
+2026-11-24 08:42:30,966 INFO step 2400/9375 loss 0.6895 lr 9.28e-04 589 clips/s
+2026-11-24 08:42:52,723 INFO step 2500/9375 loss 0.6874 lr 9.18e-04 589 clips/s
+2026-11-24 08:43:14,464 INFO step 2600/9375 loss 0.6737 lr 9.07e-04 588 clips/s
+2026-11-24 08:43:36,207 INFO step 2700/9375 loss 0.6830 lr 8.96e-04 589 clips/s
+2026-11-24 08:43:57,973 INFO step 2800/9375 loss 0.6857 lr 8.85e-04 589 clips/s
+2026-11-24 08:44:19,718 INFO step 2900/9375 loss 0.6706 lr 8.73e-04 588 clips/s
+2026-11-24 08:44:41,485 INFO step 3000/9375 loss 0.6946 lr 8.60e-04 589 clips/s
+2026-11-24 08:45:03,234 INFO step 3100/9375 loss 0.6779 lr 8.47e-04 588 clips/s
+2026-11-24 08:45:24,981 INFO step 3200/9375 loss 0.6866 lr 8.33e-04 589 clips/s
+2026-11-24 08:45:46,732 INFO step 3300/9375 loss 0.6878 lr 8.19e-04 588 clips/s
+2026-11-24 08:46:08,497 INFO step 3400/9375 loss 0.6917 lr 8.04e-04 589 clips/s
+2026-11-24 08:46:30,241 INFO step 3500/9375 loss 0.6813 lr 7.89e-04 588 clips/s
+2026-11-24 08:46:52,007 INFO step 3600/9375 loss 0.6794 lr 7.74e-04 589 clips/s
+2026-11-24 08:47:13,775 INFO step 3700/9375 loss 0.6884 lr 7.58e-04 588 clips/s
+2026-11-24 08:47:35,521 INFO step 3800/9375 loss 0.6882 lr 7.42e-04 588 clips/s
+2026-11-24 08:47:57,295 INFO step 3900/9375 loss 0.6787 lr 7.26e-04 588 clips/s
+2026-11-24 08:48:19,046 INFO step 4000/9375 loss 0.6943 lr 7.09e-04 588 clips/s
+2026-11-24 08:48:40,799 INFO step 4100/9375 loss 0.6845 lr 6.92e-04 588 clips/s
+2026-11-24 08:49:02,552 INFO step 4200/9375 loss 0.6795 lr 6.75e-04 588 clips/s
+2026-11-24 08:49:24,324 INFO step 4300/9375 loss 0.6876 lr 6.57e-04 589 clips/s
+2026-11-24 08:49:46,075 INFO step 4400/9375 loss 0.6912 lr 6.39e-04 588 clips/s
+2026-11-24 08:50:07,847 INFO step 4500/9375 loss 0.6867 lr 6.21e-04 589 clips/s
+2026-11-24 08:50:29,617 INFO step 4600/9375 loss 0.6923 lr 6.03e-04 588 clips/s
+2026-11-24 08:51:12,194 INFO [val @ 4687] AUC 0.5621 AP 0.4437 ego 0.5929 non-ego 0.5154
+2026-11-24 08:51:15,042 INFO step 4700/9375 loss 0.6916 lr 5.85e-04 282 clips/s
+2026-11-24 08:51:36,790 INFO step 4800/9375 loss 0.6801 lr 5.67e-04 588 clips/s
+2026-11-24 08:51:58,564 INFO step 4900/9375 loss 0.6823 lr 5.48e-04 588 clips/s
+2026-11-24 08:52:20,320 INFO step 5000/9375 loss 0.6861 lr 5.30e-04 588 clips/s
+2026-11-24 08:52:42,076 INFO step 5100/9375 loss 0.6788 lr 5.11e-04 588 clips/s
+2026-11-24 08:53:03,850 INFO step 5200/9375 loss 0.6911 lr 4.93e-04 588 clips/s
+2026-11-24 08:53:25,604 INFO step 5300/9375 loss 0.6739 lr 4.74e-04 588 clips/s
+2026-11-24 08:53:47,378 INFO step 5400/9375 loss 0.6829 lr 4.55e-04 588 clips/s
+2026-11-24 08:54:09,130 INFO step 5500/9375 loss 0.6878 lr 4.37e-04 588 clips/s
+2026-11-24 08:54:30,883 INFO step 5600/9375 loss 0.6909 lr 4.18e-04 588 clips/s
+2026-11-24 08:54:52,657 INFO step 5700/9375 loss 0.6777 lr 4.00e-04 588 clips/s
+2026-11-24 08:55:14,408 INFO step 5800/9375 loss 0.6897 lr 3.82e-04 588 clips/s
+2026-11-24 08:55:36,159 INFO step 5900/9375 loss 0.6897 lr 3.64e-04 588 clips/s
+2026-11-24 08:55:57,927 INFO step 6000/9375 loss 0.6864 lr 3.46e-04 589 clips/s
+2026-11-24 08:56:19,698 INFO step 6100/9375 loss 0.6846 lr 3.29e-04 588 clips/s
+2026-11-24 08:56:41,468 INFO step 6200/9375 loss 0.6911 lr 3.11e-04 588 clips/s
+2026-11-24 08:57:03,240 INFO step 6300/9375 loss 0.6840 lr 2.94e-04 588 clips/s
+2026-11-24 08:57:24,985 INFO step 6400/9375 loss 0.6799 lr 2.78e-04 588 clips/s
+2026-11-24 08:57:46,755 INFO step 6500/9375 loss 0.6894 lr 2.61e-04 589 clips/s
+2026-11-24 08:58:08,525 INFO step 6600/9375 loss 0.6880 lr 2.45e-04 588 clips/s
+2026-11-24 08:58:30,292 INFO step 6700/9375 loss 0.6748 lr 2.29e-04 588 clips/s
+2026-11-24 08:58:52,038 INFO step 6800/9375 loss 0.6728 lr 2.14e-04 588 clips/s
+2026-11-24 08:59:13,809 INFO step 6900/9375 loss 0.6781 lr 1.99e-04 589 clips/s
+2026-11-24 08:59:35,581 INFO step 7000/9375 loss 0.6894 lr 1.84e-04 588 clips/s
+2026-11-24 08:59:57,327 INFO step 7100/9375 loss 0.6768 lr 1.70e-04 588 clips/s
+2026-11-24 09:00:19,099 INFO step 7200/9375 loss 0.6637 lr 1.56e-04 589 clips/s
+2026-11-24 09:00:40,847 INFO step 7300/9375 loss 0.6692 lr 1.43e-04 588 clips/s
+2026-11-24 09:01:02,594 INFO step 7400/9375 loss 0.6785 lr 1.30e-04 589 clips/s
+2026-11-24 09:01:24,364 INFO step 7500/9375 loss 0.6821 lr 1.18e-04 589 clips/s
+2026-11-24 09:01:46,110 INFO step 7600/9375 loss 0.6861 lr 1.06e-04 588 clips/s
+2026-11-24 09:02:07,858 INFO step 7700/9375 loss 0.6590 lr 9.51e-05 589 clips/s
+2026-11-24 09:02:29,629 INFO step 7800/9375 loss 0.6822 lr 8.45e-05 589 clips/s
+2026-11-24 09:02:51,379 INFO step 7900/9375 loss 0.6785 lr 7.45e-05 588 clips/s
+2026-11-24 09:03:13,129 INFO step 8000/9375 loss 0.6783 lr 6.51e-05 589 clips/s
+2026-11-24 09:03:34,877 INFO step 8100/9375 loss 0.6835 lr 5.63e-05 589 clips/s
+2026-11-24 09:03:56,627 INFO step 8200/9375 loss 0.6673 lr 4.81e-05 588 clips/s
+2026-11-24 09:04:18,374 INFO step 8300/9375 loss 0.6826 lr 4.05e-05 589 clips/s
+2026-11-24 09:04:40,120 INFO step 8400/9375 loss 0.6733 lr 3.36e-05 589 clips/s
+2026-11-24 09:05:01,873 INFO step 8500/9375 loss 0.6811 lr 2.73e-05 588 clips/s
+2026-11-24 09:05:23,646 INFO step 8600/9375 loss 0.6580 lr 2.17e-05 588 clips/s
+2026-11-24 09:05:45,397 INFO step 8700/9375 loss 0.6738 lr 1.67e-05 588 clips/s
+2026-11-24 09:06:07,168 INFO step 8800/9375 loss 0.6718 lr 1.24e-05 588 clips/s
+2026-11-24 09:06:28,922 INFO step 8900/9375 loss 0.6720 lr 8.82e-06 588 clips/s
+2026-11-24 09:06:50,676 INFO step 9000/9375 loss 0.6756 lr 5.89e-06 588 clips/s
+2026-11-24 09:07:12,451 INFO step 9100/9375 loss 0.6595 lr 3.63e-06 588 clips/s
+2026-11-24 09:07:34,202 INFO step 9200/9375 loss 0.6838 lr 2.07e-06 588 clips/s
+2026-11-24 09:07:55,974 INFO step 9300/9375 loss 0.6761 lr 1.20e-06 588 clips/s
+2026-11-24 09:08:34,889 INFO [val @ 9375] AUC 0.6057 AP 0.4731 ego 0.6518 non-ego 0.5330
+2026-11-24 09:08:35,233 INFO done v1_random in 0.58 h
+W1124 09:08:37.429000 1215805 torch/distributed/run.py:982] 
+W1124 09:08:37.429000 1215805 torch/distributed/run.py:982] *****************************************
+W1124 09:08:37.429000 1215805 torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1124 09:08:37.429000 1215805 torch/distributed/run.py:982] *****************************************
+/home/huynhvien/ml/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank0]:[W1124 09:08:38.951200227 ProcessGroupNCCL.cpp:5310] Guessing device ID based on global rank. This can cause a hang if rank to GPU mapping is heterogeneous. You can specify device_id in init_process_group()
+2026-11-24 09:08:39,151 INFO loaded encoder from outputs/videomae_s_mae/mae/milestones/ep3200.pth (MAE epoch 3200), 146 tensors
+2026-11-24 09:08:39,861 INFO v2_ep3200: init=outputs/videomae_s_mae/mae/milestones/ep3200.pth ld=0.6 steps=9375 gb=128 pos=0.325
+2026-11-24 09:09:02,679 INFO step 100/9375 loss 0.6546 lr 1.07e-04 561 clips/s
+2026-11-24 09:09:24,418 INFO step 200/9375 loss 0.6120 lr 2.13e-04 589 clips/s
+2026-11-24 09:09:46,141 INFO step 300/9375 loss 0.5981 lr 3.20e-04 589 clips/s
+2026-11-24 09:10:07,864 INFO step 400/9375 loss 0.5292 lr 4.27e-04 589 clips/s
+2026-11-24 09:10:29,607 INFO step 500/9375 loss 0.5477 lr 5.34e-04 589 clips/s
+2026-11-24 09:10:51,330 INFO step 600/9375 loss 0.5145 lr 6.40e-04 589 clips/s
+2026-11-24 09:11:13,075 INFO step 700/9375 loss 0.5509 lr 7.47e-04 589 clips/s
+2026-11-24 09:11:34,798 INFO step 800/9375 loss 0.5545 lr 8.54e-04 589 clips/s
+2026-11-24 09:11:56,521 INFO step 900/9375 loss 0.5041 lr 9.61e-04 589 clips/s
+2026-11-24 09:12:18,265 INFO step 1000/9375 loss 0.5073 lr 1.00e-03 589 clips/s
+2026-11-24 09:12:39,985 INFO step 1100/9375 loss 0.5075 lr 9.99e-04 589 clips/s
+2026-11-24 09:13:01,705 INFO step 1200/9375 loss 0.5136 lr 9.98e-04 589 clips/s
+2026-11-24 09:13:23,449 INFO step 1300/9375 loss 0.5073 lr 9.95e-04 589 clips/s
+2026-11-24 09:13:45,170 INFO step 1400/9375 loss 0.4885 lr 9.93e-04 589 clips/s
+2026-11-24 09:14:06,890 INFO step 1500/9375 loss 0.4907 lr 9.89e-04 589 clips/s
+2026-11-24 09:14:28,612 INFO step 1600/9375 loss 0.4861 lr 9.85e-04 589 clips/s
+2026-11-24 09:14:50,335 INFO step 1700/9375 loss 0.4773 lr 9.80e-04 589 clips/s
+2026-11-24 09:15:12,056 INFO step 1800/9375 loss 0.4769 lr 9.74e-04 589 clips/s
+2026-11-24 09:15:33,777 INFO step 1900/9375 loss 0.4769 lr 9.68e-04 589 clips/s
+2026-11-24 09:15:55,517 INFO step 2000/9375 loss 0.4259 lr 9.61e-04 589 clips/s
+2026-11-24 09:16:17,237 INFO step 2100/9375 loss 0.4117 lr 9.54e-04 589 clips/s
+2026-11-24 09:16:38,981 INFO step 2200/9375 loss 0.4798 lr 9.46e-04 589 clips/s
+2026-11-24 09:17:00,730 INFO step 2300/9375 loss 0.4699 lr 9.37e-04 589 clips/s
+2026-11-24 09:17:22,459 INFO step 2400/9375 loss 0.4149 lr 9.28e-04 588 clips/s
+2026-11-24 09:17:44,209 INFO step 2500/9375 loss 0.4192 lr 9.18e-04 589 clips/s
+2026-11-24 09:18:05,938 INFO step 2600/9375 loss 0.4020 lr 9.07e-04 588 clips/s
+2026-11-24 09:18:27,671 INFO step 2700/9375 loss 0.4084 lr 8.96e-04 589 clips/s
+2026-11-24 09:18:49,424 INFO step 2800/9375 loss 0.4248 lr 8.85e-04 589 clips/s
+2026-11-24 09:19:11,155 INFO step 2900/9375 loss 0.3965 lr 8.73e-04 588 clips/s
+2026-11-24 09:19:32,885 INFO step 3000/9375 loss 0.4128 lr 8.60e-04 589 clips/s
+2026-11-24 09:19:54,638 INFO step 3100/9375 loss 0.3862 lr 8.47e-04 589 clips/s
+2026-11-24 09:20:16,390 INFO step 3200/9375 loss 0.3743 lr 8.33e-04 588 clips/s
+2026-11-24 09:20:38,125 INFO step 3300/9375 loss 0.3581 lr 8.19e-04 588 clips/s
+2026-11-24 09:20:59,879 INFO step 3400/9375 loss 0.3893 lr 8.04e-04 589 clips/s
+2026-11-24 09:21:21,636 INFO step 3500/9375 loss 0.3969 lr 7.89e-04 588 clips/s
+2026-11-24 09:21:43,389 INFO step 3600/9375 loss 0.3810 lr 7.74e-04 588 clips/s
+2026-11-24 09:22:05,120 INFO step 3700/9375 loss 0.3635 lr 7.58e-04 588 clips/s
+2026-11-24 09:22:26,855 INFO step 3800/9375 loss 0.3598 lr 7.42e-04 589 clips/s
+2026-11-24 09:22:48,614 INFO step 3900/9375 loss 0.3725 lr 7.26e-04 589 clips/s
+2026-11-24 09:23:10,350 INFO step 4000/9375 loss 0.3200 lr 7.09e-04 588 clips/s
+2026-11-24 09:23:32,085 INFO step 4100/9375 loss 0.3208 lr 6.92e-04 589 clips/s
+2026-11-24 09:23:53,842 INFO step 4200/9375 loss 0.3646 lr 6.75e-04 589 clips/s
+2026-11-24 09:24:15,579 INFO step 4300/9375 loss 0.3455 lr 6.57e-04 588 clips/s
+2026-11-24 09:24:37,318 INFO step 4400/9375 loss 0.3116 lr 6.39e-04 589 clips/s
+2026-11-24 09:24:59,079 INFO step 4500/9375 loss 0.2669 lr 6.21e-04 589 clips/s
+2026-11-24 09:25:20,838 INFO step 4600/9375 loss 0.3501 lr 6.03e-04 588 clips/s
+2026-11-24 09:26:03,408 INFO [val @ 4687] AUC 0.7761 AP 0.7223 ego 0.8507 non-ego 0.6667
+2026-11-24 09:26:06,255 INFO step 4700/9375 loss 0.3128 lr 5.85e-04 282 clips/s
+2026-11-24 09:26:27,998 INFO step 4800/9375 loss 0.2878 lr 5.67e-04 589 clips/s
+2026-11-24 09:26:49,756 INFO step 4900/9375 loss 0.3085 lr 5.48e-04 588 clips/s
+2026-11-24 09:27:11,495 INFO step 5000/9375 loss 0.3210 lr 5.30e-04 588 clips/s
+2026-11-24 09:27:33,240 INFO step 5100/9375 loss 0.2859 lr 5.11e-04 589 clips/s
+2026-11-24 09:27:54,986 INFO step 5200/9375 loss 0.3195 lr 4.93e-04 589 clips/s
+2026-11-24 09:28:16,755 INFO step 5300/9375 loss 0.2737 lr 4.74e-04 589 clips/s
+2026-11-24 09:28:38,500 INFO step 5400/9375 loss 0.2450 lr 4.55e-04 588 clips/s
+2026-11-24 09:29:00,267 INFO step 5500/9375 loss 0.2921 lr 4.37e-04 589 clips/s
+2026-11-24 09:29:22,015 INFO step 5600/9375 loss 0.2850 lr 4.18e-04 588 clips/s
+2026-11-24 09:29:43,780 INFO step 5700/9375 loss 0.2624 lr 4.00e-04 589 clips/s
+2026-11-24 09:30:05,527 INFO step 5800/9375 loss 0.2866 lr 3.82e-04 588 clips/s
+2026-11-24 09:30:27,274 INFO step 5900/9375 loss 0.2649 lr 3.64e-04 589 clips/s
+2026-11-24 09:30:49,017 INFO step 6000/9375 loss 0.2985 lr 3.46e-04 589 clips/s
+2026-11-24 09:31:10,762 INFO step 6100/9375 loss 0.2653 lr 3.29e-04 589 clips/s
+2026-11-24 09:31:32,530 INFO step 6200/9375 loss 0.2683 lr 3.11e-04 589 clips/s
+2026-11-24 09:31:54,298 INFO step 6300/9375 loss 0.2710 lr 2.94e-04 588 clips/s
+2026-11-24 09:32:16,041 INFO step 6400/9375 loss 0.2987 lr 2.78e-04 588 clips/s
+2026-11-24 09:32:37,784 INFO step 6500/9375 loss 0.2837 lr 2.61e-04 589 clips/s
+2026-11-24 09:32:59,552 INFO step 6600/9375 loss 0.2404 lr 2.45e-04 589 clips/s
+2026-11-24 09:33:21,315 INFO step 6700/9375 loss 0.2491 lr 2.29e-04 588 clips/s
+2026-11-24 09:33:43,063 INFO step 6800/9375 loss 0.2631 lr 2.14e-04 588 clips/s
+2026-11-24 09:34:04,810 INFO step 6900/9375 loss 0.2375 lr 1.99e-04 589 clips/s
+2026-11-24 09:34:26,577 INFO step 7000/9375 loss 0.2545 lr 1.84e-04 589 clips/s
+2026-11-24 09:34:48,322 INFO step 7100/9375 loss 0.2395 lr 1.70e-04 588 clips/s
+2026-11-24 09:35:10,068 INFO step 7200/9375 loss 0.2504 lr 1.56e-04 589 clips/s
+2026-11-24 09:35:31,811 INFO step 7300/9375 loss 0.2685 lr 1.43e-04 589 clips/s
+2026-11-24 09:35:53,556 INFO step 7400/9375 loss 0.2055 lr 1.30e-04 589 clips/s
+2026-11-24 09:36:15,321 INFO step 7500/9375 loss 0.2331 lr 1.18e-04 589 clips/s
+2026-11-24 09:36:37,067 INFO step 7600/9375 loss 0.2496 lr 1.06e-04 588 clips/s
+2026-11-24 09:36:58,815 INFO step 7700/9375 loss 0.2153 lr 9.51e-05 589 clips/s
+2026-11-24 09:37:20,587 INFO step 7800/9375 loss 0.2520 lr 8.45e-05 588 clips/s
+2026-11-24 09:37:42,335 INFO step 7900/9375 loss 0.2456 lr 7.45e-05 588 clips/s
+2026-11-24 09:38:04,084 INFO step 8000/9375 loss 0.2014 lr 6.51e-05 589 clips/s
+2026-11-24 09:38:25,829 INFO step 8100/9375 loss 0.2147 lr 5.63e-05 589 clips/s
+2026-11-24 09:38:47,596 INFO step 8200/9375 loss 0.2431 lr 4.81e-05 589 clips/s
+2026-11-24 09:39:09,337 INFO step 8300/9375 loss 0.2184 lr 4.05e-05 588 clips/s
+2026-11-24 09:39:31,096 INFO step 8400/9375 loss 0.2316 lr 3.36e-05 589 clips/s
+2026-11-24 09:39:52,861 INFO step 8500/9375 loss 0.2331 lr 2.73e-05 588 clips/s
+2026-11-24 09:40:14,611 INFO step 8600/9375 loss 0.2159 lr 2.17e-05 588 clips/s
+2026-11-24 09:40:36,359 INFO step 8700/9375 loss 0.2564 lr 1.67e-05 589 clips/s
+2026-11-24 09:40:58,133 INFO step 8800/9375 loss 0.2090 lr 1.24e-05 588 clips/s
+2026-11-24 09:41:19,882 INFO step 8900/9375 loss 0.2573 lr 8.82e-06 588 clips/s
+2026-11-24 09:41:41,651 INFO step 9000/9375 loss 0.2156 lr 5.89e-06 589 clips/s
+2026-11-24 09:42:03,416 INFO step 9100/9375 loss 0.2561 lr 3.63e-06 588 clips/s
+2026-11-24 09:42:25,165 INFO step 9200/9375 loss 0.2214 lr 2.07e-06 588 clips/s
+2026-11-24 09:42:46,935 INFO step 9300/9375 loss 0.2117 lr 1.20e-06 589 clips/s
+2026-11-24 09:43:25,901 INFO [val @ 9375] AUC 0.7712 AP 0.7099 ego 0.8389 non-ego 0.6750
+2026-11-24 09:43:26,268 INFO done v2_ep3200 in 0.58 h
+W1124 09:43:28.441000 1218869 torch/distributed/run.py:982] 
+W1124 09:43:28.441000 1218869 torch/distributed/run.py:982] *****************************************
+W1124 09:43:28.441000 1218869 torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1124 09:43:28.441000 1218869 torch/distributed/run.py:982] *****************************************
+/home/huynhvien/ml/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank0]:[W1124 09:43:29.998634355 ProcessGroupNCCL.cpp:5310] Guessing device ID based on global rank. This can cause a hang if rank to GPU mapping is heterogeneous. You can specify device_id in init_process_group()
+2026-11-24 09:43:30,199 INFO loaded encoder from outputs/videomae_s_mae/mae/milestones/ep2400.pth (MAE epoch 2400), 146 tensors
+2026-11-24 09:43:30,915 INFO v2_ep2400: init=outputs/videomae_s_mae/mae/milestones/ep2400.pth ld=0.6 steps=9375 gb=128 pos=0.325
+2026-11-24 09:43:53,606 INFO step 100/9375 loss 0.6563 lr 1.07e-04 565 clips/s
+2026-11-24 09:44:15,324 INFO step 200/9375 loss 0.6197 lr 2.13e-04 589 clips/s
+2026-11-24 09:44:37,053 INFO step 300/9375 loss 0.6026 lr 3.20e-04 589 clips/s
+2026-11-24 09:44:58,801 INFO step 400/9375 loss 0.5406 lr 4.27e-04 589 clips/s
+2026-11-24 09:45:20,526 INFO step 500/9375 loss 0.5525 lr 5.34e-04 589 clips/s
+2026-11-24 09:45:42,275 INFO step 600/9375 loss 0.5202 lr 6.40e-04 589 clips/s
+2026-11-24 09:46:04,025 INFO step 700/9375 loss 0.5704 lr 7.47e-04 589 clips/s
+2026-11-24 09:46:25,750 INFO step 800/9375 loss 0.5650 lr 8.54e-04 589 clips/s
+2026-11-24 09:46:47,492 INFO step 900/9375 loss 0.5238 lr 9.61e-04 589 clips/s
+2026-11-24 09:47:09,209 INFO step 1000/9375 loss 0.5192 lr 1.00e-03 589 clips/s
+2026-11-24 09:47:30,925 INFO step 1100/9375 loss 0.5314 lr 9.99e-04 589 clips/s
+2026-11-24 09:47:52,644 INFO step 1200/9375 loss 0.5240 lr 9.98e-04 589 clips/s
+2026-11-24 09:48:14,363 INFO step 1300/9375 loss 0.5037 lr 9.95e-04 589 clips/s
+2026-11-24 09:48:36,102 INFO step 1400/9375 loss 0.5023 lr 9.93e-04 589 clips/s
+2026-11-24 09:48:57,843 INFO step 1500/9375 loss 0.4964 lr 9.89e-04 589 clips/s
+2026-11-24 09:49:19,592 INFO step 1600/9375 loss 0.4794 lr 9.85e-04 589 clips/s
+2026-11-24 09:49:41,335 INFO step 1700/9375 loss 0.4885 lr 9.80e-04 589 clips/s
+2026-11-24 09:50:03,061 INFO step 1800/9375 loss 0.4743 lr 9.74e-04 589 clips/s
+2026-11-24 09:50:24,786 INFO step 1900/9375 loss 0.4776 lr 9.68e-04 589 clips/s
+2026-11-24 09:50:46,512 INFO step 2000/9375 loss 0.4672 lr 9.61e-04 589 clips/s
+2026-11-24 09:51:08,240 INFO step 2100/9375 loss 0.4556 lr 9.54e-04 589 clips/s
+2026-11-24 09:51:29,971 INFO step 2200/9375 loss 0.5014 lr 9.46e-04 589 clips/s
+2026-11-24 09:51:51,700 INFO step 2300/9375 loss 0.4868 lr 9.37e-04 589 clips/s
+2026-11-24 09:52:13,457 INFO step 2400/9375 loss 0.4522 lr 9.28e-04 589 clips/s
+2026-11-24 09:52:35,188 INFO step 2500/9375 loss 0.4757 lr 9.18e-04 588 clips/s
+2026-11-24 09:52:56,940 INFO step 2600/9375 loss 0.4173 lr 9.07e-04 589 clips/s
+2026-11-24 09:53:18,693 INFO step 2700/9375 loss 0.4192 lr 8.96e-04 588 clips/s
+2026-11-24 09:53:40,428 INFO step 2800/9375 loss 0.4474 lr 8.85e-04 588 clips/s
+2026-11-24 09:54:02,161 INFO step 2900/9375 loss 0.4089 lr 8.73e-04 589 clips/s
+2026-11-24 09:54:23,918 INFO step 3000/9375 loss 0.4383 lr 8.60e-04 589 clips/s
+2026-11-24 09:54:45,654 INFO step 3100/9375 loss 0.4197 lr 8.47e-04 588 clips/s
+2026-11-24 09:55:07,390 INFO step 3200/9375 loss 0.3830 lr 8.33e-04 589 clips/s
+2026-11-24 09:55:29,153 INFO step 3300/9375 loss 0.3941 lr 8.19e-04 589 clips/s
+2026-11-24 09:55:50,891 INFO step 3400/9375 loss 0.4218 lr 8.04e-04 588 clips/s
+2026-11-24 09:56:12,652 INFO step 3500/9375 loss 0.4119 lr 7.89e-04 589 clips/s
+2026-11-24 09:56:34,388 INFO step 3600/9375 loss 0.4079 lr 7.74e-04 588 clips/s
+2026-11-24 09:56:56,130 INFO step 3700/9375 loss 0.3905 lr 7.58e-04 589 clips/s
+2026-11-24 09:57:17,873 INFO step 3800/9375 loss 0.3946 lr 7.42e-04 589 clips/s
+2026-11-24 09:57:39,617 INFO step 3900/9375 loss 0.4107 lr 7.26e-04 589 clips/s
+2026-11-24 09:58:01,377 INFO step 4000/9375 loss 0.3442 lr 7.09e-04 589 clips/s
+2026-11-24 09:58:23,118 INFO step 4100/9375 loss 0.3286 lr 6.92e-04 588 clips/s
+2026-11-24 09:58:44,880 INFO step 4200/9375 loss 0.4077 lr 6.75e-04 589 clips/s
+2026-11-24 09:59:06,619 INFO step 4300/9375 loss 0.3764 lr 6.57e-04 588 clips/s
+2026-11-24 09:59:28,358 INFO step 4400/9375 loss 0.3425 lr 6.39e-04 589 clips/s
+2026-11-24 09:59:50,103 INFO step 4500/9375 loss 0.3155 lr 6.21e-04 589 clips/s
+2026-11-24 10:00:11,870 INFO step 4600/9375 loss 0.3748 lr 6.03e-04 589 clips/s
+2026-11-24 10:00:54,392 INFO [val @ 4687] AUC 0.7809 AP 0.7238 ego 0.8548 non-ego 0.6653
+2026-11-24 10:00:57,239 INFO step 4700/9375 loss 0.3331 lr 5.85e-04 282 clips/s
+2026-11-24 10:01:18,992 INFO step 4800/9375 loss 0.3245 lr 5.67e-04 588 clips/s
+2026-11-24 10:01:40,735 INFO step 4900/9375 loss 0.3203 lr 5.48e-04 588 clips/s
+2026-11-24 10:02:02,481 INFO step 5000/9375 loss 0.3486 lr 5.30e-04 589 clips/s
+2026-11-24 10:02:24,253 INFO step 5100/9375 loss 0.2963 lr 5.11e-04 588 clips/s
+2026-11-24 10:02:46,005 INFO step 5200/9375 loss 0.3662 lr 4.93e-04 588 clips/s
+2026-11-24 10:03:07,780 INFO step 5300/9375 loss 0.3025 lr 4.74e-04 588 clips/s
+2026-11-24 10:03:29,554 INFO step 5400/9375 loss 0.3010 lr 4.55e-04 588 clips/s
+2026-11-24 10:03:51,305 INFO step 5500/9375 loss 0.3178 lr 4.37e-04 588 clips/s
+2026-11-24 10:04:13,075 INFO step 5600/9375 loss 0.3112 lr 4.18e-04 589 clips/s
+2026-11-24 10:04:34,845 INFO step 5700/9375 loss 0.3083 lr 4.00e-04 588 clips/s
+2026-11-24 10:04:56,594 INFO step 5800/9375 loss 0.3422 lr 3.82e-04 588 clips/s
+2026-11-24 10:05:18,361 INFO step 5900/9375 loss 0.2995 lr 3.64e-04 589 clips/s
+2026-11-24 10:05:40,105 INFO step 6000/9375 loss 0.3173 lr 3.46e-04 588 clips/s
+2026-11-24 10:06:01,850 INFO step 6100/9375 loss 0.2917 lr 3.29e-04 589 clips/s
+2026-11-24 10:06:23,619 INFO step 6200/9375 loss 0.3155 lr 3.11e-04 589 clips/s
+2026-11-24 10:06:45,368 INFO step 6300/9375 loss 0.2840 lr 2.94e-04 588 clips/s
+2026-11-24 10:07:07,139 INFO step 6400/9375 loss 0.3226 lr 2.78e-04 589 clips/s
+2026-11-24 10:07:28,908 INFO step 6500/9375 loss 0.3261 lr 2.61e-04 588 clips/s
+2026-11-24 10:07:50,656 INFO step 6600/9375 loss 0.2874 lr 2.45e-04 588 clips/s
+2026-11-24 10:08:12,424 INFO step 6700/9375 loss 0.2785 lr 2.29e-04 589 clips/s
+2026-11-24 10:08:34,173 INFO step 6800/9375 loss 0.2692 lr 2.14e-04 588 clips/s
+2026-11-24 10:08:55,921 INFO step 6900/9375 loss 0.2818 lr 1.99e-04 589 clips/s
+2026-11-24 10:09:17,692 INFO step 7000/9375 loss 0.2653 lr 1.84e-04 589 clips/s
+2026-11-24 10:09:39,440 INFO step 7100/9375 loss 0.2996 lr 1.70e-04 588 clips/s
+2026-11-24 10:10:01,189 INFO step 7200/9375 loss 0.2686 lr 1.56e-04 589 clips/s
+2026-11-24 10:10:22,939 INFO step 7300/9375 loss 0.2893 lr 1.43e-04 588 clips/s
+2026-11-24 10:10:44,692 INFO step 7400/9375 loss 0.2503 lr 1.30e-04 588 clips/s
+2026-11-24 10:11:06,463 INFO step 7500/9375 loss 0.2598 lr 1.18e-04 589 clips/s
+2026-11-24 10:11:28,215 INFO step 7600/9375 loss 0.2815 lr 1.06e-04 588 clips/s
+2026-11-24 10:11:49,961 INFO step 7700/9375 loss 0.2562 lr 9.51e-05 589 clips/s
+2026-11-24 10:12:11,729 INFO step 7800/9375 loss 0.2887 lr 8.45e-05 589 clips/s
+2026-11-24 10:12:33,476 INFO step 7900/9375 loss 0.2738 lr 7.45e-05 588 clips/s
+2026-11-24 10:12:55,218 INFO step 8000/9375 loss 0.2544 lr 6.51e-05 589 clips/s
+2026-11-24 10:13:16,989 INFO step 8100/9375 loss 0.2669 lr 5.63e-05 589 clips/s
+2026-11-24 10:13:38,757 INFO step 8200/9375 loss 0.2689 lr 4.81e-05 588 clips/s
+2026-11-24 10:14:00,507 INFO step 8300/9375 loss 0.2574 lr 4.05e-05 588 clips/s
+2026-11-24 10:14:22,279 INFO step 8400/9375 loss 0.2499 lr 3.36e-05 588 clips/s
+2026-11-24 10:14:44,047 INFO step 8500/9375 loss 0.2365 lr 2.73e-05 588 clips/s
+2026-11-24 10:15:05,820 INFO step 8600/9375 loss 0.2307 lr 2.17e-05 588 clips/s
+2026-11-24 10:15:27,593 INFO step 8700/9375 loss 0.2919 lr 1.67e-05 588 clips/s
+2026-11-24 10:15:49,341 INFO step 8800/9375 loss 0.2414 lr 1.24e-05 588 clips/s
+2026-11-24 10:16:11,089 INFO step 8900/9375 loss 0.2809 lr 8.82e-06 589 clips/s
+2026-11-24 10:16:32,837 INFO step 9000/9375 loss 0.2670 lr 5.89e-06 589 clips/s
+2026-11-24 10:16:54,584 INFO step 9100/9375 loss 0.2752 lr 3.63e-06 589 clips/s
+2026-11-24 10:17:16,336 INFO step 9200/9375 loss 0.2494 lr 2.07e-06 588 clips/s
+2026-11-24 10:17:38,088 INFO step 9300/9375 loss 0.2547 lr 1.20e-06 588 clips/s
+2026-11-24 10:18:16,911 INFO [val @ 9375] AUC 0.7778 AP 0.7106 ego 0.8441 non-ego 0.6780
+2026-11-24 10:18:17,273 INFO done v2_ep2400 in 0.58 h
+W1124 10:18:19.574000 1221778 torch/distributed/run.py:982] 
+W1124 10:18:19.574000 1221778 torch/distributed/run.py:982] *****************************************
+W1124 10:18:19.574000 1221778 torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1124 10:18:19.574000 1221778 torch/distributed/run.py:982] *****************************************
+/home/huynhvien/ml/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank0]:[W1124 10:18:20.076145490 ProcessGroupNCCL.cpp:5310] Guessing device ID based on global rank. This can cause a hang if rank to GPU mapping is heterogeneous. You can specify device_id in init_process_group()
+2026-11-24 10:18:21,287 INFO loaded encoder from outputs/videomae_s_mae/mae/milestones/ep1600.pth (MAE epoch 1600), 146 tensors
+2026-11-24 10:18:22,007 INFO v2_ep1600: init=outputs/videomae_s_mae/mae/milestones/ep1600.pth ld=0.6 steps=9375 gb=128 pos=0.325
+2026-11-24 10:18:44,816 INFO step 100/9375 loss 0.6590 lr 1.07e-04 561 clips/s
+2026-11-24 10:19:06,552 INFO step 200/9375 loss 0.6287 lr 2.13e-04 589 clips/s
+2026-11-24 10:19:28,278 INFO step 300/9375 loss 0.6110 lr 3.20e-04 589 clips/s
+2026-11-24 10:19:50,008 INFO step 400/9375 loss 0.5552 lr 4.27e-04 589 clips/s
+2026-11-24 10:20:11,758 INFO step 500/9375 loss 0.5693 lr 5.34e-04 589 clips/s
+2026-11-24 10:20:33,489 INFO step 600/9375 loss 0.5415 lr 6.40e-04 588 clips/s
+2026-11-24 10:20:55,240 INFO step 700/9375 loss 0.5814 lr 7.47e-04 589 clips/s
+2026-11-24 10:21:16,991 INFO step 800/9375 loss 0.5845 lr 8.54e-04 588 clips/s
+2026-11-24 10:21:38,719 INFO step 900/9375 loss 0.5406 lr 9.61e-04 589 clips/s
+2026-11-24 10:22:00,469 INFO step 1000/9375 loss 0.5440 lr 1.00e-03 589 clips/s
+2026-11-24 10:22:22,218 INFO step 1100/9375 loss 0.5441 lr 9.99e-04 589 clips/s
+2026-11-24 10:22:43,969 INFO step 1200/9375 loss 0.5290 lr 9.98e-04 589 clips/s
+2026-11-24 10:23:05,715 INFO step 1300/9375 loss 0.5331 lr 9.95e-04 589 clips/s
+2026-11-24 10:23:27,460 INFO step 1400/9375 loss 0.5432 lr 9.93e-04 589 clips/s
+2026-11-24 10:23:49,206 INFO step 1500/9375 loss 0.5301 lr 9.89e-04 589 clips/s
+2026-11-24 10:24:10,931 INFO step 1600/9375 loss 0.5209 lr 9.85e-04 589 clips/s
+2026-11-24 10:24:32,682 INFO step 1700/9375 loss 0.5005 lr 9.80e-04 589 clips/s
+2026-11-24 10:24:54,413 INFO step 1800/9375 loss 0.5408 lr 9.74e-04 588 clips/s
+2026-11-24 10:25:16,144 INFO step 1900/9375 loss 0.5154 lr 9.68e-04 589 clips/s
+2026-11-24 10:25:37,876 INFO step 2000/9375 loss 0.4802 lr 9.61e-04 589 clips/s
+2026-11-24 10:25:59,609 INFO step 2100/9375 loss 0.4849 lr 9.54e-04 589 clips/s
+2026-11-24 10:26:21,365 INFO step 2200/9375 loss 0.5302 lr 9.46e-04 589 clips/s
+2026-11-24 10:26:43,121 INFO step 2300/9375 loss 0.5119 lr 9.37e-04 588 clips/s
+2026-11-24 10:27:04,856 INFO step 2400/9375 loss 0.4736 lr 9.28e-04 588 clips/s
+2026-11-24 10:27:26,593 INFO step 2500/9375 loss 0.4964 lr 9.18e-04 589 clips/s
+2026-11-24 10:27:48,333 INFO step 2600/9375 loss 0.4750 lr 9.07e-04 589 clips/s
+2026-11-24 10:28:10,074 INFO step 2700/9375 loss 0.4718 lr 8.96e-04 589 clips/s
+2026-11-24 10:28:31,836 INFO step 2800/9375 loss 0.4756 lr 8.85e-04 589 clips/s
+2026-11-24 10:28:53,576 INFO step 2900/9375 loss 0.4682 lr 8.73e-04 588 clips/s
+2026-11-24 10:29:15,314 INFO step 3000/9375 loss 0.4549 lr 8.60e-04 589 clips/s
+2026-11-24 10:29:37,076 INFO step 3100/9375 loss 0.4628 lr 8.47e-04 589 clips/s
+2026-11-24 10:29:58,820 INFO step 3200/9375 loss 0.4150 lr 8.33e-04 588 clips/s
+2026-11-24 10:30:20,568 INFO step 3300/9375 loss 0.4502 lr 8.19e-04 589 clips/s
+2026-11-24 10:30:42,338 INFO step 3400/9375 loss 0.4618 lr 8.04e-04 589 clips/s
+2026-11-24 10:31:04,084 INFO step 3500/9375 loss 0.4753 lr 7.89e-04 588 clips/s
+2026-11-24 10:31:25,845 INFO step 3600/9375 loss 0.4603 lr 7.74e-04 589 clips/s
+2026-11-24 10:31:47,593 INFO step 3700/9375 loss 0.4567 lr 7.58e-04 588 clips/s
+2026-11-24 10:32:09,341 INFO step 3800/9375 loss 0.4366 lr 7.42e-04 589 clips/s
+2026-11-24 10:32:31,093 INFO step 3900/9375 loss 0.4496 lr 7.26e-04 588 clips/s
+2026-11-24 10:32:52,864 INFO step 4000/9375 loss 0.4054 lr 7.09e-04 589 clips/s
+2026-11-24 10:33:14,609 INFO step 4100/9375 loss 0.3768 lr 6.92e-04 588 clips/s
+2026-11-24 10:33:36,355 INFO step 4200/9375 loss 0.4487 lr 6.75e-04 589 clips/s
+2026-11-24 10:33:58,124 INFO step 4300/9375 loss 0.4126 lr 6.57e-04 589 clips/s
+2026-11-24 10:34:19,867 INFO step 4400/9375 loss 0.3884 lr 6.39e-04 588 clips/s
+2026-11-24 10:34:41,613 INFO step 4500/9375 loss 0.3690 lr 6.21e-04 589 clips/s
+2026-11-24 10:35:03,375 INFO step 4600/9375 loss 0.4110 lr 6.03e-04 589 clips/s
+2026-11-24 10:35:45,895 INFO [val @ 4687] AUC 0.7790 AP 0.7257 ego 0.8496 non-ego 0.6682
+2026-11-24 10:35:48,721 INFO step 4700/9375 loss 0.3721 lr 5.85e-04 282 clips/s
+2026-11-24 10:36:10,460 INFO step 4800/9375 loss 0.3962 lr 5.67e-04 589 clips/s
+2026-11-24 10:36:32,233 INFO step 4900/9375 loss 0.3923 lr 5.48e-04 588 clips/s
+2026-11-24 10:36:53,983 INFO step 5000/9375 loss 0.4006 lr 5.30e-04 588 clips/s
+2026-11-24 10:37:15,737 INFO step 5100/9375 loss 0.3728 lr 5.11e-04 588 clips/s
+2026-11-24 10:37:37,511 INFO step 5200/9375 loss 0.3873 lr 4.93e-04 588 clips/s
+2026-11-24 10:37:59,265 INFO step 5300/9375 loss 0.3603 lr 4.74e-04 588 clips/s
+2026-11-24 10:38:21,015 INFO step 5400/9375 loss 0.3320 lr 4.55e-04 588 clips/s
+2026-11-24 10:38:42,790 INFO step 5500/9375 loss 0.3644 lr 4.37e-04 588 clips/s
+2026-11-24 10:39:04,552 INFO step 5600/9375 loss 0.3588 lr 4.18e-04 588 clips/s
+2026-11-24 10:39:26,325 INFO step 5700/9375 loss 0.3439 lr 4.00e-04 588 clips/s
+2026-11-24 10:39:48,076 INFO step 5800/9375 loss 0.3954 lr 3.82e-04 588 clips/s
+2026-11-24 10:40:09,829 INFO step 5900/9375 loss 0.3490 lr 3.64e-04 588 clips/s
+2026-11-24 10:40:31,582 INFO step 6000/9375 loss 0.3888 lr 3.46e-04 588 clips/s
+2026-11-24 10:40:53,354 INFO step 6100/9375 loss 0.3640 lr 3.29e-04 589 clips/s
+2026-11-24 10:41:15,107 INFO step 6200/9375 loss 0.3481 lr 3.11e-04 588 clips/s
+2026-11-24 10:41:36,860 INFO step 6300/9375 loss 0.3499 lr 2.94e-04 588 clips/s
+2026-11-24 10:41:58,630 INFO step 6400/9375 loss 0.3464 lr 2.78e-04 589 clips/s
+2026-11-24 10:42:20,385 INFO step 6500/9375 loss 0.3989 lr 2.61e-04 588 clips/s
+2026-11-24 10:42:42,159 INFO step 6600/9375 loss 0.3011 lr 2.45e-04 588 clips/s
+2026-11-24 10:43:03,933 INFO step 6700/9375 loss 0.3295 lr 2.29e-04 588 clips/s
+2026-11-24 10:43:25,688 INFO step 6800/9375 loss 0.3453 lr 2.14e-04 588 clips/s
+2026-11-24 10:43:47,465 INFO step 6900/9375 loss 0.3293 lr 1.99e-04 588 clips/s
+2026-11-24 10:44:09,220 INFO step 7000/9375 loss 0.3058 lr 1.84e-04 588 clips/s
+2026-11-24 10:44:30,977 INFO step 7100/9375 loss 0.3324 lr 1.70e-04 588 clips/s
+2026-11-24 10:44:52,753 INFO step 7200/9375 loss 0.3406 lr 1.56e-04 588 clips/s
+2026-11-24 10:45:14,548 INFO step 7300/9375 loss 0.3384 lr 1.43e-04 588 clips/s
+2026-11-24 10:45:36,303 INFO step 7400/9375 loss 0.3137 lr 1.30e-04 587 clips/s
+2026-11-24 10:45:58,079 INFO step 7500/9375 loss 0.3223 lr 1.18e-04 588 clips/s
+2026-11-24 10:46:19,833 INFO step 7600/9375 loss 0.3184 lr 1.06e-04 588 clips/s
+2026-11-24 10:46:41,610 INFO step 7700/9375 loss 0.3002 lr 9.51e-05 588 clips/s
+2026-11-24 10:47:03,367 INFO step 7800/9375 loss 0.3264 lr 8.45e-05 588 clips/s
+2026-11-24 10:47:25,121 INFO step 7900/9375 loss 0.3463 lr 7.45e-05 588 clips/s
+2026-11-24 10:47:46,877 INFO step 8000/9375 loss 0.3009 lr 6.51e-05 588 clips/s
+2026-11-24 10:48:08,653 INFO step 8100/9375 loss 0.3284 lr 5.63e-05 588 clips/s
+2026-11-24 10:48:30,407 INFO step 8200/9375 loss 0.3383 lr 4.81e-05 588 clips/s
+2026-11-24 10:48:52,163 INFO step 8300/9375 loss 0.2859 lr 4.05e-05 588 clips/s
+2026-11-24 10:49:13,939 INFO step 8400/9375 loss 0.3131 lr 3.36e-05 588 clips/s
+2026-11-24 10:49:35,694 INFO step 8500/9375 loss 0.3048 lr 2.73e-05 588 clips/s
+2026-11-24 10:49:57,449 INFO step 8600/9375 loss 0.2844 lr 2.17e-05 588 clips/s
+2026-11-24 10:50:19,226 INFO step 8700/9375 loss 0.3476 lr 1.67e-05 588 clips/s
+2026-11-24 10:50:40,983 INFO step 8800/9375 loss 0.3221 lr 1.24e-05 588 clips/s
+2026-11-24 10:51:02,738 INFO step 8900/9375 loss 0.3562 lr 8.82e-06 588 clips/s
+2026-11-24 10:51:24,510 INFO step 9000/9375 loss 0.2967 lr 5.89e-06 588 clips/s
+2026-11-24 10:51:46,287 INFO step 9100/9375 loss 0.3240 lr 3.63e-06 588 clips/s
+2026-11-24 10:52:08,044 INFO step 9200/9375 loss 0.3080 lr 2.07e-06 588 clips/s
+2026-11-24 10:52:29,799 INFO step 9300/9375 loss 0.3271 lr 1.20e-06 588 clips/s
+2026-11-24 10:53:08,721 INFO [val @ 9375] AUC 0.7771 AP 0.7159 ego 0.8358 non-ego 0.6858
+2026-11-24 10:53:09,067 INFO done v2_ep1600 in 0.58 h
+W1124 10:53:11.283000 1224531 torch/distributed/run.py:982] 
+W1124 10:53:11.283000 1224531 torch/distributed/run.py:982] *****************************************
+W1124 10:53:11.283000 1224531 torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1124 10:53:11.283000 1224531 torch/distributed/run.py:982] *****************************************
+/home/huynhvien/ml/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank0]:[W1124 10:53:12.775987421 ProcessGroupNCCL.cpp:5310] Guessing device ID based on global rank. This can cause a hang if rank to GPU mapping is heterogeneous. You can specify device_id in init_process_group()
+2026-11-24 10:53:12,983 INFO loaded encoder from outputs/videomae_s_mae/mae/milestones/ep0800.pth (MAE epoch 800), 146 tensors
+2026-11-24 10:53:13,693 INFO v2_ep0800: init=outputs/videomae_s_mae/mae/milestones/ep0800.pth ld=0.6 steps=9375 gb=128 pos=0.325
+2026-11-24 10:53:36,499 INFO step 100/9375 loss 0.6680 lr 1.07e-04 562 clips/s
+2026-11-24 10:53:58,242 INFO step 200/9375 loss 0.6489 lr 2.13e-04 589 clips/s
+2026-11-24 10:54:19,973 INFO step 300/9375 loss 0.6334 lr 3.20e-04 588 clips/s
+2026-11-24 10:54:41,709 INFO step 400/9375 loss 0.5871 lr 4.27e-04 589 clips/s
+2026-11-24 10:55:03,464 INFO step 500/9375 loss 0.6023 lr 5.34e-04 589 clips/s
+2026-11-24 10:55:25,201 INFO step 600/9375 loss 0.5939 lr 6.40e-04 588 clips/s
+2026-11-24 10:55:46,961 INFO step 700/9375 loss 0.6153 lr 7.47e-04 589 clips/s
+2026-11-24 10:56:08,697 INFO step 800/9375 loss 0.6017 lr 8.54e-04 588 clips/s
+2026-11-24 10:56:30,430 INFO step 900/9375 loss 0.5989 lr 9.61e-04 589 clips/s
+2026-11-24 10:56:52,164 INFO step 1000/9375 loss 0.5824 lr 1.00e-03 589 clips/s
+2026-11-24 10:57:13,920 INFO step 1100/9375 loss 0.5773 lr 9.99e-04 589 clips/s
+2026-11-24 10:57:35,653 INFO step 1200/9375 loss 0.5869 lr 9.98e-04 588 clips/s
+2026-11-24 10:57:57,411 INFO step 1300/9375 loss 0.5633 lr 9.95e-04 589 clips/s
+2026-11-24 10:58:19,163 INFO step 1400/9375 loss 0.5830 lr 9.93e-04 588 clips/s
+2026-11-24 10:58:40,895 INFO step 1500/9375 loss 0.5724 lr 9.89e-04 588 clips/s
+2026-11-24 10:59:02,628 INFO step 1600/9375 loss 0.5686 lr 9.85e-04 589 clips/s
+2026-11-24 10:59:24,385 INFO step 1700/9375 loss 0.5523 lr 9.80e-04 589 clips/s
+2026-11-24 10:59:46,120 INFO step 1800/9375 loss 0.5821 lr 9.74e-04 588 clips/s
+2026-11-24 11:00:07,861 INFO step 1900/9375 loss 0.5775 lr 9.68e-04 589 clips/s
+2026-11-24 11:00:29,620 INFO step 2000/9375 loss 0.5409 lr 9.61e-04 589 clips/s
+2026-11-24 11:00:51,360 INFO step 2100/9375 loss 0.5451 lr 9.54e-04 588 clips/s
+2026-11-24 11:01:13,122 INFO step 2200/9375 loss 0.5752 lr 9.46e-04 589 clips/s
+2026-11-24 11:01:34,861 INFO step 2300/9375 loss 0.5569 lr 9.37e-04 588 clips/s
+2026-11-24 11:01:56,603 INFO step 2400/9375 loss 0.5349 lr 9.28e-04 589 clips/s
+2026-11-24 11:02:18,346 INFO step 2500/9375 loss 0.5348 lr 9.18e-04 589 clips/s
+2026-11-24 11:02:40,091 INFO step 2600/9375 loss 0.5212 lr 9.07e-04 589 clips/s
+2026-11-24 11:03:01,837 INFO step 2700/9375 loss 0.5072 lr 8.96e-04 589 clips/s
+2026-11-24 11:03:23,603 INFO step 2800/9375 loss 0.5416 lr 8.85e-04 589 clips/s
+2026-11-24 11:03:45,353 INFO step 2900/9375 loss 0.5418 lr 8.73e-04 588 clips/s
+2026-11-24 11:04:07,102 INFO step 3000/9375 loss 0.5540 lr 8.60e-04 589 clips/s
+2026-11-24 11:04:28,875 INFO step 3100/9375 loss 0.5345 lr 8.47e-04 588 clips/s
+2026-11-24 11:04:50,627 INFO step 3200/9375 loss 0.5117 lr 8.33e-04 588 clips/s
+2026-11-24 11:05:12,380 INFO step 3300/9375 loss 0.5164 lr 8.19e-04 588 clips/s
+2026-11-24 11:05:34,151 INFO step 3400/9375 loss 0.5347 lr 8.04e-04 588 clips/s
+2026-11-24 11:05:55,907 INFO step 3500/9375 loss 0.5193 lr 7.89e-04 588 clips/s
+2026-11-24 11:06:17,659 INFO step 3600/9375 loss 0.5202 lr 7.74e-04 588 clips/s
+2026-11-24 11:06:39,415 INFO step 3700/9375 loss 0.5472 lr 7.58e-04 588 clips/s
+2026-11-24 11:07:01,170 INFO step 3800/9375 loss 0.5218 lr 7.42e-04 588 clips/s
+2026-11-24 11:07:22,925 INFO step 3900/9375 loss 0.5035 lr 7.26e-04 588 clips/s
+2026-11-24 11:07:44,680 INFO step 4000/9375 loss 0.5009 lr 7.09e-04 588 clips/s
+2026-11-24 11:08:06,457 INFO step 4100/9375 loss 0.4776 lr 6.92e-04 588 clips/s
+2026-11-24 11:08:28,211 INFO step 4200/9375 loss 0.5438 lr 6.75e-04 588 clips/s
+2026-11-24 11:08:49,988 INFO step 4300/9375 loss 0.5010 lr 6.57e-04 588 clips/s
+2026-11-24 11:09:11,766 INFO step 4400/9375 loss 0.4701 lr 6.39e-04 588 clips/s
+2026-11-24 11:09:33,538 INFO step 4500/9375 loss 0.4868 lr 6.21e-04 588 clips/s
+2026-11-24 11:09:55,311 INFO step 4600/9375 loss 0.5042 lr 6.03e-04 588 clips/s
+2026-11-24 11:10:37,709 INFO [val @ 4687] AUC 0.7694 AP 0.7115 ego 0.8341 non-ego 0.6685
+2026-11-24 11:10:40,539 INFO step 4700/9375 loss 0.4789 lr 5.85e-04 283 clips/s
+2026-11-24 11:11:02,282 INFO step 4800/9375 loss 0.4970 lr 5.67e-04 589 clips/s
+2026-11-24 11:11:24,052 INFO step 4900/9375 loss 0.4944 lr 5.48e-04 589 clips/s
+2026-11-24 11:11:45,806 INFO step 5000/9375 loss 0.5036 lr 5.30e-04 588 clips/s
+2026-11-24 11:12:07,582 INFO step 5100/9375 loss 0.4569 lr 5.11e-04 588 clips/s
+2026-11-24 11:12:29,360 INFO step 5200/9375 loss 0.5018 lr 4.93e-04 588 clips/s
+2026-11-24 11:12:51,117 INFO step 5300/9375 loss 0.4441 lr 4.74e-04 588 clips/s
+2026-11-24 11:13:12,875 INFO step 5400/9375 loss 0.4606 lr 4.55e-04 588 clips/s
+2026-11-24 11:13:34,653 INFO step 5500/9375 loss 0.4812 lr 4.37e-04 588 clips/s
+2026-11-24 11:13:56,410 INFO step 5600/9375 loss 0.4860 lr 4.18e-04 588 clips/s
+2026-11-24 11:14:18,186 INFO step 5700/9375 loss 0.4479 lr 4.00e-04 588 clips/s
+2026-11-24 11:14:39,940 INFO step 5800/9375 loss 0.4836 lr 3.82e-04 588 clips/s
+2026-11-24 11:15:01,695 INFO step 5900/9375 loss 0.4971 lr 3.64e-04 588 clips/s
+2026-11-24 11:15:23,451 INFO step 6000/9375 loss 0.4796 lr 3.46e-04 588 clips/s
+2026-11-24 11:15:45,209 INFO step 6100/9375 loss 0.5238 lr 3.29e-04 588 clips/s
+2026-11-24 11:16:06,964 INFO step 6200/9375 loss 0.4782 lr 3.11e-04 588 clips/s
+2026-11-24 11:16:28,741 INFO step 6300/9375 loss 0.4450 lr 2.94e-04 588 clips/s
+2026-11-24 11:16:50,518 INFO step 6400/9375 loss 0.4677 lr 2.78e-04 588 clips/s
+2026-11-24 11:17:12,274 INFO step 6500/9375 loss 0.4962 lr 2.61e-04 588 clips/s
+2026-11-24 11:17:34,051 INFO step 6600/9375 loss 0.4599 lr 2.45e-04 588 clips/s
+2026-11-24 11:17:55,829 INFO step 6700/9375 loss 0.4483 lr 2.29e-04 588 clips/s
+2026-11-24 11:18:17,586 INFO step 6800/9375 loss 0.4779 lr 2.14e-04 588 clips/s
+2026-11-24 11:18:39,341 INFO step 6900/9375 loss 0.4842 lr 1.99e-04 588 clips/s
+2026-11-24 11:19:01,096 INFO step 7000/9375 loss 0.4233 lr 1.84e-04 588 clips/s
+2026-11-24 11:19:22,852 INFO step 7100/9375 loss 0.4690 lr 1.70e-04 588 clips/s
+2026-11-24 11:19:44,606 INFO step 7200/9375 loss 0.4577 lr 1.56e-04 588 clips/s
+2026-11-24 11:20:06,365 INFO step 7300/9375 loss 0.4496 lr 1.43e-04 588 clips/s
+2026-11-24 11:20:28,121 INFO step 7400/9375 loss 0.4389 lr 1.30e-04 588 clips/s
+2026-11-24 11:20:49,899 INFO step 7500/9375 loss 0.4291 lr 1.18e-04 588 clips/s
+2026-11-24 11:21:11,656 INFO step 7600/9375 loss 0.4766 lr 1.06e-04 588 clips/s
+2026-11-24 11:21:33,411 INFO step 7700/9375 loss 0.4373 lr 9.51e-05 588 clips/s
+2026-11-24 11:21:55,188 INFO step 7800/9375 loss 0.4739 lr 8.45e-05 588 clips/s
+2026-11-24 11:22:16,944 INFO step 7900/9375 loss 0.4583 lr 7.45e-05 588 clips/s
+2026-11-24 11:22:38,700 INFO step 8000/9375 loss 0.4279 lr 6.51e-05 588 clips/s
+2026-11-24 11:23:00,476 INFO step 8100/9375 loss 0.4235 lr 5.63e-05 588 clips/s
+2026-11-24 11:23:22,233 INFO step 8200/9375 loss 0.4487 lr 4.81e-05 588 clips/s
+2026-11-24 11:23:44,012 INFO step 8300/9375 loss 0.4447 lr 4.05e-05 588 clips/s
+2026-11-24 11:24:05,790 INFO step 8400/9375 loss 0.4272 lr 3.36e-05 588 clips/s
+2026-11-24 11:24:27,546 INFO step 8500/9375 loss 0.4604 lr 2.73e-05 588 clips/s
+2026-11-24 11:24:49,302 INFO step 8600/9375 loss 0.4315 lr 2.17e-05 588 clips/s
+2026-11-24 11:25:11,060 INFO step 8700/9375 loss 0.4645 lr 1.67e-05 588 clips/s
+2026-11-24 11:25:32,818 INFO step 8800/9375 loss 0.4190 lr 1.24e-05 588 clips/s
+2026-11-24 11:25:54,588 INFO step 8900/9375 loss 0.4718 lr 8.82e-06 588 clips/s
+2026-11-24 11:26:16,346 INFO step 9000/9375 loss 0.4265 lr 5.89e-06 588 clips/s
+2026-11-24 11:26:38,124 INFO step 9100/9375 loss 0.4677 lr 3.63e-06 588 clips/s
+2026-11-24 11:26:59,881 INFO step 9200/9375 loss 0.4671 lr 2.07e-06 588 clips/s
+2026-11-24 11:27:21,639 INFO step 9300/9375 loss 0.4401 lr 1.20e-06 588 clips/s
+2026-11-24 11:28:00,498 INFO [val @ 9375] AUC 0.7672 AP 0.7085 ego 0.8332 non-ego 0.6636
+2026-11-24 11:28:00,859 INFO done v2_ep0800 in 0.58 h
+ALL_PROBES_DONE
