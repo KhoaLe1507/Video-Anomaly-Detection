@@ -13,6 +13,10 @@ files = glob.glob("/root/.local/share/jupyter/runtime/kernel-*.json") + glob.glo
 if not files:
     sys.exit("no Colab kernel connection file found; stop from your PC instead: colab stop -s <session>")
 cf = max(files, key=os.path.getmtime)
+t_hold = time.time()
+while os.path.exists("/content/.hold_vm") and time.time() - t_hold < 3 * 3600:  # set by colab/save_raw.sh
+    print("[stop_self] /content/.hold_vm present: waiting for it to go away (max 3 h) ...", flush=True)
+    time.sleep(60)
 print(f"[stop_self] kernel {cf}: releasing this VM in 5 s (Ctrl-C to cancel)", flush=True)
 time.sleep(5)
 kc = BlockingKernelClient(connection_file=cf)
