@@ -9,7 +9,7 @@ DRIVE=/content/drive/MyDrive/VAD
 cd "$REPO"
 
 echo "-- GPU / torch"
-nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null || echo "no GPU (CPU runtime)"
 python -c "import torch, torchvision; print('torch', torch.__version__, '| torchvision', torchvision.__version__, '| cuda', torch.version.cuda, '| available', torch.cuda.is_available())"
 
 echo "-- tools"

@@ -16,6 +16,12 @@ The VM is ephemeral: only Drive and GitHub survive a session. Commit/push edits 
 - Sign in once, in a WSL terminal: `colab sessions` (paste the OAuth code).
 - Kaggle token: `kaggle.json` in `C:\Users\<you>\.kaggle\` (or Drive `VAD/secrets/`). Never commit it.
 
+## Cost rules
+A session bills **per hour while it exists, busy or idle** (A100 ~9.6 CU/h, 8-vCPU CPU VM ~0.26 CU/h).
+- Data preparation needs no GPU: do it on a CPU VM (`GPU=CPU HIGHMEM=1 bash colab/up.sh`).
+- `train.sh` and `setup_data.sh` release the VM themselves when done (`colab/stop_self.py`), even if your PC is off.
+- Otherwise: `colab stop -s vad`. Check the balance with `colab usage`.
+
 ## Every session
 ```bash
 wsl                                   # WSL terminal, then from the repo:

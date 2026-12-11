@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Start (or reuse) the Colab GPU session and prepare it. Run from WSL (Colab CLI is Linux/macOS only):
-#   bash colab/up.sh                  # A100 session "vad", branch from $BRANCH
-#   GPU=L4 SESSION=test bash colab/up.sh
+# Start (or reuse) a Colab session and prepare it. Run from WSL (Colab CLI is Linux/macOS only):
+#   bash colab/up.sh                          # A100 session "vad" (9.6 CU/h): for training only
+#   GPU=CPU HIGHMEM=1 bash colab/up.sh        # 8-vCPU CPU VM (0.26 CU/h): for data preparation
 # Then connect:  ssh colab   (or VS Code > Remote-SSH > colab)
+# A session bills per hour while it EXISTS, busy or idle: train.sh / setup_data.sh release it when done,
+# otherwise run  colab stop -s vad
 set -euo pipefail
 SESSION=${SESSION:-vad}
 GPU=${GPU:-A100}
@@ -19,9 +21,10 @@ if colab status -s "$SESSION" >/dev/null 2>&1; then
   echo "reusing existing session"
 else
   extra=(); [ "$HIGHMEM" = 1 ] && extra=(--high-mem)
-  colab new -s "$SESSION" --gpu "$GPU" "${extra[@]}"
+  [ "$GPU" != CPU ] && extra+=(--gpu "$GPU")
+  for i in 1 2 3 4 5; do colab new -s "$SESSION" "${extra[@]}" && break; echo "allocation failed, retry $i/5 in 60s"; sleep 60; done
 fi
-rsh "nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; df -h /content | tail -1"
+rsh "nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null || echo 'CPU runtime'; echo \"vCPU \$(nproc)\"; df -h /content | tail -1"
 
 echo "== 2/5 Google Drive"
 if rsh "test -d /content/drive/MyDrive"; then

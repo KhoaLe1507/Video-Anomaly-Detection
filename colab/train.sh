@@ -4,6 +4,7 @@
 #   bash colab/train.sh full         # full recipe; automatically --resume if a checkpoint exists
 #   bash colab/train.sh full --set train.epochs=10        # extra overrides are passed through
 # Watch:  tmux attach -t train      (detach: Ctrl-b d)      Log: <output_dir>/train_console.log
+# The VM is RELEASED when training ends (stops billing, even if your PC is off). Keep it: AUTO_STOP=0 bash colab/train.sh ...
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd); cd "$REPO"
 MODE=${1:-quick}; shift || true
@@ -28,5 +29,7 @@ esac
 mkdir -p "$OUT"
 CMD="python -m src.train --config $CFG ${ARGS[*]} $* 2>&1 | tee -a $OUT/train_console.log"
 echo "output: $OUT"; echo "cmd:    $CMD"
-tmux new-session -d -s train "cd $REPO && $CMD; echo; echo '[train.sh] finished (exit '\$?'). Ctrl-b d to detach'; sleep infinity"
+if [ "${AUTO_STOP:-1}" = 1 ]; then TAIL="python colab/stop_self.py"; echo "auto-stop: ON (VM released when training ends)"
+else TAIL="sleep infinity"; echo "auto-stop: OFF -- remember: colab stop -s vad"; fi
+tmux new-session -d -s train "cd $REPO && $CMD; echo; echo '[train.sh] finished (exit '\$?')'; $TAIL"
 echo "started in tmux session 'train'  ->  tmux attach -t train"
