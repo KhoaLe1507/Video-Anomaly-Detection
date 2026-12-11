@@ -4,9 +4,10 @@ set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd); cd "$REPO"
 DRIVE=/content/drive/MyDrive/VAD
 [ -d /content/drive/MyDrive ] || { echo "Drive not mounted: run 'colab drivemount -s vad' from WSL"; exit 1; }
-[ -f data/DoTA/.cache_ready ] || { echo "no complete local cache (data/DoTA/.cache_ready missing)"; exit 1; }
+SIZE=${SIZE:-128}; C=cache_$SIZE
+[ -f data/DoTA/$C/index.json ] || { echo "no complete local cache (data/DoTA/$C/index.json missing)"; exit 1; }
 mkdir -p "$DRIVE/data"
-echo "writing $DRIVE/data/cache_128.tar ($(du -sh data/DoTA/cache_128 | cut -f1)) ..."; t0=$(date +%s)
-tar -cf "$DRIVE/data/cache_128.tar.part" -C data/DoTA cache_128
-mv -f "$DRIVE/data/cache_128.tar.part" "$DRIVE/data/cache_128.tar"
-ls -lh "$DRIVE/data/cache_128.tar"; echo "saved in $(( $(date +%s) - t0 ))s"
+echo "writing $DRIVE/data/$C.tar ($(du -sh data/DoTA/$C | cut -f1)) ..."; t0=$(date +%s)
+tar -cf "$DRIVE/data/$C.tar.part" -C data/DoTA $C
+mv -f "$DRIVE/data/$C.tar.part" "$DRIVE/data/$C.tar"
+ls -lh "$DRIVE/data/$C.tar"; echo "saved in $(( $(date +%s) - t0 ))s"
