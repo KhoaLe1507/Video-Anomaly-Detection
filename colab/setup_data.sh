@@ -11,7 +11,7 @@ DRIVE=/content/drive/MyDrive/VAD
 cd "$REPO"
 W=$(nproc)
 
-[ -d /content/drive/MyDrive ] || { echo "Drive not mounted: run 'colab drivemount -s vad' from WSL first"; exit 1; }
+[ -d /content/drive/MyDrive ] || echo "WARNING: Drive not mounted -- cache stays on local SSD; run colab/save_cache.sh once Drive is mounted"
 
 # Kaggle credentials: /root/.kaggle (uploaded by up.sh) or Drive VAD/secrets/
 has_token() { [ -f /root/.kaggle/kaggle.json ] || [ -f /root/.kaggle/access_token ]; }
@@ -35,20 +35,17 @@ fi
 
 if [ "${VALIDATE:-0}" = 1 ]; then
   echo "== validate vs official annotations"
-  mkdir -p "$DRIVE/outputs/dataset_validation"
+  mkdir -p outputs/dataset_validation
   python tools/validate_dota.py --frames data/DoTA/dota/frames --official data/DoTA/dataset \
-    --mirror-anno data/DoTA/dota-anno/annotations --out "$DRIVE/outputs/dataset_validation/dataset_manifest.json" --workers "$W"
+    --mirror-anno data/DoTA/dota-anno/annotations --out outputs/dataset_validation/dataset_manifest.json --workers "$W"
 fi
 
 echo "== build 128x128 cache ($W workers)"
 python tools/build_cache.py --frames data/DoTA/dota/frames --anno data/DoTA/dataset --out data/DoTA/cache_128 --size 128 --workers "$W"
 touch data/DoTA/.cache_ready
 
-echo "== save cache to Drive"
-mkdir -p "$DRIVE/data"
-tar -cf "$DRIVE/data/cache_128.tar.part" -C data/DoTA cache_128
-mv -f "$DRIVE/data/cache_128.tar.part" "$DRIVE/data/cache_128.tar"
-ls -lh "$DRIVE/data/cache_128.tar"
+if [ -d /content/drive/MyDrive ]; then bash colab/save_cache.sh
+else echo "!! Drive not mounted: cache NOT saved. Mount Drive, then: bash colab/save_cache.sh"; fi
 
 if [ "${KEEP_FRAMES:-0}" != 1 ]; then
   echo "== removing extracted JPEG frames (cache is all training needs)"; rm -rf data/DoTA/dota
