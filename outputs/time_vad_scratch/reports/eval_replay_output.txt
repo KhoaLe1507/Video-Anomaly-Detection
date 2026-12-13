@@ -1,0 +1,13 @@
+our GT (DOTA_val.list order) == test_labels.npy : False
+videos 1402 frames 142747 n<50: 16
+R(2+1)D scratch  AUC correct GT (all frames): 0.8385
+R(2+1)D scratch  AUC official TIME-VAD eval : 0.4536
+frame-index-only predictor, official eval : 0.1481   correct GT: 0.5823
+position-lookup predictor gt[1+t] (no video content), official eval: 0.9938
+label prefix gt[1:120] = 00011111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000
+first video lmykriTbncM_003990 len 81
+---- content-free predictors that mimic sliding-window + positional encoding ----
+window-position profile (frames 3..47 high, frames>=50 score=0.0): official eval AUC 0.9478 | correct GT AUC 0.4478
+window-position profile (frames 3..47 high, frames>=50 score=0.5): official eval AUC 0.9521 | correct GT AUC 0.4535
+R(2+1)D blended with position profile w=0.3: official 0.7536 | correct 0.7582
+R(2+1)D blended with position profile w=0.6: official 0.9400 | correct 0.6180

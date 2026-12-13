@@ -1,0 +1,63 @@
+# TIME-VAD-scratch, stage 1: the frame encoder that replaces CLIP ViT-L/14-336 (pretrained) in TIME-VAD.
+# R(2+1)D-18, random init, trained on DoTA-train frame labels (same recipe as r2plus1d_colab_a100.yaml), with a
+# 768-d embedding layer before the classifier: its output is the per-frame TIME-VAD feature (CLIP is 768-d too).
+# Window [t-7..t] -> feature of frame t. Shorter cosine schedule: the 30-epoch R(2+1)D run peaked at epoch 4.
+#   python -m src.train --config configs/timevad_scratch_encoder.yaml --set output_dir=... [data.train_subset=fold0.txt]
+experiment: timevad_scratch_encoder
+output_dir: /content/drive/MyDrive/VAD/outputs/time_vad_scratch/encoder_full
+
+data:
+  cache_dir: data/DoTA/cache_128
+  official_dir: data/DoTA/dataset
+  val_fraction: 0.10
+  train_subset: null                    # cross-fitting: path to a list of train videos (folds), null = all
+  num_frames: 8
+  frame_stride: 1
+  input_size: 112
+  pad_mode: replicate_first
+  crop_scale: [0.5, 1.0]
+  crop_ratio: [0.75, 1.3333]
+  hflip: 0.5
+  color_jitter: 0.2
+  num_workers: 10
+  samples_per_epoch: null
+
+model:
+  name: r2plus1d_18
+  pretrained: false
+  num_classes: 2
+  embed_dim: 768
+  embed_dropout: 0.2
+
+train:
+  optimizer: adamw
+  learning_rate: 0.0003
+  lr_ref_batch: 64
+  weight_decay: 0.01
+  scheduler: cosine
+  warmup_epochs: 1
+  epochs: 12
+  batch_size_per_gpu: 128
+  gradient_accumulation: 1
+  mixed_precision: bf16
+  gradient_clip_norm: 1.0
+  class_weighting: inverse_frequency
+  label_smoothing: 0.0
+  seed: 42
+  early_stopping_patience: 4
+  checkpoint_metric: validation_auc
+  max_training_hours: 24.0
+  reserve_hours: 0.5
+  channels_last: true
+  compile: false
+
+logging:
+  step_log_interval: 50
+  gpu_log_interval_s: 30
+  last_ckpt_interval_steps: 1000
+  periodic_every_epochs: 1000           # no periodic copies (Drive space); best.pth + last.pth kept
+  periodic_keep: 1
+
+eval:
+  primary_frame_set: simpletad
+  batch_size_per_gpu: 256
