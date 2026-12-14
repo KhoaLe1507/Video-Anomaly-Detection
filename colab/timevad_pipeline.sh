@@ -89,9 +89,11 @@ if Q == "full":
     for p in ("code", "paper"):
         spec[f"B_{p}"] = [[f"{D}/heads/B0_{p}", f"{F}/fold0"], [f"{D}/heads/B1_{p}", f"{F}/fold1"]]
     enc["crossfit_folds"] = [f"{F}/fold0", f"{F}/fold1"]
+abl = {"A_code_largestK": [[f"{D}/heads/A_code_largestK", f"{F}/full"]]} if Q == "full" else {}
+json.dump(abl, open(f"{D}/final_ablation_spec.json", "w"), indent=1)
 json.dump(spec, open(f"{D}/final_spec.json", "w"), indent=1); json.dump(enc, open(f"{D}/final_encoder_spec.json", "w"), indent=1)
 EOF
-    python -m src.timevad.final_eval --spec "$D/final_spec.json" --encoder-spec "$D/final_encoder_spec.json" \
+    python -m src.timevad.final_eval --spec "$D/final_spec.json" --encoder-spec "$D/final_encoder_spec.json" --ablation-spec "$D/final_ablation_spec.json" \
       --val-videos $L_VAL --out "$D/final" "${FIN[@]}" 2>&1 | tee -a "$D/final.console.log"
     [ "${PIPESTATUS[0]}" = 0 ] && [ -f "$D/final/reports/DONE" ] || fail "final evaluation"
     timing final done $(( $(date +%s) - t0 ))

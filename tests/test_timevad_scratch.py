@@ -79,12 +79,27 @@ ev = open(os.path.join(hd, "logs/eval_metrics.csv")).read().strip().splitlines()
 assert len(ev) == 3 and os.path.exists(os.path.join(hd, "best.pth")) and np.load(os.path.join(hd, "anchors_positive.npy")).shape == (27, 768)
 print("ok 5 head training + resume:", ev[-1])
 
+# 5b. Table-III ablation: largest-K magnitude selection (RTFM direction)
+import shutil
+hl = os.path.join(W, "head_largestK"); shutil.rmtree(hl, ignore_errors=True)
+sys.argv = ["x", "--feat-dir", feat, "--train-videos", os.path.join(W, "tr.txt"), "--val-videos", os.path.join(W, "va.txt"), "--out", hl,
+            "--batch-size", "4", "--eval-every", "10", "--iters", "10", "--magnitude", "largest"]
+runpy.run_module("src.timevad.train_head", run_name="__main__")
+from src.timevad.head import tv_model
+x = torch.tensor([[3.0, 1.0, 2.0, 5.0]])
+assert tv_model.torch.topk(x, 2, dim=1, largest=False)[1].tolist() == [[3, 0]], "largest-K patch not active"
+assert json.load(open(os.path.join(hl, "run_info.json")))["magnitude_selection"] == "largest"
+tv_model.torch = torch   # restore for the rest of this process
+print("ok 5b largest-K ablation head:", open(os.path.join(hl, "logs/eval_metrics.csv")).read().strip().splitlines()[-1])
+
 # 6. final_eval
 json.dump({"A_code": [[hd, feat]], "B_code": [[hd, feat], [hd, feat]]}, open(os.path.join(W, "spec.json"), "w"))
 json.dump({"full": [feat]}, open(os.path.join(W, "enc.json"), "w"))
+json.dump({"A_code_largestK": [[hl, feat]]}, open(os.path.join(W, "final_ablation_spec.json"), "w"))   # default location
 sys.argv = ["x", "--spec", os.path.join(W, "spec.json"), "--encoder-spec", os.path.join(W, "enc.json"), "--val-videos", os.path.join(W, "va.txt"), "--out", os.path.join(W, "final"), "--limit", "3"]
 runpy.run_module("src.timevad.final_eval", run_name="__main__")
 r = json.load(open(os.path.join(W, "final/reports/final_metrics.json")))
-assert set(r["variants"]) == {"A_code", "B_code", "encoder_only:full"}
+assert set(r["variants"]) == {"A_code", "B_code", "ablation:A_code_largestK", "encoder_only:full"}
+assert r["selection"]["chosen"] in ("A_code", "B_code"), "an ablation must never be selectable"
 print("ok 6 final_eval:", r["selection"]["chosen"], {k: round(v["test"]["timevad_gt_all_frames"]["auc"], 3) for k, v in r["variants"].items()})
 print("ALL OK")

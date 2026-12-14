@@ -32,6 +32,46 @@ LOSS_ARGS = dict(alpha=1e-4, temperature=0.1, sparsity_lambda=8e-3, smooth_lambd
 N_POS_ANCHORS, N_NEG_ANCHORS = 27, 19
 
 
+# ---- Ablation of the paper's Table III ("accident frame magnitude is considered maximum", 64.26 on DoTA) ----------
+# The official code (= the paper's 94.44 configuration) selects the least-K magnitude snippets of both bags and pushes the
+# selected abnormal features to magnitude 0 and the normal ones to the margin. The RTFM direction selects the
+# largest-K snippets and pushes abnormal features to the margin and normal ones to 0. Everything else is unchanged.
+class _LargestKTorch:
+    """Stand-in for the `torch` name inside the official model module: topk always selects the LARGEST values.
+    The official Model.forward uses topk only for the two magnitude selections."""
+    def __getattr__(self, name):
+        return getattr(torch, name)
+
+    @staticmethod
+    def topk(x, k, dim=-1, largest=True, sorted=True):
+        return torch.topk(x, k, dim=dim, largest=True, sorted=sorted)
+
+
+def _official_magnitude_term(normal_features, abnormal_features, margin):
+    """The official TimeVADLoss magnitude term (abnormal -> 0, normal -> margin)."""
+    la = torch.norm(torch.mean(abnormal_features, dim=1), p=2, dim=1)
+    ln = torch.abs(margin - torch.norm(torch.mean(normal_features, dim=1), p=2, dim=1))
+    return torch.mean((la + ln) ** 2)
+
+
+def _rtfm_magnitude_term(normal_features, abnormal_features, margin):
+    """The same term in the RTFM direction (abnormal -> margin, normal -> 0)."""
+    la = torch.abs(margin - torch.norm(torch.mean(abnormal_features, dim=1), p=2, dim=1))
+    ln = torch.norm(torch.mean(normal_features, dim=1), p=2, dim=1)
+    return torch.mean((la + ln) ** 2)
+
+
+class LargestKLoss(torch.nn.Module):
+    """Official TimeVADLoss with only its magnitude term swapped for the RTFM direction."""
+    def __init__(self, official, alpha, margin):
+        super().__init__(); self.official, self.alpha, self.margin = official, alpha, margin
+
+    def forward(self, score_normal, score_abnormal, normal_label, abnormal_label, normal_features, abnormal_features):
+        total = self.official(score_normal, score_abnormal, normal_label, abnormal_label, normal_features, abnormal_features)
+        return (total - self.alpha * _official_magnitude_term(normal_features, abnormal_features, self.margin)
+                + self.alpha * _rtfm_magnitude_term(normal_features, abnormal_features, self.margin))
+
+
 class Bags(Dataset):
     def __init__(self, x, label):
         self.x, self.label = x, label
@@ -94,6 +134,8 @@ def main():
     ap.add_argument("--official-dir", default="data/DoTA/dataset"); ap.add_argument("--preset", default="code", choices=PRESETS)
     ap.add_argument("--iters", type=int, default=None); ap.add_argument("--batch-size", type=int, default=None, help="smoke tests only")
     ap.add_argument("--eval-every", type=int, default=250)
+    ap.add_argument("--magnitude", default="least", choices=["least", "largest"],
+                    help="least = official TIME-VAD (paper 94.44); largest = RTFM direction, ablation of the paper's Table III")
     ap.add_argument("--seed", type=int, default=42); ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
     H = dict(PRESETS[a.preset]); H["iters"] = a.iters or H["iters"]; H["batch_size"] = a.batch_size or H["batch_size"]
@@ -119,6 +161,10 @@ def main():
     model = build_head(B).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=H["lr"], weight_decay=H["weight_decay"])   # official optimizer
     loss_criterion = tv_train.setup_loss_function(args, device)
+    if a.magnitude == "largest":
+        from .head import tv_model
+        tv_model.torch = _LargestKTorch()
+        loss_criterion = LargestKLoss(loss_criterion, args.alpha, args.margin)
 
     # read-only capture of the official loss values for logging
     seen = {}
@@ -133,7 +179,7 @@ def main():
             v = _o(*x); seen[_n] = v.item(); return v
         setattr(tv_train, fn, wrap)
 
-    run = dict(preset=a.preset, hparams=H, loss=LOSS_ARGS, feat_dir=a.feat_dir, train_videos=len(train_v),
+    run = dict(preset=a.preset, magnitude_selection=a.magnitude, hparams=H, loss=LOSS_ARGS, feat_dir=a.feat_dir, train_videos=len(train_v),
                val_videos=len(val_v), positive_bags=len(pos), negative_bags=len(neg), anchors=[N_POS_ANCHORS, N_NEG_ANCHORS],
                head_params=sum(p.numel() for p in model.parameters()), init="official xavier weight_init (random)",
                pretrained_weights="none", selection="validation AUC, TIME-VAD GT (start<=t<=end), all frames")

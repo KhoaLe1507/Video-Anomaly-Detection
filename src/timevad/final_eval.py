@@ -10,7 +10,7 @@
      paper's 94.44. For the selected single-model variant it is also run with the official code itself.
    Thresholded metrics use the F1-optimal threshold found on validation.
 """
-import argparse, json, os, sys, tempfile
+import time, argparse, json, os, sys, tempfile
 import numpy as np
 import pandas as pd
 import torch
@@ -74,7 +74,7 @@ def frame_table(per, meta):
     return pd.concat(rows, ignore_index=True)
 
 
-def run_official_code(member, order, device, out_dir):
+def run_official_code(member, order, device, out_dir, tag="chosen"):
     """Runs third_party/TIME-VAD/evaluate_dota.py::test itself on our features (single-model variants only)."""
     head_dir, feat_dir = member
     if TIMEVAD_DIR not in sys.path: sys.path.insert(0, TIMEVAD_DIR)
@@ -87,7 +87,7 @@ def run_official_code(member, order, device, out_dir):
     ck = torch.load(os.path.join(head_dir, "best.pth"), map_location="cpu", weights_only=False)
     model = build_head(1); model.load_state_dict(ck["model"]); model = model.to(device)
     dl = DataLoader(tv_dataset.Dataset(args, test_mode=True), batch_size=1, shuffle=False, num_workers=4)
-    auc = evaluate_dota.test(dl, model, args, None, device, os.path.join(out_dir, "official_eval_curves"))[0]
+    auc = evaluate_dota.test(dl, model, args, None, device, os.path.join(out_dir, "official_eval_curves", tag))[0]
     return float(auc)
 
 
@@ -97,12 +97,22 @@ def main():
     ap.add_argument("--encoder-spec", required=True, help="json: {name: [feat_dir, ...]} encoder-alone ablations")
     ap.add_argument("--val-videos", required=True); ap.add_argument("--official-dir", default="data/DoTA/dataset")
     ap.add_argument("--out", required=True); ap.add_argument("--skip-official-code", action="store_true")
+    ap.add_argument("--ablation-spec", default=None, help="json like --spec; evaluated and reported but NEVER selectable")
     ap.add_argument("--limit", type=int, default=0, help="smoke test only: first N test videos")
     a = ap.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     os.makedirs(os.path.join(a.out, "reports"), exist_ok=True); os.makedirs(os.path.join(a.out, "predictions"), exist_ok=True)
     spec = json.load(open(a.spec)); enc_spec = json.load(open(a.encoder_spec))
     spec = {k: v for k, v in spec.items() if all(os.path.exists(os.path.join(h, "best.pth")) for h, _ in v)}
+    # ablations: default file next to the spec (so a pipeline started before this option existed still picks them up)
+    abl_path = a.ablation_spec or os.path.join(os.path.dirname(os.path.abspath(a.spec)), "final_ablation_spec.json")
+    abl = json.load(open(abl_path)) if os.path.exists(abl_path) else {}
+    for k, v in abl.items():   # an ablation head still training: wait for it (bounded), it is cheap compared to a rerun
+        for h, _ in v:
+            t_wait = time.time()
+            while os.path.isdir(h) and not os.path.exists(os.path.join(h, "DONE")) and time.time() - t_wait < 3 * 3600:
+                print(f"[ablation] waiting for {h} ...", flush=True); time.sleep(120)
+    abl = {"ablation:" + k: v for k, v in abl.items() if all(os.path.exists(os.path.join(h, "best.pth")) for h, _ in v)}
     val_v = read_list(a.val_videos)
     order = [l.strip().split("/")[-1][:-4] for l in open(os.path.join(TIMEVAD_DIR, "data", "DOTA", "DOTA_val.list"))]
     gt_file = np.load(os.path.join(TIMEVAD_DIR, "data", "DOTA", "test_labels.npy"))
@@ -120,6 +130,9 @@ def main():
         print(f"[select] {name}: val AUC {val[name]['m']['timevad_gt_all_frames']['auc']:.4f}", flush=True)
     for name, dirs in enc_spec.items():
         per, _ = encoder_predict(dirs, val_v); val["encoder_only:" + name] = dict(per=per, m=metrics(per, meta))
+    for name, members in abl.items():   # reported only; not part of the selection below
+        per, _ = variant_predict(members, val_v, device); val[name] = dict(per=per, m=metrics(per, meta))
+        print(f"[ablation] {name}: val AUC {val[name]['m']['timevad_gt_all_frames']['auc']:.4f}", flush=True)
     chosen = max(spec, key=lambda k: val[k]["m"]["timevad_gt_all_frames"]["auc"])
     sel = {"chosen": chosen, "rule": "max validation AUC (TIME-VAD GT, all frames); TIME-VAD-head variants only",
            "validation_auc": {k: v["m"]["timevad_gt_all_frames"]["auc"] for k, v in val.items()},
@@ -129,7 +142,7 @@ def main():
 
     # ---- 2. test (selection is fixed)
     res = {"selection": sel, "variants": {}}
-    todo = list(spec.items()) + [("encoder_only:" + k, None) for k in enc_spec]
+    todo = list(spec.items()) + list(abl.items()) + [("encoder_only:" + k, None) for k in enc_spec]
     for name, members in todo:
         per, raw = variant_predict(members, order, device) if members else encoder_predict(enc_spec[name.split(":", 1)[1]], order)
         vm = val[name]["m"]
@@ -147,10 +160,13 @@ def main():
             yv = np.concatenate([gt_timevad(meta[v]) for v in val_v]); sv = np.concatenate([val[name]["per"][v] for v in val_v])
             plot_eval_curves(os.path.join(a.out, "plots"), yv, sv, vm["timevad_gt_all_frames"]["threshold"], "final_validation")
         atomic_json(res, os.path.join(a.out, "reports", "final_metrics.json"))
-    if not a.skip_official_code and len(spec[chosen]) == 1:
-        auc = run_official_code(spec[chosen][0], order, device, a.out)
-        res["variants"][chosen]["test"]["official_timevad_eval_code_auc"] = auc
-        print(f"[test] {chosen}: official evaluate_dota.py code AUC {auc:.4f}", flush=True)
+    # the vendored evaluate_dota.py itself, for every single-model variant (chosen first)
+    singles = [k for k in [chosen] + [k for k in list(spec) + list(abl) if k != chosen] if len({**spec, **abl}[k]) == 1]
+    for name in ([] if a.skip_official_code else singles):
+        auc = run_official_code({**spec, **abl}[name][0], order, device, a.out, name.replace(":", "_"))
+        res["variants"][name]["test"]["official_timevad_eval_code_auc"] = auc
+        print(f"[test] {name}: official evaluate_dota.py code AUC {auc:.4f}", flush=True)
+        atomic_json(res, os.path.join(a.out, "reports", "final_metrics.json"))
     atomic_json(res, os.path.join(a.out, "reports", "final_metrics.json"))
     open(os.path.join(a.out, "reports", "DONE"), "w").write(chosen + "\n")
 
