@@ -66,7 +66,25 @@ def val_metrics(per, meta):
     y = np.concatenate([gt_timevad(meta[v]) for v in per]); s = np.concatenate([per[v] for v in per])
     y_acc = np.concatenate([meta[v]["acc"][15:] for v in per]); s_acc = np.concatenate([per[v][15:] for v in per])
     m = binary_metrics(y, s); m_st = binary_metrics(y_acc, s_acc)
+    sc = np.clip(s, 1e-7, 1 - 1e-7)
+    m["frame_bce"] = float(-np.mean(y * np.log(sc) + (1 - y) * np.log(1 - sc)))   # per-frame BCE vs the true frame labels
     return m, m_st
+
+
+@torch.no_grad()
+def val_objective(model, vpos, vneg, B, loss_criterion, args, device, sparsity_fn, smooth_fn):
+    """The official TIME-VAD training objective on VALIDATION bags (same construction as the training bags), model in
+    eval mode, in chunks of B normal + B abnormal bags (the layout the official Model.forward expects)."""
+    was = model.training; model.eval(); vals = []
+    n = min(len(vpos), len(vneg)) // B
+    for i in range(n):
+        x = torch.from_numpy(np.concatenate([vneg[i * B:(i + 1) * B], vpos[i * B:(i + 1) * B]])).to(device)
+        sa, sn, fa, fn, scores, _ = model(x)
+        main = loss_criterion(sn, sa, torch.zeros(B), torch.ones(B).to(device), fn, fa)
+        ab = scores.view(B * 50 * 2, -1).squeeze()[B * 50:]
+        vals.append((main + sparsity_fn(ab, B, args.sparsity_lambda) + smooth_fn(ab, args.smooth_lambda)).item())
+    model.train(was)
+    return float(np.mean(vals)) if vals else None
 
 
 def main():
@@ -92,6 +110,7 @@ def main():
     pos_path, neg_path = make_anchors(train_v, load_feat, meta, a.out, a.seed)
     pos, neg = make_bags(train_v, load_feat, meta)
     val_feats = {v: load_feat(v) for v in val_v}
+    vpos, vneg = make_bags(val_v, val_feats.__getitem__, meta)
     B = H["batch_size"]
     nl = DataLoader(Bags(neg, 0.0), batch_size=B, shuffle=True, num_workers=0, drop_last=True)
     al = DataLoader(Bags(pos, 1.0), batch_size=B, shuffle=True, num_workers=0, drop_last=True)
@@ -107,6 +126,7 @@ def main():
         def __init__(self, inner): super().__init__(); self.inner = inner
         def forward(self, *x): v = self.inner(*x); seen["main"] = v.item(); return v
     rec_loss = Rec(loss_criterion)
+    sparsity_fn, smooth_fn = tv_train.sparsity_loss, tv_train.smoothness_loss   # originals, for the validation objective
     for fn in ("sparsity_loss", "smoothness_loss"):
         orig = getattr(tv_train, fn)
         def wrap(*x, _o=orig, _n=fn):
@@ -130,7 +150,7 @@ def main():
         if torch.cuda.is_available() and ck["rng"].get("cuda") is not None: torch.cuda.set_rng_state_all(ck["rng"]["cuda"])
         print(f"[head] resumed at iter {it0}, best val AUC {best_auc:.4f} @ {best_it}", flush=True)
     steps = CSVLog(os.path.join(a.out, "logs", "train_steps.csv"), ["iter", "elapsed_s", "total_loss", "main_loss", "sparsity_loss", "smoothness_loss", "lr", "iters_per_s"])
-    evals = CSVLog(os.path.join(a.out, "logs", "eval_metrics.csv"), ["iter", "elapsed_s", "val_auc", "val_ap", "val_f1", "val_auc_simpletad", "best_val_auc", "best_iter", "eval_s"])
+    evals = CSVLog(os.path.join(a.out, "logs", "eval_metrics.csv"), ["iter", "elapsed_s", "val_auc", "val_ap", "val_f1", "val_auc_simpletad", "val_loss_timevad_objective", "val_frame_bce", "best_val_auc", "best_iter", "eval_s"])
 
     t0 = time.time(); el = lambda: elapsed0 + time.time() - t0; tl = time.time()
     n_iter, a_iter = None, None
@@ -148,14 +168,16 @@ def main():
             te = time.time()
             per, _ = predict_videos(model, val_v, val_feats.__getitem__, device)
             m, m_st = val_metrics(per, meta)
+            vloss = val_objective(model, vpos, vneg, B, loss_criterion, args, device, sparsity_fn, smooth_fn)
             if m["auc"] > best_auc:
                 best_auc, best_it = m["auc"], it
                 atomic_torch_save({"origin": "timevad_scratch_head", "model": model.state_dict(), "iter": it, "val_auc": best_auc,
                                    "run_info": run}, best)
             model.train()
             evals.write(dict(iter=it, elapsed_s=round(el(), 1), val_auc=round(m["auc"], 5), val_ap=round(m["ap"], 5), val_f1=round(m["f1"], 5),
-                             val_auc_simpletad=round(m_st["auc"], 5), best_val_auc=round(best_auc, 5), best_iter=best_it, eval_s=round(time.time() - te, 1)))
-            print(f"[head {a.preset}] iter {it}/{H['iters']} loss {seen.get('main', float('nan')):.4f} | val AUC {m['auc']:.4f} "
+                             val_auc_simpletad=round(m_st["auc"], 5), val_loss_timevad_objective=vloss,
+                             val_frame_bce=round(m["frame_bce"], 5), best_val_auc=round(best_auc, 5), best_iter=best_it, eval_s=round(time.time() - te, 1)))
+            print(f"[head {a.preset}] iter {it}/{H['iters']} loss {seen.get('main', float('nan')):.4f} | val loss {vloss} | val AUC {m['auc']:.4f} "
                   f"(simpletad {m_st['auc']:.4f}) | best {best_auc:.4f} @ {best_it} | {el() / 60:.1f} min", flush=True)
             atomic_torch_save({"model": model.state_dict(), "optimizer": opt.state_dict(), "iter": it, "best_auc": best_auc, "best_iter": best_it,
                                "elapsed_s": el(), "rng": {"py": random.getstate(), "np": np.random.get_state(), "torch": torch.get_rng_state(),
