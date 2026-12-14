@@ -80,7 +80,7 @@ def val_objective(model, vpos, vneg, B, loss_criterion, args, device, sparsity_f
     for i in range(n):
         x = torch.from_numpy(np.concatenate([vneg[i * B:(i + 1) * B], vpos[i * B:(i + 1) * B]])).to(device)
         sa, sn, fa, fn, scores, _ = model(x)
-        main = loss_criterion(sn, sa, torch.zeros(B), torch.ones(B).to(device), fn, fa)
+        main = loss_criterion(sn, sa, torch.zeros(B), torch.ones(B), fn, fa)   # CPU labels, as the official loaders give
         ab = scores.view(B * 50 * 2, -1).squeeze()[B * 50:]
         vals.append((main + sparsity_fn(ab, B, args.sparsity_lambda) + smooth_fn(ab, args.smooth_lambda)).item())
     model.train(was)
