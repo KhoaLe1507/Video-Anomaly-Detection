@@ -71,6 +71,8 @@ def main():
     ap.add_argument("--workers", type=int, default=10); ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.backends.cudnn.benchmark = True                      # fixed input shapes: pick the fastest 3D-conv kernels
+    torch.backends.cuda.matmul.allow_tf32 = True; torch.backends.cudnn.allow_tf32 = True
     os.makedirs(a.out, exist_ok=True)
     videos = sorted({v for f in a.videos for v in read_list(f)})
     if a.limit: videos = videos[:a.limit]
