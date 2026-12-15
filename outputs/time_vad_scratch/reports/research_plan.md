@@ -1,5 +1,7 @@
 # Research plan — online traffic anomaly detection on DoTA, trained from scratch
 
+> **2026-12-15:** the C2 and C3 designs and the experiment order below are superseded by `proposed_method.md`. The C4 2×2 table still applies.
+
 Agreed with the user on 2026-12-15. Nothing in C2–C4 has been trained yet. Each target below is a hypothesis.
 
 ## Contributions

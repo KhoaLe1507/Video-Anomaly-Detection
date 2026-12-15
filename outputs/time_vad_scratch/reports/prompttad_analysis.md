@@ -94,3 +94,5 @@ Các khung đầu video hầu như đều bình thường và dễ. Bảng so s�
 - Tách riêng ảnh hưởng của kích thước và ego/non-ego (đã đo ở mục 5).
 
 Các điểm này là cải tiến từng phần, chưa đủ mạnh để làm đóng góp chính. Đề xuất: hạ C3 thành một thành phần hỗ trợ C2/C4, và phải so với một bản loss vật thể kiểu PromptTAD.
+
+**Cập nhật:** trần của non-ego (khoảng 0,90 trên val) lớn hơn trần của vật nhỏ. Vì vậy C3 được gộp vào phương pháp chính dưới dạng chấm theo vùng, xem `proposed_method.md`.
