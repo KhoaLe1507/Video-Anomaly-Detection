@@ -6,7 +6,7 @@ Agreed with the user on 2026-12-15. Nothing in C2–C4 has been trained yet. Eac
 
 | | Contribution | Status |
 |---|---|---|
-| C1 | Failure analysis and protocol audit | Measured. Literature check still needed. |
+| C1 | Failure analysis and protocol audit | Measured. Prior work: `literature_review.md`. |
 | C2 | Online temporal module that fixes the boundary errors (F1) and narrows the online–offline gap (F0) | To do |
 | C3 | Small-object and non-ego accidents (F2) | To do |
 | C4 | Are pretrained weights necessary for C2 and C3? | To do. Runs across C2 and C3. |
@@ -62,7 +62,7 @@ Both are compared on validation.
 | Model | AUC |
 |---|---|
 | R(2+1)D-18 from scratch, ours, 1 view | 0.8179 |
-| R(2+1)D, Simple-TAD | 0.815 |
+| R(2+1)D, Simple-TAD (represents fully-supervised pretraining; 16 frames, 224 px) | 0.815 |
 | MOVAD (pretrained Video Swin) | 0.822 |
 | DAPT-VideoMAE-S / B / L (pretrained) | 0.864 / 0.879 / 0.884 |
 
