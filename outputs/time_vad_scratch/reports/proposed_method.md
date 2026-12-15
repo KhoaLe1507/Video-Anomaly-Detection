@@ -103,3 +103,16 @@ Trần giả lập là 0,9147 khi sửa hết hai ranh giới. Nếu lấy đư�
 - Dữ liệu nhỏ: chỉ 2.947 video train. Trí nhớ có thể overfit; vì vậy [B] gần như không tham số.
 - Mốc "không thể tránh khỏi" chủ quan, nên phần trước tai nạn khó hơn phần sau.
 - Từng thành phần đều có tiền lệ: trí nhớ (MOVAD), chưng cất (PKD), gộp vùng (MIL). Phần mới là cách kết hợp để tránh lối tắt vị trí, pha sau tai nạn, và giao thức đo. Cần tra thêm trước khi nhận là mới, gồm "Strictly Causal Streaming VAD" (arXiv 2608.24810), mới thấy qua kết quả tìm kiếm.
+
+## 8. Đã viết code (2026-12-15) — kiểm thử CPU, chưa train
+Code: `src/stream/`, `configs/stream_v2.yaml`, `scripts/stream_ladder.md`, `tools/compare_runs.py`. Test: `python tests/test_stream.py <thư mục tạm>`.
+
+**Hai chỗ thiết kế ở mục 3 sai, đã sửa trong code:**
+1. *"Thay stride bằng dilation"* làm encoder nhìn **109 khung** (10,9 s), dài hơn clip trung vị (99 khung). Khi đó encoder tự nó là trí nhớ và không cô lập được tác dụng của [B]. Mặc định mới là `rf9` (9 khung, gần với cửa sổ 8 khung cũ); có sẵn `rf35` và `rf109` để so sánh. Hệ quả: `rf9` train từ đầu, không dùng lại trọng số encoder cũ.
+2. *"Khung bắt đầu ngẫu nhiên + reset"* **không đủ** chống đếm khung. Trên nhãn train, P(trước) là 0,72 ở vị trí 0 của đoạn và 0,09 ở vị trí 40. Thêm trọng số lớp theo vị trí trong đoạn. AUC tốt nhất của điểm chỉ dựa vào đồng hồ, tính theo trọng số của loss: "trong" 0,595 → 0,505; "trước/sau" 0,865 → 0,507. Áp dụng cho loss CE; loss xếp hạng (b) so cùng số thứ tự khung; loss xếp hạng (a) không được cân bằng.
+
+**Đã kiểm tra:** gradient từ khung tương lai bằng 0; chạy từng khung cho kết quả trùng chạy cả clip; bbox đi cùng crop và lật ảnh; AUC cùng vị trí trùng script cũ (0,8176); trainer, resume, chưng cất và chấm điểm chạy trọn vẹn.
+
+**Chi phí:** 4,18 GMAC mỗi khung có nhãn (`rf9`, đủ A–D), encoder cũ 20,26, tức ít hơn 4,8 lần. Tốc độ GPU thật chưa đo.
+
+**Học thuộc 4 clip thật trên CPU:** CE 1,114 → 0,017 sau 30 bước. Chỉ chứng tỏ gradient đúng, không nói gì về AUC. Bị dừng do giới hạn thời gian trước phần chấm ở chế độ eval.
