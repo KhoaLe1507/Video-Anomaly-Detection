@@ -1,0 +1,14 @@
+time,stage,event,seconds
+2026-12-14 14:55:09,encoder_full,done,7093
+2026-12-14 15:50:09,extract_full,done,3300
+2026-12-14 15:59:55,head_A_paper,rc=1,586
+2026-12-14 16:00:58,head_A_code,rc=1,649
+2026-12-14 17:49:38,encoder_fold0,done,7169
+2026-12-14 18:27:48,extract_fold0,done,2290
+2026-12-14 20:05:01,head_B0_code,rc=0,5833
+2026-12-14 20:05:02,head_B0_paper,rc=0,5834
+2026-12-14 20:24:23,encoder_fold1,done,6995
+2026-12-14 21:02:32,extract_fold1,done,2289
+2026-12-14 22:30:14,head_B1_paper,rc=0,5262
+2026-12-14 22:30:34,head_B1_code,rc=0,5282
+2026-12-14 23:00:27,final,done,1793

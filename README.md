@@ -69,6 +69,19 @@ Published-number provenance: `reports/comparison_sources.md`.
 Overrides without editing the YAML: `--set train.epochs=10 data.num_frames=16 output_dir=outputs/exp16`.
 A run refuses to start in a non-empty output dir unless `--resume` (or `--overwrite`) is given.
 
+## TIME-VAD from scratch (Colab A100, 2026-12-14)
+Final report: `outputs/time_vad_scratch/reports/final_report.md`. Pipeline: `colab/timevad_pipeline.sh` (encoder →
+10-crop features → official TIME-VAD head → validation selection → test + official `evaluate_dota.py`).
+
+| DoTA test, correct per-video GT | AUC all frames | AUC t>=15 |
+|---|---|---|
+| Encoder alone (R(2+1)D-18 + 768-d, 10-crop) | 0.8506 | 0.8307 |
+| TIME-VAD head, largest-K (Table III ablation) | 0.7560 | 0.7246 |
+| TIME-VAD head, least-K (paper design, selected on val) | 0.6828 | 0.6326 |
+
+The official `evaluate_dota.py` scores almost every video against the first video's labels: it gives 0.506 / 0.249
+for the two heads above. Figures: `python tools/timevad_report_plots.py`.
+
 ## Data source and protocol (details in `outputs/r2plus1d_scratch/reports/`)
 - Official frames on Google Drive return 404 and 0/184 YouTube sources remain (`dataset_blocker.md`).
   The Kaggle mirror `uom200399g/dota-dataset` was used and validated (`dataset_validation.md`):

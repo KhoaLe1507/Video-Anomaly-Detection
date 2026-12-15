@@ -1,0 +1,33 @@
+{
+ "preset": "code",
+ "hparams": {
+  "lr": 0.0005,
+  "weight_decay": 0.005,
+  "batch_size": 32,
+  "margin": 110.0,
+  "iters": 15000
+ },
+ "loss": {
+  "alpha": 0.0001,
+  "temperature": 0.1,
+  "sparsity_lambda": 0.008,
+  "smooth_lambda": 0.0008
+ },
+ "feat_dir": "/content/feats/full",
+ "train_videos": 2947,
+ "val_videos": 328,
+ "positive_bags": 2947,
+ "negative_bags": 2893,
+ "anchors": [
+  27,
+  19
+ ],
+ "head_params": 21241985,
+ "init": "official xavier weight_init (random)",
+ "pretrained_weights": "none",
+ "selection": "validation AUC, TIME-VAD GT (start<=t<=end), all frames",
+ "best_val_auc": 0.6896625718724789,
+ "best_iter": 1000,
+ "train_minutes": 91.5,
+ "status": "completed"
+}

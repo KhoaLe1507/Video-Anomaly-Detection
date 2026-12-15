@@ -1,0 +1,4 @@
+[select] A_code: val AUC 0.3816
+[select] chosen: A_code
+[test] A_code: AUC 0.4734 | simpletad 0.4650 | official-eval replay 0.8246
+[test] encoder_only:full: AUC 0.5682 | simpletad 0.5585 | official-eval replay 0.4465

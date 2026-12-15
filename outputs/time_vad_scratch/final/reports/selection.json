@@ -1,0 +1,14 @@
+{
+ "chosen": "A_code",
+ "rule": "max validation AUC (TIME-VAD GT, all frames); TIME-VAD-head variants only",
+ "validation_auc": {
+  "A_code": 0.6896636549670686,
+  "A_paper": 0.6774047842393202,
+  "B_code": 0.621938516823693,
+  "B_paper": 0.6098689302235074,
+  "encoder_only:full": 0.8563512201472435,
+  "encoder_only:crossfit_folds": 0.841539953116954,
+  "ablation:A_code_largestK": 0.7610187503047157
+ },
+ "test_predictions_made_before_selection": false
+}

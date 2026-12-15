@@ -1,0 +1,44 @@
+[ablation] waiting for /content/drive/MyDrive/VAD/outputs/time_vad_scratch/heads/A_code_largestK ...
+[select] A_code: val AUC 0.6897
+[select] A_paper: val AUC 0.6774
+[select] B_code: val AUC 0.6219
+[select] B_paper: val AUC 0.6099
+[ablation] ablation:A_code_largestK: val AUC 0.7610
+[select] chosen: A_code
+[test] A_code: AUC 0.6828 | simpletad 0.6326 | official-eval replay 0.5058
+[test] A_paper: AUC 0.6777 | simpletad 0.6270 | official-eval replay 0.5728
+[test] B_code: AUC 0.6134 | simpletad 0.5530 | official-eval replay 0.5438
+[test] B_paper: AUC 0.6058 | simpletad 0.5461 | official-eval replay 0.6331
+[test] ablation:A_code_largestK: AUC 0.7560 | simpletad 0.7246 | official-eval replay 0.2489
+[test] encoder_only:full: AUC 0.8506 | simpletad 0.8307 | official-eval replay 0.4486
+[test] encoder_only:crossfit_folds: AUC 0.8288 | simpletad 0.8096 | official-eval replay 0.4926
+✅ Loaded ground truth: (142747,)
+   Processed 200/1402 videos
+   Processed 400/1402 videos
+   Processed 600/1402 videos
+   Processed 800/1402 videos
+   Processed 1000/1402 videos
+   Processed 1200/1402 videos
+   Processed 1400/1402 videos
+auc : 0.5058520435809433
+[test] A_code: official evaluate_dota.py code AUC 0.5059
+✅ Loaded ground truth: (142747,)
+   Processed 200/1402 videos
+   Processed 400/1402 videos
+   Processed 600/1402 videos
+   Processed 800/1402 videos
+   Processed 1000/1402 videos
+   Processed 1200/1402 videos
+   Processed 1400/1402 videos
+auc : 0.5727956706222221
+[test] A_paper: official evaluate_dota.py code AUC 0.5728
+✅ Loaded ground truth: (142747,)
+   Processed 200/1402 videos
+   Processed 400/1402 videos
+   Processed 600/1402 videos
+   Processed 800/1402 videos
+   Processed 1000/1402 videos
+   Processed 1200/1402 videos
+   Processed 1400/1402 videos
+auc : 0.24886460865643956
+[test] ablation:A_code_largestK: official evaluate_dota.py code AUC 0.2489

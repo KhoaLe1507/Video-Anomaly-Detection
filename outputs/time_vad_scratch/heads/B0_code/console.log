@@ -1,0 +1,33 @@
+Loaded text anchor features: positive torch.Size([27, 768]), negative torch.Size([19, 768])
+{"preset": "code", "magnitude_selection": "least", "hparams": {"lr": 0.0005, "weight_decay": 0.005, "batch_size": 32, "margin": 110.0, "iters": 15000}, "loss": {"alpha": 0.0001, "temperature": 0.1, "sparsity_lambda": 0.008, "smooth_lambda": 0.0008}, "feat_dir": "/content/feats/fold0", "train_videos": 1497, "val_videos": 328, "positive_bags": 1497, "negative_bags": 1466, "anchors": [27, 19], "head_params": 21241985, "init": "official xavier weight_init (random)", "pretrained_weights": "none", "selection": "validation AUC, TIME-VAD GT (start<=t<=end), all frames"}
+[head code] iter 500/15000 loss 10.2590 | val loss 16.56870714823405 | val AUC 0.6318 (simpletad 0.5964) | best 0.6318 @ 500 | 3.0 min
+[head code] iter 1000/15000 loss 10.1222 | val loss 17.01605118645562 | val AUC 0.6143 (simpletad 0.5798) | best 0.6318 @ 500 | 6.5 min
+[head code] iter 1500/15000 loss 8.8976 | val loss 16.369279649522568 | val AUC 0.6010 (simpletad 0.5638) | best 0.6318 @ 500 | 9.5 min
+[head code] iter 2000/15000 loss 8.8752 | val loss 16.984709209865994 | val AUC 0.6208 (simpletad 0.5981) | best 0.6318 @ 500 | 12.5 min
+[head code] iter 2500/15000 loss 9.4573 | val loss 17.186818016899956 | val AUC 0.5627 (simpletad 0.5300) | best 0.6318 @ 500 | 15.5 min
+[head code] iter 3000/15000 loss 9.0239 | val loss 15.925832642449272 | val AUC 0.5534 (simpletad 0.5344) | best 0.6318 @ 500 | 18.5 min
+[head code] iter 3500/15000 loss 9.3001 | val loss 17.538961198594833 | val AUC 0.5384 (simpletad 0.5161) | best 0.6318 @ 500 | 21.9 min
+[head code] iter 4000/15000 loss 8.9966 | val loss 17.3649107615153 | val AUC 0.5004 (simpletad 0.4584) | best 0.6318 @ 500 | 24.9 min
+[head code] iter 4500/15000 loss 9.2649 | val loss 16.8309752146403 | val AUC 0.4929 (simpletad 0.4542) | best 0.6318 @ 500 | 27.9 min
+[head code] iter 5000/15000 loss 9.4063 | val loss 17.239334106445312 | val AUC 0.4384 (simpletad 0.3902) | best 0.6318 @ 500 | 30.9 min
+[head code] iter 5500/15000 loss 9.3561 | val loss 17.145330641004776 | val AUC 0.4565 (simpletad 0.4170) | best 0.6318 @ 500 | 33.9 min
+[head code] iter 6000/15000 loss 9.1812 | val loss 18.04983287387424 | val AUC 0.4357 (simpletad 0.3950) | best 0.6318 @ 500 | 36.9 min
+[head code] iter 6500/15000 loss 9.1353 | val loss 18.04787360297309 | val AUC 0.4968 (simpletad 0.4626) | best 0.6318 @ 500 | 40.3 min
+[head code] iter 7000/15000 loss 9.3042 | val loss 17.92658339606391 | val AUC 0.5121 (simpletad 0.4785) | best 0.6318 @ 500 | 43.3 min
+[head code] iter 7500/15000 loss 9.5332 | val loss 17.125876956515842 | val AUC 0.5094 (simpletad 0.4673) | best 0.6318 @ 500 | 46.3 min
+[head code] iter 8000/15000 loss 9.1575 | val loss 18.20969115363227 | val AUC 0.5184 (simpletad 0.4807) | best 0.6318 @ 500 | 49.3 min
+[head code] iter 8500/15000 loss 9.2352 | val loss 17.71722306145562 | val AUC 0.4818 (simpletad 0.4399) | best 0.6318 @ 500 | 52.4 min
+[head code] iter 9000/15000 loss 9.0306 | val loss 17.599973678588867 | val AUC 0.4614 (simpletad 0.4175) | best 0.6318 @ 500 | 55.8 min
+[head code] iter 9500/15000 loss 8.8738 | val loss 17.25381236606174 | val AUC 0.4820 (simpletad 0.4369) | best 0.6318 @ 500 | 58.8 min
+[head code] iter 10000/15000 loss 8.6250 | val loss 18.130606333414715 | val AUC 0.4572 (simpletad 0.4144) | best 0.6318 @ 500 | 61.8 min
+[head code] iter 10500/15000 loss 8.9087 | val loss 16.841585371229385 | val AUC 0.4852 (simpletad 0.4387) | best 0.6318 @ 500 | 64.7 min
+[head code] iter 11000/15000 loss 8.6236 | val loss 16.93275769551595 | val AUC 0.5159 (simpletad 0.4726) | best 0.6318 @ 500 | 67.7 min
+[head code] iter 11500/15000 loss 8.8922 | val loss 17.462363984849716 | val AUC 0.4821 (simpletad 0.4412) | best 0.6318 @ 500 | 70.9 min
+[head code] iter 12000/15000 loss 9.3127 | val loss 17.61950725979275 | val AUC 0.5058 (simpletad 0.4595) | best 0.6318 @ 500 | 74.0 min
+[head code] iter 12500/15000 loss 9.0385 | val loss 18.555939780341255 | val AUC 0.4920 (simpletad 0.4502) | best 0.6318 @ 500 | 77.0 min
+[head code] iter 13000/15000 loss 8.9266 | val loss 17.53690168592665 | val AUC 0.5042 (simpletad 0.4600) | best 0.6318 @ 500 | 80.0 min
+[head code] iter 13500/15000 loss 8.6723 | val loss 16.51467725965712 | val AUC 0.4679 (simpletad 0.4206) | best 0.6318 @ 500 | 82.9 min
+[head code] iter 14000/15000 loss 9.4063 | val loss 17.238201989067925 | val AUC 0.4696 (simpletad 0.4210) | best 0.6318 @ 500 | 85.9 min
+[head code] iter 14500/15000 loss 9.3848 | val loss 17.40471945868598 | val AUC 0.4893 (simpletad 0.4427) | best 0.6318 @ 500 | 89.4 min
+[head code] iter 15000/15000 loss 8.9360 | val loss 16.945205476548935 | val AUC 0.4870 (simpletad 0.4383) | best 0.6318 @ 500 | 92.4 min
+[head code] done: best val AUC 0.6318 @ iter 500

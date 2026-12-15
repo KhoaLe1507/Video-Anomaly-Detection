@@ -1,0 +1,9 @@
+{
+ "full": [
+  "/content/feats/full"
+ ],
+ "crossfit_folds": [
+  "/content/feats/fold0",
+  "/content/feats/fold1"
+ ]
+}

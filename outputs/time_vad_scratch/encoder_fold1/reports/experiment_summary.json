@@ -1,0 +1,167 @@
+{
+ "model": "torchvision r2plus1d_18 (R(2+1)D-18), fc->2",
+ "initialization": "random (weights=None)",
+ "pretrained_weights": "none",
+ "seed": 42,
+ "dataset": "DoTA (Kaggle mirror of official 10FPS frames; validated vs official annotations)",
+ "split": {
+  "train": 1497,
+  "val": 328,
+  "test": 1402
+ },
+ "split_files": "/content/drive/MyDrive/VAD/outputs/time_vad_scratch/encoder_fold1/splits",
+ "params_total": 31695647,
+ "params_trainable": 31695647,
+ "frames_per_window": 8,
+ "resolution": 112,
+ "epochs_planned": 12,
+ "epochs_completed": 9,
+ "global_step": 10575,
+ "training_hours": 1.9408,
+ "best_val_auc": 0.8031021922812067,
+ "best_epoch": 4,
+ "best_checkpoint": "/content/drive/MyDrive/VAD/outputs/time_vad_scratch/encoder_fold1/checkpoints/best.pth",
+ "last_checkpoint": "/content/drive/MyDrive/VAD/outputs/time_vad_scratch/encoder_fold1/checkpoints/last.pth",
+ "hardware": [
+  "NVIDIA A100-SXM4-40GB"
+ ],
+ "world_size": 1,
+ "throughput_clips_per_s": 463.3334047343278,
+ "status": "early_stopped",
+ "updated": "2026-12-14 20:24:20",
+ "final_test": {
+  "simpletad_t>=15": {
+   "n": 121717,
+   "pos_rate": 0.38483531470542326,
+   "auc": 0.7831170781709093,
+   "ap": 0.7179017784343921,
+   "threshold": 0.5122656226158142,
+   "precision": 0.5747236983666417,
+   "recall": 0.7526952883157917,
+   "f1": 0.6517788643737233,
+   "accuracy": 0.6904869492347002,
+   "confusion": [
+    [
+     48787,
+     26089
+    ],
+    [
+     11584,
+     35257
+    ]
+   ]
+  },
+  "all_frames": {
+   "n": 142747,
+   "pos_rate": 0.33137649127477287,
+   "auc": 0.802887705081932,
+   "ap": 0.6971713739226151,
+   "threshold": 0.5122656226158142,
+   "precision": 0.5437605267187261,
+   "recall": 0.7507557660190686,
+   "f1": 0.6307087103620365,
+   "accuracy": 0.7086663817803527,
+   "confusion": [
+    [
+     65647,
+     29797
+    ],
+    [
+     11790,
+     35513
+    ]
+   ]
+  },
+  "complete_windows_t>=7": {
+   "n": 132933,
+   "pos_rate": 0.3553143312796672,
+   "auc": 0.7849208662456171,
+   "ap": 0.6995734735652459,
+   "threshold": 0.5122656226158142,
+   "precision": 0.5466009700515821,
+   "recall": 0.7515719941566278,
+   "f1": 0.6329048476528376,
+   "accuracy": 0.690219885205329,
+   "confusion": [
+    [
+     56254,
+     29446
+    ],
+    [
+     11734,
+     35499
+    ]
+   ]
+  },
+  "loss": 0.5756790107792737,
+  "predictions_file": "/content/drive/MyDrive/VAD/outputs/time_vad_scratch/encoder_fold1/predictions/test/test_predictions_best.csv.gz"
+ },
+ "final_validation": {
+  "simpletad_t>=15": {
+   "n": 29018,
+   "pos_rate": 0.3962368185264319,
+   "auc": 0.8031021922812067,
+   "ap": 0.7522913393022839,
+   "threshold": 0.5122656226158142,
+   "precision": 0.6127939142461964,
+   "recall": 0.7706557662202123,
+   "f1": 0.682718237152323,
+   "accuracy": 0.7161761665173341,
+   "confusion": [
+    [
+     11921,
+     5599
+    ],
+    [
+     2637,
+     8861
+    ]
+   ]
+  },
+  "all_frames": {
+   "n": 33938,
+   "pos_rate": 0.34156402852260004,
+   "auc": 0.8187144152103838,
+   "ap": 0.7302197349178339,
+   "threshold": 0.5122656226158142,
+   "precision": 0.5763709260217279,
+   "recall": 0.7688923395445134,
+   "f1": 0.6588557066824364,
+   "accuracy": 0.7280334728033473,
+   "confusion": [
+    [
+     15795,
+     6551
+    ],
+    [
+     2679,
+     8913
+    ]
+   ]
+  },
+  "complete_windows_t>=7": {
+   "n": 31642,
+   "pos_rate": 0.36590607420517035,
+   "auc": 0.8024201485114623,
+   "ap": 0.7328006371144657,
+   "threshold": 0.5122656226158142,
+   "precision": 0.5797488123901867,
+   "recall": 0.7694765935394714,
+   "f1": 0.6612729634440527,
+   "accuracy": 0.7115542633209025,
+   "confusion": [
+    [
+     13606,
+     6458
+    ],
+    [
+     2669,
+     8909
+    ]
+   ]
+  },
+  "loss": 0.5538227792353543,
+  "predictions_file": "/content/drive/MyDrive/VAD/outputs/time_vad_scratch/encoder_fold1/predictions/validation/validation_predictions_best.csv.gz"
+ },
+ "best_checkpoint_epoch": 4
+}
