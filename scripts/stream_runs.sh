@@ -7,6 +7,8 @@ case "$1" in
   full)         A="" ;;
   wo_anticlock) A="$NOCLOCK_OFF" ;;                                                          # main claim
   wo_memory)    A="model.memory=false model.gru=false" ;;
+  wo_align)     A="model.memory=lagged" ;;                                                   # same cell in the past, no alignment
+  ema)          A="model.memory=ema" ;;                                                      # optional: running averages instead
   wo_region)    A="model.region=false loss.region=0" ;;
   wo_phase)     A="model.phases=2 loss.distill=0" ;;                                         # compare with wo_distill: the teacher has 3 phases
   wo_distill)   A="loss.distill=0" ;;

@@ -22,7 +22,7 @@ model:
   temporal: rf9
   causal_encoder: true
   bidirectional: false
-  memory: true
+  memory: aligned          # aligned | lagged (no alignment) | ema | false; taus = the lags in frames
   region: true
   gru: true
   phases: 3

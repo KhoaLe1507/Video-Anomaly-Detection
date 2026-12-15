@@ -8,11 +8,11 @@ from sklearn.metrics import roc_auc_score
 from src.stream.data import DoTASequences, age_phase_weights, cell_targets, phases_of
 from src.stream.losses import ranking, region_bce, phase_ce
 from src.stream.metrics import paired_bootstrap, pm_auc
-from src.stream.model import Encoder, StreamDetector, during_logit, ema_reference, flip_valid
+from src.stream.model import Encoder, PastComparison, StreamDetector, during_logit, ema_reference, flip_valid
 
 W = sys.argv[1]; shutil.rmtree(W, ignore_errors=True); os.makedirs(W)
 torch.manual_seed(0); np.random.seed(0); random.seed(0); S = 32
-FULL = dict(memory=True, gru=True, region=True, phases=3)
+FULL = dict(memory="aligned", gru=True, region=True, phases=3)
 
 # 1. receptive field: gradient of the last output reaches exactly RF frames, none of them in the future
 for name, rf in (("rf9", 9), ("rf35", 35), ("rf109", 109)):
@@ -22,16 +22,18 @@ for name, rf in (("rf9", 9), ("rf35", 35), ("rf109", 109)):
     assert list(np.flatnonzero(g)) == list(range(t - rf + 1, t + 1)), (name, np.flatnonzero(g))
 print("ok 1 encoder receptive field 9/35/109, zero gradient from future frames")
 
-# 2. whole model: changing the future never changes the past; frame-by-frame == whole clip
-m = StreamDetector("rf9", **FULL).eval(); x = torch.randn(2, 3, 24, S, S)
-with torch.no_grad():
-    ref = m(x)["logits"]; y = x.clone(); y[:, :, 15:] = torch.randn(2, 3, 9, S, S); o = m(y)["logits"]
-    assert torch.equal(ref[:, :15], o[:, :15]) and not torch.allclose(ref[:, 15:], o[:, 15:])
-    for chunks in ([1] * 24, [5, 1, 11, 7]):
-        st, outs, a = None, [], 0
-        for c in chunks:
-            r, st = m.step(x[:, :, a:a + c], st); outs.append(r["logits"]); a += c
-        err = (torch.cat(outs, 1) - ref).abs().max().item(); assert err < 1e-4, err
+# 2. whole model: changing the future never changes the past; frame-by-frame == whole clip; memory longer and shorter than the clip
+x = torch.randn(2, 3, 24, S, S)
+for mode, lags in (("aligned", (3, 12)), ("aligned", (10, 40)), ("lagged", (3, 12)), ("ema", (10, 40))):
+    m = StreamDetector("rf9", **{**FULL, "memory": mode}, taus=lags).eval()
+    with torch.no_grad():
+        ref = m(x)["logits"]; y = x.clone(); y[:, :, 15:] = torch.randn(2, 3, 9, S, S); o = m(y)["logits"]
+        assert torch.equal(ref[:, :15], o[:, :15]) and not torch.allclose(ref[:, 15:], o[:, 15:])
+        for chunks in ([1] * 24, [5, 1, 11, 7]):
+            st, outs, a = None, [], 0
+            for c in chunks:
+                r, st = m.step(x[:, :, a:a + c], st); outs.append(r["logits"]); a += c
+            err = (torch.cat(outs, 1) - ref).abs().max().item(); assert err < 1e-4, err
 print(f"ok 2 causal; streaming equals whole-clip (max diff {err:.1e})")
 
 # 3. reset really empties the memory; offline variant does look ahead and ignores trailing padding in memory and GRU
@@ -45,6 +47,15 @@ with torch.no_grad():
     assert torch.equal(flip_valid(flip_valid(z, ln), ln), z)
     r, _ = ema_reference(torch.arange(5.)[None, :, None], [1e9]); assert np.allclose(r[0].flatten(), [0, 0, .5, 1, 1.5])
 print("ok 3 reset, offline variant, padding, reference memory values")
+
+# 3b. [B] on a moving scene: alignment explains pure camera motion, and only a new object stays unexplained
+with torch.no_grad():
+    big = torch.randn(1, 14, 40, 128); cam = torch.stack([big[:, :, 2 * k:2 * k + 14] for k in range(2)], 1).flatten(2, 3)      # shift of 2 cells
+    cam[0, 1, 7 * 14 + 5] = torch.randn(128); seen = [r * 14 + c for r in range(14) for c in range(12) if (r, c) != (7, 5)]
+    al, no = PastComparison(128, (1,)), PastComparison(128, (1,), align=False); ua, un = al(cam)[0][1][0, 1, :, 0], no(cam)[0][1][0, 1, :, 0]
+    assert ua[seen].max() < .2 and un[seen].mean() > .9 and ua[7 * 14 + 5] > .5, (ua[seen].max(), un[seen].mean(), ua[7 * 14 + 5])
+    assert torch.allclose(al.attention(cam, cam, 0).sum(-1), torch.ones(1, 2, 196)) and no(cam)[0][0][0, 0].abs().max() == 0
+print(f"ok 3b mismatch under camera shift: aligned {ua[seen].mean():.3f}, same cell {un[seen].mean():.3f}, new object {ua[7 * 14 + 5]:.3f}")
 
 # 4. age balancing on the real train annotations: a clock-only score is useless for the weighted loss
 AN = "data/DoTA/dataset/annotations/"
@@ -103,7 +114,7 @@ print("ok 7 losses")
 sd = os.path.join(W, "splits"); os.makedirs(sd)
 for n, q in (("train", vids[:6]), ("val", vids[6:9]), ("test", vids[9:])): open(f"{sd}/{n}_videos.txt", "w").write("\n".join(q))
 base = [f"data.cache_dir={cache}", f"data.split_dir={sd}", "data.seq_len=12", "data.input_size=112", "data.num_workers=0", "data.repeats=1",
-        "train.batch_size=3", "train.log_every=1", "model.memory=true", "model.region=true", "model.gru=true", "model.phases=3",
+        "train.batch_size=3", "train.log_every=1", "model.memory=aligned", "model.region=true", "model.gru=true", "model.phases=3",
         "loss.region=0.5", "loss.rank_boundary=0.5", "loss.rank_position=0.5", "model.grad_checkpoint=true"]
 def run(*a, cfg="configs/stream_v2.yaml"):
     r = subprocess.run([sys.executable, "-m", "src.stream.train", "--config", cfg, *a], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-3000:]; return r.stdout + r.stderr

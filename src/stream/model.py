@@ -1,4 +1,4 @@
-"""Streaming online detector (proposed method v2): [A] causal R(2+1)D-18, [B] reference memory, [C] region pooling, [D] phases.
+"""Streaming online detector (proposed method v2): [A] causal R(2+1)D-18, [B] comparison with the past, [C] region pooling, [D] phases.
 
 Input [B,3,T,112,112] -> one prediction per frame. Every module carries an explicit state, so the same code runs a whole
 clip at once (training) or frame by frame (deployment), with identical outputs. No pretrained weight is ever downloaded.
@@ -110,6 +110,44 @@ def ema_reference(z, taus, state=None):
     return refs, new
 
 
+class PastComparison(nn.Module):
+    """[B] Compare every cell with the scene `lag` frames ago (oldest frame available if the memory is shorter).
+
+    align=True: the past is first re-assembled at the current cell by cross-attention over all past cells, so motion of
+      the camera is compensated: a = softmax(scale * cos(Pz, Pk) - dist^2 / (2 sigma^2)), z_hat = a @ past.
+      The same projection P is used for query and key, so similar content matches from the first step, and the values are
+      the features themselves: z_hat can only be a mixture of what was really seen.
+    align=False: z_hat = the same cell `lag` frames ago (ablation: everything equal except the alignment).
+    Output per lag: difference z - z_hat and mismatch 1 - cos(z, z_hat). State = features of the last max(lags) frames."""
+
+    def __init__(self, dim, lags, align=True, d_match=64):
+        super().__init__()
+        self.lags, self.align = tuple(int(l) for l in lags), align
+        if align:
+            self.match = nn.Linear(dim, d_match, bias=False)
+            self.log_scale = nn.Parameter(torch.full((len(self.lags),), math.log(10.0)))
+            self.log_sigma = nn.Parameter(torch.full((len(self.lags),), math.log(0.15)))       # in frame widths
+
+    def attention(self, z, past, i):
+        """[B,T,R,D] x2 -> [B,T,R,R], rows sum to 1."""
+        R = z.shape[2]; n = math.isqrt(R); assert n * n == R, "square grid expected"
+        g = torch.arange(n, device=z.device, dtype=torch.float32) / n
+        xy = torch.stack(torch.meshgrid(g, g, indexing="ij"), -1).view(R, 2)
+        dist2 = (xy[:, None] - xy[None]).square().sum(-1)
+        q, k = F.normalize(self.match(z).float(), dim=-1), F.normalize(self.match(past).float(), dim=-1)
+        return (self.log_scale[i].exp() * (q @ k.transpose(-1, -2)) - dist2 / (2 * (2 * self.log_sigma[i]).exp())).softmax(-1)
+
+    def forward(self, z, state=None):
+        buf = z if state is None else torch.cat([state.to(z.dtype), z], 1)
+        n, T = buf.shape[1] - z.shape[1], z.shape[1]; diff, mis = [], []
+        for i, lag in enumerate(self.lags):
+            past = buf[:, (torch.arange(n, n + T, device=z.device) - lag).clamp(min=0)]
+            ref = self.attention(z, past, i).to(z.dtype) @ past if self.align else past
+            diff.append(z - ref.to(z.dtype))
+            mis.append((1 - F.cosine_similarity(z.float(), ref.float(), dim=-1)).unsqueeze(-1).to(z.dtype))
+        return diff + mis, buf[:, -max(self.lags):]
+
+
 def flip_valid(x, lengths):
     """Reverse the first lengths[b] steps of x [B,T,...]; trailing padding stays at the end. Self-inverse."""
     T = x.shape[1]; t = torch.arange(T, device=x.device)[None]; n = lengths[:, None]
@@ -118,16 +156,21 @@ def flip_valid(x, lengths):
 
 
 class StreamDetector(nn.Module):
-    def __init__(self, temporal="rf9", memory=True, gru=True, region=True, phases=3, bidirectional=False, causal_encoder=True,
+    """memory: False | "aligned" (proposed) | "lagged" (same cell, no alignment) | "ema" or True (running averages)."""
+
+    def __init__(self, temporal="rf9", memory="aligned", gru=True, region=True, phases=3, bidirectional=False, causal_encoder=True,
                  dim=128, taus=(10.0, 40.0), topk=0.1, dropout=0.2, grad_checkpoint=False):
         super().__init__()
         assert phases in (2, 3)
+        memory = "ema" if memory is True else memory
+        assert memory in (False, "aligned", "lagged", "ema"), memory
         self.encoder = Encoder(temporal, causal_encoder, grad_checkpoint)
         self.memory, self.region, self.bi, self.taus, self.topk, self.phases = memory, region, bidirectional, tuple(taus), topk, phases
         self.online = causal_encoder and not bidirectional
         self.proj = nn.Sequential(nn.Linear(512, dim), nn.LayerNorm(dim))
-        n_in = 1 + (len(self.taus) * (2 if bidirectional else 1) if memory else 0)
-        self.cell = nn.Sequential(nn.Linear(n_in * dim, dim), nn.GELU(), nn.Dropout(dropout))
+        self.past = PastComparison(dim, self.taus, memory == "aligned") if memory in ("aligned", "lagged") else None
+        n_ref = len(self.taus) * (2 if bidirectional else 1) if memory else 0
+        self.cell = nn.Sequential(nn.Linear(dim + n_ref * (dim + (self.past is not None)), dim), nn.GELU(), nn.Dropout(dropout))
         if region:
             self.cell_score = nn.Linear(dim, 1)
             self.pool = nn.Linear(2 * dim, dim)
@@ -146,10 +189,14 @@ class StreamDetector(nn.Module):
 
     def _temporal(self, z, lengths, state):
         """z [B,T,R,D] -> (features, cell logits, state). Memory and GRU start empty when state is None."""
-        ema_st, gru_st = state if state is not None else (None, None)
+        mem_st, gru_st = state if state is not None else (None, None)
         parts = [z]
-        if self.memory:
-            refs, ema_st = ema_reference(z, self.taus, ema_st)
+        if self.past is not None:
+            new, mem_st = self.past(z, mem_st); parts += new
+            if self.bi:
+                parts += [flip_valid(p, lengths) for p in self.past(flip_valid(z, lengths))[0]]
+        elif self.memory:
+            refs, mem_st = ema_reference(z, self.taus, mem_st)
             parts += [z - m.to(z.dtype) for m in refs]
             if self.bi:
                 refs, _ = ema_reference(flip_valid(z, lengths), self.taus)
@@ -160,7 +207,7 @@ class StreamDetector(nn.Module):
             if self.gru_b is not None:
                 u = torch.cat([u, flip_valid(self.gru_b(flip_valid(f, lengths))[0], lengths)], -1)
             f = u
-        return f, s, (ema_st, gru_st)
+        return f, s, (mem_st, gru_st)
 
     def features(self, x, caches=None):
         return self.proj(self.encoder(x, caches).flatten(3).permute(0, 2, 3, 1))      # [B,T,49,dim]
