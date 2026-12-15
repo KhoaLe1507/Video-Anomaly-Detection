@@ -1,7 +1,11 @@
 # Proposed method hoàn chỉnh (2026-12-15) — chốt để chạy, chưa train
 Thay thang từng bước trong `proposed_method.md` mục 5. Các số đo làm nền vẫn ở file đó.
 
-**Ý chính.** Mô hình online có trí nhớ có thể tăng AUC bằng cách đếm khung, vì vị trí tai nạn trong clip DoTA đoán trước được (chỉ số thứ tự khung: test AUC 0,7702). Phương pháp buộc trí nhớ so cảnh hiện tại với quá khứ của chính video và không cho loss thưởng việc đếm.
+**Ý chính (sửa 2026-12-15 sau góp ý của người dùng): khắc phục F1, lỗi ranh giới thời gian.** Mô hình so cảnh hiện tại với quá khứ gần của chính video, có pha "sau tai nạn" riêng, và được train trực tiếp trên các cặp khung quanh ranh giới.
+
+**Chống đếm khung là điều kiện kiểm soát, không phải ý chính.** Nó bảo đảm mức tăng đến từ việc nhìn cảnh. Nó không tự làm tăng AUC thường và có thể làm giảm: cộng thêm số thứ tự khung đưa encoder từ 0,8506 lên 0,8785 trên test, và phương pháp từ chối phần lợi này.
+
+**Chỉ số của F1:** `tools/f1_metrics.py`, AUC của khung tai nạn so với từng nhóm khung bình thường (trước 0–2 s, sau 0–2 s, xa).
 
 ## Kiến trúc lúc chạy (online, không detector, không trọng số có sẵn)
 1. R(2+1)D-18 nhân quả `rf9`, ảnh 224×224, lưới 14×14 mỗi khung.
@@ -24,7 +28,7 @@ Thay thang từng bước trong `proposed_method.md` mục 5. Các số đo làm
 `wo_phase` và `res112` so với `wo_distill`, vì không dùng được cùng thầy. Sau đó: `full` + dữ liệu thêm (C4), và 3 seed cho `full`, `wo_anticlock`, `encoder`.
 Đo trên val: AUC, AUC cùng vị trí, ego / non-ego, bootstrap ghép cặp. Test chấm một lần khi đã chốt.
 
-**Điều bác bỏ ý chính:** `full` không hơn `wo_anticlock` về AUC cùng vị trí. Nếu vậy phải báo cáo đúng như thế và không nhận đóng góp này.
+**Điều bác bỏ ý chính:** `full` không hơn `encoder` ở nhóm khung 0–2 s trước và sau tai nạn. **Điều bác bỏ phần chống đếm khung:** `full` không hơn `wo_anticlock` về AUC cùng vị trí. Cần 3 seed: hai mô hình cùng code train trên hai nửa dữ liệu đã chênh 0,7 điểm trên test.
 
 ## Tính mới: đã tra gì
 - Chưa tìm thấy bài nào xử lý việc mô hình online đếm khung trên DoTA. Tìm kiếm không đủ để khẳng định là bài đầu tiên.
