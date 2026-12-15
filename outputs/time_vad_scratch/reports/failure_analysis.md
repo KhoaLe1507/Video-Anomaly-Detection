@@ -149,3 +149,39 @@ The sizes overlap and are not additive. They come from removing or grouping fram
   - the small / non-ego groups (F2).
 - Do this under the correct protocol, with ablations for each component.
 - The analysis itself is a contribution: the boundary-loss decomposition, the attribute breakdown, and the evaluation-bug audit of TIME-VAD.
+
+## Same analysis on the R(2+1)D-18 scratch baseline
+
+**Baseline:** `outputs/r2plus1d_scratch`, 30 epochs, best epoch 4, one view.
+- Predictions: `predictions/test/test_predictions_best.csv.gz`.
+- Raw outputs: `outputs/r2plus1d_scratch/reports/failure_analysis/`.
+- Scored here on all frames with the TIME-VAD GT, so its AUC is 0.8395. Its 0.8179 is on t ≥ 15 with the `accident_id > 0` GT.
+
+**Overall**
+
+| | Baseline, 1 view | Encoder, 10-crop |
+|---|---|---|
+| AUC, all frames | 0.8395 | 0.8506 |
+| Share of loss: normal frames 0–2 s before / 0–2 s after | 33.9% / 31.0% | 33.7% / 31.4% |
+| Share of loss: first 1 s of the accident / rest of the accident | 32.2% / 67.6% | 31.8% / 68.0% |
+| AUC after removing ±1 s around both boundaries | 0.8895 | 0.8994 |
+| Within-video AUC (mean / median) | 0.870 / 0.921 | 0.885 / 0.932 |
+| Per-video min–max diagnostic | 0.845 (+0.6) | 0.856 (+0.5) |
+| Fires before the start (score ≥ 0.5) | 65% of videos, median −0.6 s | 67%, −0.5 s |
+
+**AUC by group**
+
+| Group | Baseline | Encoder |
+|---|---|---|
+| small objects / large objects | 0.786 / 0.879 | 0.797 / 0.890 |
+| non-ego / ego | 0.785 / 0.878 | 0.800 / 0.886 |
+| night / day | 0.835 / 0.841 | 0.839 / 0.853 |
+| long / short video | 0.814 / 0.856 | 0.828 / 0.866 |
+| unknown / pedestrian / turning | 0.753 / 0.819 / 0.860 | 0.768 / 0.799 / 0.869 |
+
+**Conclusion.**
+- The failure profile is essentially identical across two independently trained from-scratch R(2+1)D-18 models.
+- Both models show the same boundary share (about 65%), the same 9-point gap between small and large objects and between non-ego and ego, and the same minor calibration term.
+- So F1 and F2 are **systematic** to from-scratch 3D-CNN accident detection at this input resolution, not artefacts of one run.
+- 10-crop averaging lifts almost every group by about 1 point and changes no failure mode.
+- The one group that dropped, pedestrian (0.819 → 0.799), has only 39 videos.
