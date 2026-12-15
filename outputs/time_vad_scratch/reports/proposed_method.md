@@ -116,3 +116,20 @@ Code: `src/stream/`, `configs/stream_v2.yaml`, `scripts/stream_ladder.md`, `tool
 **Chi phí:** 4,18 GMAC mỗi khung có nhãn (`rf9`, đủ A–D), encoder cũ 20,26, tức ít hơn 4,8 lần. Tốc độ GPU thật chưa đo.
 
 **Học thuộc 4 clip thật trên CPU:** CE 1,114 → 0,017 sau 30 bước. Chỉ chứng tỏ gradient đúng, không nói gì về AUC. Bị dừng do giới hạn thời gian trước phần chấm ở chế độ eval.
+
+## 9. Có lên được 0,90 không? (2026-12-15)
+Đo trên val bằng `tools/ceiling_analysis.py` (nhãn `start ≤ t ≤ end`, mọi khung; trong ngoặc là t ≥ 15). Giả lập dùng nhãn nên là cận lạc quan.
+
+| Tỉ lệ video được sửa hết lỗi ranh giới và non-ego | AUC |
+|---|---|
+| 0% | 0,8564 (0,8387) |
+| 33% | 0,8959 (0,8848) |
+| 50% | 0,9091 (0,9008) |
+| 100% | 0,9558 (0,9542) |
+
+- **Thiếu dữ liệu:** nửa số video (1.450 / 1.497) 0,8200 / 0,8178; đủ 2.947 video 0,8490 (1 góc nhìn): khoảng +3,0 điểm khi gấp đôi.
+- **Ensemble gần như không giúp:** 5 bộ điểm 0,8623, chỉ +0,6. Điểm yếu nằm ở đặc trưng chứ không phải nhiễu khi train.
+- **Làm mượt điểm:** nhân quả 5 khung 0,8609 nhưng AUC cùng vị trí giảm (0,8176 → 0,8095); hai chiều 11 khung 0,8719 và cùng vị trí 0,8305. Thông tin tương lai có ích thật.
+- **Tài liệu:** không tìm thấy bài nào đạt 90 với khung chuẩn; cao nhất 88,4 (DAPT-VideoMAE-L, arXiv 2507.09338). MOVAD (2302.10719): thêm LSTM 74,46 → 79,21, nhưng nền chỉ nhìn 3 khung; 320×240 → 640×480: 80,09 → 82,17.
+
+**Kết luận:** bản v2 hiện tại chưa có cơ sở để đạt 0,90. Thiếu hai đòn bẩy: độ phân giải và dữ liệu. Bổ sung vào thang: bước 1b tăng đầu vào 112 → 224 (khoảng 4 × 4,18 = 16,7 GMAC/khung, vẫn dưới encoder cũ 20,26; cần dựng cache mới); bước dữ liệu: thêm video lái xe, nếu người dùng chấp nhận định nghĩa C4 tương ứng. Phải lọc video trùng với DoTA test trước khi dùng.
