@@ -8,7 +8,7 @@ Agreed with the user on 2026-12-15. Nothing in C2–C4 has been trained yet. Eac
 |---|---|---|
 | C1 | Failure analysis and protocol audit | Measured. Prior work: `literature_review.md`. |
 | C2 | Online temporal module that fixes the boundary errors (F1) and narrows the online–offline gap (F0) | To do |
-| C3 | Small-object and non-ego accidents (F2) | To do |
+| C3 | Small-object and non-ego accidents (F2) | To do. **Overlaps PromptTAD** (see `prompttad_analysis.md`); proposed as a supporting component, user to decide |
 | C4 | Are pretrained weights necessary for C2 and C3? | To do. Runs across C2 and C3. |
 
 ## Design evidence comes from validation, not test
@@ -39,6 +39,8 @@ From here on, all design choices use validation. Test is used once per final mod
 Both are compared on validation.
 
 ## C3 — small and non-ego accidents (F2)
+
+**Prior art:** PromptTAD already supervises with DoTA boxes and reports a small-object subset. What is left: no detector at test time, direct box supervision on the feature map, no pretraining, size and ego separated. Compare against a PromptTAD-style object loss.
 
 1. **Diagnostic, inference only:** score a zoomed crop around the annotated box on validation videos. If the small-object group does not improve, resolution is not the bottleneck.
 2. **Method:** 16:9 input at higher resolution, a frame-difference motion stream, and the training-set boxes as auxiliary supervision. Boxes are never used at test time.

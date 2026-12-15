@@ -15,7 +15,7 @@
 |---|---|---|---|
 | C1 | Đã có 2 bài năm 2026 tách AUC thành cặp trong cùng video và khác video, trên video giám sát | Video lái xe/DoTA; nhìn tương lai; chuẩn hóa theo video; lỗi nhãn của code chấm; tách lỗi theo ranh giới | Trung bình |
 | C2 | Chưng cất offline → online đã có từ 2020. Trí nhớ nhân quả trên DoTA đã có (MOVAD) | Khoảng cách online–offline trên DoTA; pha sau tai nạn và mốc kết thúc | Trung bình–cao |
-| C3 | Đã có prompt vật thể (PromptTAD). Khoảng cách ego/non-ego đã được báo cáo nhưng chưa được giải quyết | Đo theo kích thước vật thể; mục tiêu là thu hẹp khoảng cách | **Cao cho tới khi đọc được PromptTAD** |
+| C3 | PromptTAD đã giám sát bằng bbox DoTA, nhắm vật nhỏ và đo trên tập vật nhỏ | Không cần detector lúc test; from scratch; tách kích thước khỏi ego/non-ego | **Cao, đã xác nhận từ code** |
 | C4 | Simple-TAD so nhiều kiểu pretrain, không có thí nghiệm from scratch | Đối chứng from scratch và pretrained trên DoTA | Thấp |
 
 ## C1 — Phân tích lỗi và kiểm tra giao thức
@@ -50,13 +50,13 @@
 
 | Công trình | Đã làm | Chưa làm |
 |---|---|---|
-| Qiu et al., *PromptTAD*, IEEE RA-L 10(7), 2025, DOI 10.1109/lra.2025.3572428 [X] | Theo phần tóm tắt: đưa vật thể được phát hiện vào mô hình, hai mô-đun cross-attention, loss mức vật thể. DoTA 83,9 (theo bảng của Simple-TAD) | **Chưa biết** có dùng bbox của DoTA để giám sát hay không |
+| Qiu et al., *PromptTAD*, IEEE RA-L 10(7), 2025, DOI 10.1109/lra.2025.3572428 [Đ: code + readme; paper X] | Bbox YOLOv9 làm prompt, **loss vật thể giám sát bằng bbox DoTA**. DoTA 83,87; tập vật nhỏ 78,77 (từ 75,80) | Cần YOLOv9 lúc test và Video Swin pretrained. Chi tiết: `prompttad_analysis.md` |
 | Orlova et al., *Simple-TAD* [Đ] | AUC trung bình theo loại trên DoTA, ego / non-ego: S 89,9 / 81,6; B 90,7 / 84,1; L 90,7 / 85,2 | Chỉ báo cáo, không giải quyết; không đo theo kích thước |
 | Hu et al., *Deep Spatio-Temporal Memory and Interaction Network*, Sensors 26(15):4979 (2026) [Đ] | 640×480, DoTA 80,9. Non-ego thấp hơn ego ở cả 8 loại có một giá trị duy nhất | Chỉ nhắc vật nhỏ, không đo. Trích dẫn trong bài có nhiều chỗ không khớp |
 | *BADAS* [Đ] | Coi non-ego là nhiễu và loại khỏi bài toán | Hướng ngược với C3, cần lập luận vì sao non-ego vẫn quan trọng |
 
 **Hệ quả.**
-- **Khoảng cách ego/non-ego không phải là vấn đề riêng của train from scratch.** Mô hình pretrained mạnh nhất vẫn hụt 5,5 điểm, bản nhỏ hụt 8,3 điểm. Của ta là 8,6 (cách tính khác, chỉ để tham khảo).
+- **Khoảng cách ego/non-ego không phải là vấn đề riêng của train from scratch.** Mô hình pretrained mạnh nhất vẫn hụt 5,5 điểm theo cột AVG (4,4 theo trung bình 9 loại; cột AVG của bài không khớp các loại cùng hàng), bản nhỏ hụt 8,3 điểm theo cột AVG. Của ta là 8,6 (cách tính khác, chỉ để tham khảo).
 - **Tăng độ phân giải có thể chưa đủ.** Bài trên Sensors chạy ở 640×480 mà non-ego vẫn thấp hơn. Vì vậy nên làm thí nghiệm phóng to vùng bbox trước khi train.
 
 ## C4 — Có cần pretrained không?
@@ -72,7 +72,7 @@
 
 ## Cần bổ sung trước khi viết bài
 
-1. **Toàn văn PromptTAD** (IEEE chặn truy cập tự động). Đây là rủi ro lớn nhất cho C3.
-2. **ISCRTAD** (86,2 theo Simple-TAD) và **MASC** (Pattern Recognition 2026): chưa đọc được.
+1. **Toàn văn PromptTAD** (IEEE chặn truy cập tự động). Code đã đọc, rủi ro trùng với C3 đã xác nhận.
+2. **ISCRTAD** (Liang et al., IEEE T-ITS 2025, *An interaction-scene collaborative representation framework for detecting traffic anomalies in driving videos*; 86,2 theo Simple-TAD) và **MASC** (Pattern Recognition 2026): chưa đọc được.
 3. Kiểm tra lại trên PDF các số lấy từ bản tóm tắt, nhất là OnPoint.
 4. Tìm thêm về phân đoạn pha tai nạn trước khi nhận "pha sau tai nạn" là mới.
