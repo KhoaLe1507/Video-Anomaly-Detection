@@ -12,7 +12,7 @@ from src.stream.model import Encoder, StreamDetector, during_logit, ema_referenc
 
 W = sys.argv[1]; shutil.rmtree(W, ignore_errors=True); os.makedirs(W)
 torch.manual_seed(0); np.random.seed(0); random.seed(0); S = 32
-FULL = dict(memory=True, gru=True, region=True, phases=3, topk=1)     # 32 px input -> 2x2 grid, so top-1
+FULL = dict(memory=True, gru=True, region=True, phases=3)
 
 # 1. receptive field: gradient of the last output reaches exactly RF frames, none of them in the future
 for name, rf in (("rf9", 9), ("rf35", 35), ("rf109", 109)):
@@ -49,7 +49,7 @@ print("ok 3 reset, offline variant, padding, reference memory values")
 # 4. age balancing on the real train annotations: a clock-only score is useless for the weighted loss
 AN = "data/DoTA/dataset/annotations/"
 lab = [[l["accident_id"] for l in json.load(open(AN + v + ".json"))["labels"]] for v in open("outputs/time_vad_scratch/splits/train_videos.txt").read().split()]
-P = [phases_of(l) for l in lab]; L = 48; wt = age_phase_weights(P, L); ages, ph = [], []
+P = [phases_of(l) for l in lab]; L = 48; wt = age_phase_weights(P, L); assert np.ptp(age_phase_weights(P, L, balance=False), 0).max() == 0; ages, ph = [], []
 for p in P * 10:
     s = random.randint(0, max(0, len(p) - L)); q = p[s:s + L]; ages.append(np.arange(len(q))); ph.append(q)
 ages, ph = np.concatenate(ages), np.concatenate(ph)
@@ -104,7 +104,7 @@ sd = os.path.join(W, "splits"); os.makedirs(sd)
 for n, q in (("train", vids[:6]), ("val", vids[6:9]), ("test", vids[9:])): open(f"{sd}/{n}_videos.txt", "w").write("\n".join(q))
 base = [f"data.cache_dir={cache}", f"data.split_dir={sd}", "data.seq_len=12", "data.input_size=112", "data.num_workers=0", "data.repeats=1",
         "train.batch_size=3", "train.log_every=1", "model.memory=true", "model.region=true", "model.gru=true", "model.phases=3",
-        "loss.region=0.5", "loss.rank_boundary=0.5", "loss.rank_position=0.5"]
+        "loss.region=0.5", "loss.rank_boundary=0.5", "loss.rank_position=0.5", "model.grad_checkpoint=true"]
 def run(*a, cfg="configs/stream_v2.yaml"):
     r = subprocess.run([sys.executable, "-m", "src.stream.train", "--config", cfg, *a], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-3000:]; return r.stdout + r.stderr
 T_, S_ = f"{W}/teacher", f"{W}/student"

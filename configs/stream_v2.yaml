@@ -1,5 +1,5 @@
 # Streaming online detector (proposed method v2). Default = ladder step 0: encoder + plain pooling, 2 classes, CE only.
-# Every other step is a set of overrides, see scripts/stream_ladder.md. Decision metric: val position-matched AUC (pm_auc).
+# The complete method is configs/stream_full.yaml; its runs are sets of overrides, see scripts/stream_runs.sh. Decision metric: val position-matched AUC (pm_auc).
 output_dir: outputs/stream_v2/s0_encoder
 
 data:
@@ -26,8 +26,9 @@ model:
   phases: 2                                       # [D] 3 = before / during / after
   dim: 128
   taus: [10.0, 40.0]                              # reference time constants, frames at 10 FPS
-  topk: 5
+  topk: 0.1                                       # fraction of cells
   dropout: 0.2
+  grad_checkpoint: false
 
 loss:
   ce: 1.0
@@ -47,6 +48,7 @@ train:
   weight_decay: 0.01
   gradient_clip_norm: 1.0
   reset_prob: 0.5
+  age_balance: true                               # class weights balanced per position in the sequence
   checkpoint_metric: pm_auc
   early_stopping_patience: 4
   teacher: null                                   # run folder of the offline teacher, for loss.distill

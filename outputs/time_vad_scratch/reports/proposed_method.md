@@ -1,5 +1,7 @@
 # Proposed method v2 (2026-12-15) — thiết kế, chưa train
 
+> Bản chốt để chạy: `proposed_method_final.md`.
+
 Thay phần C2/C3 cũ trong `research_plan.md`. Số thiết kế lấy từ **validation** (328 video), đo bằng `tools/design_diagnostics.py` và `tools/position_prior.py`, không train mạng nào.
 
 ## 1. Số đo dẫn tới thiết kế

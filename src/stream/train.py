@@ -84,7 +84,7 @@ def main():
     assert not (W["region"] and not M["region"]), "loss.region needs model.region"
     ds = DoTASequences(index, splits["train"], D["cache_dir"], D["official_dir"], D["seq_len"], D["input_size"], True, D["repeats"],
                        tuple(D["crop_scale"]), tuple(D["crop_ratio"]), D["hflip"], boxes=W["region"] > 0)
-    val = ev("val"); cw = torch.from_numpy(age_phase_weights(ds.phases, D["seq_len"], M["phases"])).to(device)
+    val = ev("val"); cw = torch.from_numpy(age_phase_weights(ds.phases, D["seq_len"], M["phases"], balance=TR["age_balance"])).to(device)
     teacher = None
     if W["distill"]:
         tcfg = yaml.safe_load(open(os.path.join(TR["teacher"], "config.yaml")))["model"]; assert tcfg["phases"] == M["phases"]

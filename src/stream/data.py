@@ -10,7 +10,7 @@ import torch.nn.functional as F
 from torch.utils.data import Dataset
 
 FRAME_WH = (1280.0, 720.0)
-GRID = 7
+STRIDE = 16                      # encoder output stride: 112 px -> 7x7 cells, 224 px -> 14x14
 
 
 def phases_of(labels):
@@ -27,12 +27,13 @@ def load_boxes(official_dir, vid):
     return [np.asarray([o["bbox"] for o in l["objects"]], np.float32).reshape(-1, 4) / s for l in lab]
 
 
-def age_phase_weights(phases, L, n_phases=3, clip=10.0):
+def age_phase_weights(phases, L, n_phases=3, clip=10.0, balance=True):
     """Class weights w[age, phase], age = position inside the sampled sequence, for start ~ U{0..n-L}.
 
     A random start alone does not hide the clock: P(before | age) falls from 0.72 at age 0 to about 0.09 at age 40.
     w = target / P(phase | age) gives every age the same weighted class mix, so age carries no information for the loss.
-    The target mix is 0.5 during / 0.5 normal, the normal half being split by the overall before/after frequency."""
+    The target mix is 0.5 during / 0.5 normal, the normal half being split by the overall before/after frequency.
+    balance=False: ordinary inverse-frequency class weights, the same at every age (ablation)."""
     cnt = np.zeros((L, 3))
     for p in phases:
         m = max(1, len(p) - L + 1)
@@ -44,10 +45,12 @@ def age_phase_weights(phases, L, n_phases=3, clip=10.0):
         cnt = np.stack([cnt[:, 0] + cnt[:, 2], cnt[:, 1]], 1); target = np.array([.5, .5])
     else:
         target = np.array([.5 * tot[0] / (tot[0] + tot[2]), .5, .5 * tot[2] / (tot[0] + tot[2])])
+    if not balance:
+        cnt = np.repeat(cnt.sum(0, keepdims=True), L, 0)
     return np.minimum(target / np.clip(cnt / cnt.sum(1, keepdims=True), 1e-6, None), clip).astype(np.float32)
 
 
-def cell_targets(boxes, crop, flip, grid=GRID, thr=0.3):
+def cell_targets(boxes, crop, flip, grid=7, thr=0.3):
     """boxes normalized to the full frame, crop = (x0,y0,w,h) normalized. Returns int8 [grid,grid]:
     1 covered by / covering an accident object, 0 background, -1 ambiguous (ignored)."""
     out = np.zeros((grid, grid), np.int8)
@@ -77,6 +80,7 @@ class DoTASequences(Dataset):
     def __init__(self, index, videos, cache_dir, official_dir=None, L=48, size=112, train=False, repeats=1,
                  crop_scale=(0.5, 1.0), crop_ratio=(0.75, 4 / 3), hflip=0.5, boxes=False):
         self.videos, self.cache_dir, self.official_dir = list(videos), cache_dir, official_dir
+        self.grid = size // STRIDE
         self.L, self.size, self.train, self.repeats = L, size, train, repeats if train else 1
         self.crop_scale, self.crop_ratio, self.hflip, self.use_boxes = crop_scale, crop_ratio, hflip, boxes
         self.labels = [np.asarray(index[v]["labels"], np.int64) for v in self.videos]
@@ -113,14 +117,14 @@ class DoTASequences(Dataset):
         if m < T:                                                  # short clips: repeat last frame, masked out below
             x = torch.cat([x, x[-1:].expand(T - m, -1, -1, -1)])
         phase = np.zeros(T, np.int64); phase[:m] = self.phases[i][s:s + m]
-        cells = np.full((T, GRID, GRID), -1, np.int8)
+        cells = np.full((T, self.grid, self.grid), -1, np.int8)
         if self.use_boxes:
             crop = (x0 / W, y0 / H, w / W, h / H)
             for a in range(m):
                 if phase[a] != 1:
                     cells[a] = 0
                 elif len(self.boxes[i][s + a]):                   # 21.5% of train accident frames have no box: left at -1
-                    c = cell_targets(self.boxes[i][s + a], crop, flip)
+                    c = cell_targets(self.boxes[i][s + a], crop, flip, self.grid)
                     if (c == 1).any():
                         cells[a] = c
         return {"x": x.permute(1, 0, 2, 3).contiguous(), "phase": torch.from_numpy(phase), "cells": torch.from_numpy(cells),

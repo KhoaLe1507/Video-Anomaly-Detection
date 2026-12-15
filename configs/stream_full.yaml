@@ -1,0 +1,57 @@
+# Complete proposed method. Needs: python tools/build_cache.py --size 256 --out data/DoTA/cache_256, then the teacher run.
+# batch_size / learning_rate are provisional until GPU memory is measured. Runs and ablations: scripts/stream_runs.sh
+output_dir: outputs/stream_v2/full
+data:
+  cache_dir: data/DoTA/cache_256
+  official_dir: data/DoTA/dataset
+  split_dir: outputs/time_vad_scratch/splits
+  val_fraction: 0.1
+  seq_len: 48
+  repeats: 2
+  input_size: 224
+  crop_scale:
+  - 0.5
+  - 1.0
+  crop_ratio:
+  - 0.75
+  - 1.3333
+  hflip: 0.5
+  color_jitter: 0.2
+  num_workers: 10
+model:
+  temporal: rf9
+  causal_encoder: true
+  bidirectional: false
+  memory: true
+  region: true
+  gru: true
+  phases: 3
+  dim: 128
+  taus:
+  - 10.0
+  - 40.0
+  topk: 0.1
+  dropout: 0.2
+  grad_checkpoint: true
+loss:
+  ce: 1.0
+  rank_boundary: 0.5
+  rank_position: 0.5
+  rank_window: 20
+  region: 0.5
+  distill: 1.0
+  distill_tau: 2.0
+train:
+  seed: 42
+  epochs: 12
+  warmup_epochs: 1
+  batch_size: 8
+  learning_rate: 0.0002
+  weight_decay: 0.01
+  gradient_clip_norm: 1.0
+  reset_prob: 0.5
+  age_balance: true
+  checkpoint_metric: pm_auc
+  early_stopping_patience: 4
+  teacher: outputs/stream_v2/teacher
+  log_every: 20

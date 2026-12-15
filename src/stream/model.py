@@ -14,6 +14,7 @@ import math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint
 from torchvision.models.video import r2plus1d_18
 
 PHASES = ("before", "during", "after")
@@ -49,10 +50,11 @@ class TemporalConv(nn.Conv3d):
 
 
 class Encoder(nn.Module):
-    """R(2+1)D-18 (random init) without temporal stride: [B,3,T,112,112] -> [B,512,T,7,7]."""
+    """R(2+1)D-18 (random init) without temporal stride: [B,3,T,S,S] -> [B,512,T,S/16,S/16]."""
 
-    def __init__(self, temporal="rf9", causal=True):
+    def __init__(self, temporal="rf9", causal=True, grad_checkpoint=False):
         super().__init__()
+        self.grad_checkpoint = grad_checkpoint
         net = r2plus1d_18(weights=None)
         self.stem, self.layer1, self.layer2, self.layer3, self.layer4 = net.stem, net.layer1, net.layer2, net.layer3, net.layer4
         spec, i = TEMPORAL[temporal], 0
@@ -85,7 +87,10 @@ class Encoder(nn.Module):
                 return m.relu(y + (x if m.downsample is None else m.downsample(x)))
             return m(x)
         for m in (self.stem, self.layer1, self.layer2, self.layer3, self.layer4):
-            x = run(m, x)
+            if self.grad_checkpoint and self.training and torch.is_grad_enabled():      # less memory, about 1/3 more time
+                x = checkpoint(run, m, x, use_reentrant=False)
+            else:
+                x = run(m, x)
         return x
 
 
@@ -114,10 +119,10 @@ def flip_valid(x, lengths):
 
 class StreamDetector(nn.Module):
     def __init__(self, temporal="rf9", memory=True, gru=True, region=True, phases=3, bidirectional=False, causal_encoder=True,
-                 dim=128, taus=(10.0, 40.0), topk=5, dropout=0.2):
+                 dim=128, taus=(10.0, 40.0), topk=0.1, dropout=0.2, grad_checkpoint=False):
         super().__init__()
         assert phases in (2, 3)
-        self.encoder = Encoder(temporal, causal_encoder)
+        self.encoder = Encoder(temporal, causal_encoder, grad_checkpoint)
         self.memory, self.region, self.bi, self.taus, self.topk, self.phases = memory, region, bidirectional, tuple(taus), topk, phases
         self.online = causal_encoder and not bidirectional
         self.proj = nn.Sequential(nn.Linear(512, dim), nn.LayerNorm(dim))
@@ -135,7 +140,7 @@ class StreamDetector(nn.Module):
         if not self.region:
             return g, None
         s = self.cell_score(h).squeeze(-1)                       # [B,T,R]
-        top, i = s.topk(self.topk, dim=2)
+        top, i = s.topk(max(1, round(self.topk * s.shape[2])), dim=2)         # fraction of cells
         r = (h.gather(2, i.unsqueeze(-1).expand(-1, -1, -1, h.shape[-1])) * top.softmax(2).unsqueeze(-1)).sum(2)
         return self.pool(torch.cat([g, r], -1)), s
 
