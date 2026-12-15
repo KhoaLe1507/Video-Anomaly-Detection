@@ -3,3 +3,4 @@ data/
 __pycache__/
 
 third_party/TIME-VAD/
+third_party/ext_*/
