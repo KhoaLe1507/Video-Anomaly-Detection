@@ -1,27 +1,39 @@
-"""Own models on a rebuilt PromptTAD small-object subset (any GT box area < T px inside the accident). The threshold of the published 2-file subset is unknown."""
-import json,os,glob,numpy as np,pandas as pd
+"""Own models on PromptTAD's official small-object subset (minibox_val_split.txt), their frames (3..T-2) and labels (start <= t < end).
+
+Also: is the rebuilt rule (>=2 boxed frames, any GT box < 2667 px inside the accident) the one they used; size x ego table;
+paired video bootstrap of (whole test AUC - subset AUC).
+"""
+import json
+import numpy as np, pandas as pd
 from sklearn.metrics import roc_auc_score as A
-R='outputs/time_vad_scratch/final/predictions/test_encoder_only_full.csv.gz'
-B=[p for p in glob.glob('outputs/r2plus1d_scratch/**/test_predictions_best.csv.gz',recursive=True)]
-print(B)
-an='data/DoTA/dataset/annotations'
-for name,f in [('encoder10crop',R)]+[('baseline1view',b) for b in B[:1]]:
-    df=pd.read_csv(f); print(name,list(df.columns),len(df))
-    M={v:json.load(open(f'{an}/{v}.json')) for v in df.video_id.unique()}
-    mn={};ego={}
-    for v,d in M.items():
-        s,e=d['anomaly_start'],d['anomaly_end']
-        fr=[[ (o['bbox'][2]-o['bbox'][0])*(o['bbox'][3]-o['bbox'][1]) for o in l['objects']] for l in d['labels'][s:e]]
-        fr=[x for x in fr if x]
-        mn[v]=min(min(x) for x in fr) if len(fr)>=2 else np.inf
-        ego[v]=d['ego_involve']
-    S=df.video_id.map(lambda v:M[v]['anomaly_start']);E=df.video_id.map(lambda v:M[v]['anomaly_end']);n=df.video_id.map(lambda v:M[v]['num_frames'])
-    df['y']=((df.frame_id>=S)&(df.frame_id<E)).astype(int)
-    df=df[(df.frame_id>=3)&(df.frame_id<=n-2)]
-    sc='anomaly_score' if 'anomaly_score' in df else df.columns[-1]
-    df['m']=df.video_id.map(mn);df['g']=df.video_id.map(ego)
-    print(' all',len(M),round(A(df.y,df[sc]),4),' frames start at',df.frame_id.min())
-    for T in (2667,5000,5115,10000):
-        k=df[df.m<T];r=df[df.m>=T]
-        print('  T',T,'videos',k.video_id.nunique(),'noneego%',round(100*(1-k.groupby('video_id').g.first().mean()),1),'AUC sub',round(A(k.y,k[sc]),4),'rest',round(A(r.y,r[sc]),4))
-    for g,k in df.groupby('g'): print('  ego',g,k.video_id.nunique(),round(A(k.y,k[sc]),4))
+
+AN = 'data/DoTA/dataset/annotations'
+SUB = set(open('outputs/time_vad_scratch/reports/prompttad/minibox_val_split.txt').read().split())
+P = {'encoder 10-crop': 'outputs/time_vad_scratch/final/predictions/test_encoder_only_full.csv.gz',
+     'baseline 1 view': 'outputs/r2plus1d_scratch/predictions/test/test_predictions_best.csv.gz'}
+for name, f in P.items():
+    d = pd.read_csv(f); M = {v: json.load(open(f'{AN}/{v}.json')) for v in d.video_id.unique()}
+    rule = set()
+    for v, m in M.items():
+        fr = [[(o['bbox'][2]-o['bbox'][0])*(o['bbox'][3]-o['bbox'][1]) for o in l['objects']]
+              for l in m['labels'][m['anomaly_start']:m['anomaly_end']] if l['objects']]
+        if len(fr) >= 2 and min(min(x) for x in fr) < 2667: rule.add(v)
+    g = lambda k: d.video_id.map(lambda v: M[v][k])
+    d['y'] = (d.frame_id >= g('anomaly_start')) & (d.frame_id < g('anomaly_end'))
+    d['ego'] = g('ego_involve'); d['small'] = d.video_id.isin(SUB)
+    d = d[(d.frame_id >= 3) & (d.frame_id <= g('num_frames') - 2)]
+    auc = lambda x: A(x.y, x.anomaly_score)
+    print(f'\n{name}: official subset {len(SUB)}, in test {len(SUB & set(M))}, rule {len(rule)}, both {len(SUB & rule)}')
+    print(f'  all {auc(d):.4f}  small {auc(d[d.small]):.4f}  rest {auc(d[~d.small]):.4f}')
+    for e in (False, True):
+        for s in (True, False):
+            x = d[(d.ego == e) & (d.small == s)]
+            print(f'  ego={e!s:5} small={s!s:5} videos {x.video_id.nunique():4d}  AUC {auc(x):.4f}')
+    G = {v: x[['y', 'anomaly_score', 'small']].to_numpy(float) for v, x in d.groupby('video_id')}
+    K = list(G); r = np.random.default_rng(0); B = []
+    for _ in range(500):
+        x = np.concatenate([G[K[i]] for i in r.integers(0, len(K), len(K))]); s = x[:, 2] == 1
+        B.append((A(x[:, 0], x[:, 1]), A(x[s, 0], x[s, 1])))
+    B = np.array(B)
+    for lab, b in (('all', B[:, 0]), ('small', B[:, 1]), ('all-small', B[:, 0]-B[:, 1])):
+        print(f'  95% CI {lab}: {np.percentile(b, 2.5):.4f} .. {np.percentile(b, 97.5):.4f}')

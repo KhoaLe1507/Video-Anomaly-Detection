@@ -16,7 +16,7 @@ Nguồn: repo `Smartpearkorl/PromptTAD`, commit 0ee73b2 (code + readme). **Chưa
 | Khung được chấm | 3 … T−2, nhãn `start ≤ t < end` |
 
 ## 3. Kết quả họ công bố (readme)
-"Subset" là các video test có vật thể bất thường nhỏ (`selet_mini_box`, `runner/src/custom_tools.py:1322`): có ít nhất một bbox GT nhỏ hơn ngưỡng. Code có các ngưỡng 2667, 5000 và tên "10K"; **không rõ bản công bố dùng ngưỡng nào**.
+"Subset" là các video test có vật thể bất thường nhỏ (`selet_mini_box`, `runner/src/custom_tools.py:1322`): có ít nhất một bbox GT nhỏ hơn ngưỡng. Ngưỡng là **2.667 px**: quy tắc này cho ra đúng 334/334 video của file `minibox_val_split.txt` chính thức.
 
 | FPN | Prompt | Loss vật thể | AUC test | AUC subset |
 |---|---|---|---|---|
@@ -50,15 +50,27 @@ Chưa đo được ảnh hưởng của các điểm này lên AUC.
 
 Lưu ý: 10-crop dùng 10 lần suy luận nên không ngang hàng với PromptTAD; baseline 1 góc mới là phép so công bằng. Mỗi bên chạy một lần. Tôi dùng đủ 1.402 video; PromptTAD có bước loại video lỗi số khung nên có thể lệch vài video.
 
-Tập vật nhỏ tự dựng lại:
+### Trên tập vật nhỏ chính thức (334 video, `prompttad/minibox_val_split.txt`)
 
-| Ngưỡng (px) | Số video | % non-ego | Encoder 10-crop | Baseline |
-|---|---|---|---|---|
-| 2.667 | 334 | 76,3 | 79,37 | 78,15 |
-| 5.000 | 511 | 71,4 | 80,18 | 78,95 |
-| 10.000 | 737 | 64,6 | 81,50 | 80,30 |
+| Mô hình | AUC test | AUC vật nhỏ | Chênh |
+|---|---|---|---|
+| PromptTAD, không prompt | 81,62 | 75,80 | 5,82 |
+| Baseline R(2+1)D from scratch, 1 góc | 83,08 | 78,15 (KTC 95% 76,2–80,2) | 4,93 |
+| PromptTAD đầy đủ | 83,87 | 78,77 | 5,10 |
+| Encoder from scratch, 10-crop | 84,27 | 79,37 (KTC 95% 77,4–81,3) | 4,90 |
 
-Không so được với 78,77 của họ khi chưa có file `minibox_val_split.txt`. Vật nhỏ và non-ego trùng nhau nhiều: cần tách riêng hai yếu tố.
+Khoảng tin cậy lấy bằng bootstrap theo video (500 lần), chỉ cho mô hình của mình. Hai số của PromptTAD đều nằm trong hoặc sát khoảng này, nên **không nói được bên nào hơn** trên vật nhỏ.
+
+### Kích thước hay non-ego?
+
+| AUC | Vật nhỏ | Còn lại | Mất do vật nhỏ |
+|---|---|---|---|
+| Non-ego, encoder | 78,11 (255 video) | 80,10 (342) | 2,0 |
+| Ego, encoder | 83,33 (79) | 88,67 (726) | 5,3 |
+| Non-ego, baseline | 76,58 | 78,21 | 1,6 |
+| Ego, baseline | 82,94 | 87,66 | 4,7 |
+
+Trong nhóm không nhỏ, non-ego vẫn thấp hơn ego 8,6 điểm (baseline 9,5). **Non-ego là yếu tố lớn hơn; kích thước là yếu tố phụ.** 76% tập vật nhỏ là non-ego, nên AUC vật nhỏ phần lớn phản ánh non-ego. Nhóm ego + vật nhỏ chỉ có 79 video nên số của nó kém chắc chắn. Phân tích này dùng tập test: chỉ để mô tả, thiết kế phải kiểm lại trên validation.
 
 ## 6. Phát hiện cho C1: khung bắt đầu chấm làm AUC đổi 2 điểm
 Cùng mô hình, cùng dự đoán:
@@ -79,6 +91,6 @@ Các khung đầu video hầu như đều bình thường và dễ. Bảng so s�
 - Không cần detector lúc test.
 - Giám sát vị trí trực tiếp trên feature map bằng bbox GT, không qua detector nên không mất vật YOLO bỏ sót.
 - Làm từ đầu, không pretrained.
-- Tách riêng ảnh hưởng của kích thước và ego/non-ego.
+- Tách riêng ảnh hưởng của kích thước và ego/non-ego (đã đo ở mục 5).
 
 Các điểm này là cải tiến từng phần, chưa đủ mạnh để làm đóng góp chính. Đề xuất: hạ C3 thành một thành phần hỗ trợ C2/C4, và phải so với một bản loss vật thể kiểu PromptTAD.
