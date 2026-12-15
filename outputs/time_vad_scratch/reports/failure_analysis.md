@@ -60,9 +60,20 @@ Raw outputs are in `failure_analysis/`: `failure_analysis.json`, `auc_loss_by_re
 
 **Causes.**
 
-*Annotation side (likely):*
-- DoTA's start and end frames are subjective human marks.
-- Frames just before the start (vehicles already converging) and just after the end (wreck, stopped traffic) look anomalous, yet they are labelled normal.
+*Annotation side.* The DoTA paper defines the labels precisely: Yao et al., arXiv:2004.03044, Section 3, "Temporal Annotations".
+- Start: "the time when the anomaly was inevitable."
+- End: "the time when all anomalous objects are out of the field of view or are stationary."
+- Each video was labelled by three annotators and the times were averaged.
+- The authors state that "labeling traffic anomalies is subjective, especially for properties like start and end times". They report no agreement statistic.
+
+So the pre-start frames are DoTA's deliberate *precursor* phase: dangerous but still avoidable. The last part of the window contains wrecked vehicles coming to rest.
+
+This explains the shape of the score curve:
+- The score starts rising during the precursor phase. It crosses 0.5 before the start in 67% of videos, so the model sees danger but cannot place the moment of inevitability.
+- It peaks about 1 s after the start, plausibly at the visible impact, which follows the moment of inevitability.
+- It decays during the "coming to rest" phase, which by definition is still labelled anomalous but has little motion.
+
+Most of F1 is therefore a hard **semantic** distinction that the labels encode on purpose: precursor vs inevitable, and at rest after the crash vs normal. Only part of it is annotation noise; how much cannot be measured without agreement data.
 
 *Model side (by construction):*
 - Each score comes from an 8-frame, 0.8 s window. The network has no state, so it cannot know that an accident has already started and is still in progress.
@@ -125,7 +136,7 @@ This is a diagnostic only, not a reportable metric.
 | F1: soft and late response at the temporal boundaries, from a short stateless window and hard frame labels | 65% of wrongly ordered pairs involve normal frames within 2 s of the accident. Removing ±1 s around the boundaries → 0.899. | ~5 points |
 | F2: small or distant actors (non-ego, pedestrian), made worse by the 128 px squashed input | Small 0.797 vs large 0.890. Non-ego 0.800 vs ego 0.886. | Not measured overall: a 9-point gap inside a third of the videos |
 | F3: calibration across videos | Oracle normalization +0.5 | < 1 point |
-| Unavoidable label noise at subjective boundaries | Part of F1 | unknown, likely several points |
+| Annotator disagreement at the boundaries (DoTA averages 3 annotators, no agreement statistic published) | Part of F1 | Not measurable from the data |
 
 The sizes overlap and are not additive. They come from removing or grouping frames, not from retraining.
 
