@@ -1,0 +1,42 @@
+# Shared settings. The other files override only what changes.
+output_dir: outputs/movad_scratch/unnamed
+data:
+  cache_dir: data/DoTA/cache_128                  # tools/build_cache.py
+  official_dir: data/DoTA/dataset
+  split_dir: outputs/time_vad_scratch/splits      # same 2,947 / 328 / 1,402 videos as the earlier runs
+  seq_len: 4                                      # consecutive labelled frames per sequence (MOVAD: VCL)
+  input_size: 112
+  crop_scale: [0.5, 1.0]
+  crop_ratio: [0.75, 1.3333]
+  hflip: 0.5
+  color_jitter: 0.2
+  num_workers: 10
+model:
+  stages: [conv, conv, swin, swin]
+  dims: [64, 128, 256, 512]
+  depths: [2, 2, 6, 2]                            # Swin-T layout
+  heads: [2, 4, 8, 16]
+  nf: 4                                           # frames per window, as in MOVAD's best model
+  stem_stride: 2                                  # 112 px -> grids 56, 28, 14, 7
+  window: 7
+  drop_path: 0.1
+  grad_checkpoint: false
+  reduce_dim: 64
+  latent: 256
+  lstm_cells: 0
+  dropout: 0.3
+train:
+  seed: 42
+  init: null                                      # best.pth of an earlier step of this folder
+  epochs: 20
+  warmup_epochs: 2
+  batch_size: 32                                  # sequences
+  accumulate: 1
+  lr: 0.0003
+  backbone_lr: null                               # null = lr
+  weight_decay: 0.05
+  clip_grad: 1.0
+  balance_age: true
+  checkpoint_metric: auc_movad                    # on validation
+  patience: 6
+  log_every: 50

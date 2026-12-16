@@ -1,0 +1,14 @@
+# Step 2, the full method: add the LSTM and train everything, starting from step 1.
+base: base.yaml
+output_dir: outputs/movad_scratch/2_lstm
+data:
+  seq_len: 32
+model:
+  lstm_cells: 2
+train:
+  init: outputs/movad_scratch/1_hybrid/checkpoints/best.pth
+  epochs: 10
+  warmup_epochs: 1
+  batch_size: 8                                   # 8 x 32 = 256 windows
+  backbone_lr: 0.00003
+  patience: 4
