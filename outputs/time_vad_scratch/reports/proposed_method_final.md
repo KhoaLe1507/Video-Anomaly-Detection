@@ -1,5 +1,7 @@
 # Proposed method hoàn chỉnh (2026-12-15) — chốt để chạy, chưa train
 
+> **Đã thay bằng `proposed_method_whr.md` (2026-12-17).**
+
 > **Đính chính 2026-12-16:** kết luận "so với quá khứ có ích (+0,047)" đã bị rút lại. AUC cùng vị trí không tăng (−0,1 [−1,6; +1,3]); mức tăng do lộ vị trí khung. Xem `lag_probe.md` và `movad_f1_check.md`.
 
 Thay thang từng bước trong `proposed_method.md` mục 5. Các số đo làm nền vẫn ở file đó.
