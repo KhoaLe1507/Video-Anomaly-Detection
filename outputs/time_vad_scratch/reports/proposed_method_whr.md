@@ -50,3 +50,10 @@ Bác bỏ ý chính nếu bản đầy đủ không hơn bản "off từ toàn k
 
 ## Kỳ vọng
 Khoảng 86 (85–87), phán đoán. Cần lấy lại khoảng 1/3 phần tăng của trần "bắt đầu + giữ" (82,8 → 93,9).
+
+## Phép thử trên CPU: tiêu chí chốt trước khi có kết quả (2026-12-17)
+Encoder `fold0` đứng yên (112 px, 8 khung). Phần đầu train trên video nửa 1 (encoder chưa thấy), chấm trên 328 video val, mỗi 2 khung. Bốn bản cùng phần chấm ô, chỉ khác phần thời gian: `frame`, `gru`, `red`, `whr`; 3 seed. Cài đặt chọn trên 15% nguồn train (`--dev`), không chọn trên val.
+- **Đạt:** `whr` hơn `gru` về AUC cùng vị trí, CI 95% không chứa 0; và hơn `red` (nếu không, trí nhớ vật không có tác dụng riêng).
+- **Một phần:** dương nhưng CI chứa 0 → chưa kết luận.
+- **Không đạt:** ≤ 0 → sửa thiết kế trước khi dùng GPU.
+Không đo được: ảnh 224, train cả encoder. Encoder học nửa dữ liệu nên AUC tuyệt đối không so với 82,9.
