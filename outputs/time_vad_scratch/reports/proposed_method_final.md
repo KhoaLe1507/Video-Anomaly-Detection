@@ -1,4 +1,7 @@
 # Proposed method hoàn chỉnh (2026-12-15) — chốt để chạy, chưa train
+
+> **Đính chính 2026-12-16:** kết luận "so với quá khứ có ích (+0,047)" đã bị rút lại. AUC cùng vị trí không tăng (−0,1 [−1,6; +1,3]); mức tăng do lộ vị trí khung. Xem `lag_probe.md` và `movad_f1_check.md`.
+
 Thay thang từng bước trong `proposed_method.md` mục 5. Các số đo làm nền vẫn ở file đó.
 
 **Ý chính (sửa 2026-12-15 sau góp ý của người dùng): khắc phục F1, lỗi ranh giới thời gian.** Mô hình so cảnh hiện tại với quá khứ gần của chính video, có pha "sau tai nạn" riêng, và được train trực tiếp trên các cặp khung quanh ranh giới.
