@@ -172,6 +172,7 @@ Mỗi lần chạy có `logs/epoch_metrics.csv`, `logs/training.log`, `checkpoin
 | `val_pm_auc` | chỉ so các frame có cùng số thứ tự; đếm frame được đúng 0,5 |
 | `val_auc_all`, `val_auc_t15` | mọi frame; frame `t ≥ 15` như Simple-TAD |
 | `val_auc_movad_ego`, `_nonego` | xe quay phim có / không liên quan trực tiếp |
+| `val_ap_movad`, `val_loss` | average precision; cross-entropy cân bằng hai lớp, trên các frame của `auc_movad` |
 | `train_auc` | đo trong lúc train, có augment |
 
 - **Train cao, val đứng yên:** overfit. Tăng `model.drop_path` (0,2) hoặc `model.dropout`.

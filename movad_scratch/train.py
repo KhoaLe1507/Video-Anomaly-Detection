@@ -10,6 +10,7 @@ import json
 import math
 import os
 import random
+import subprocess
 import sys
 import time
 
@@ -28,7 +29,14 @@ from .metrics import evaluate, load_meta
 from .model import MOVADScratch
 
 ORIGIN = "movad_scratch"
-KEYS = ["auc_movad", "pm_auc", "auc_all", "auc_t15", "auc_movad_ego", "auc_movad_nonego"]
+KEYS = ["auc_movad", "pm_auc", "auc_all", "auc_t15", "auc_movad_ego", "auc_movad_nonego", "ap_movad", "loss"]
+
+
+def git_commit():
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() or None
+    except OSError:
+        return None
 
 
 def merge(a, b):
@@ -171,7 +179,9 @@ def main(argv=None):
     log = setup_logger(os.path.join(out, "logs", "training.log"))
     with open(os.path.join(out, "config.yaml"), "w") as f:
         yaml.safe_dump(cfg, f, sort_keys=False)
-    atomic_json(environment_info(), os.path.join(out, "environment.json"))
+    env = environment_info() | {"git_commit": git_commit(), "params": sum(p.numel() for p in model.parameters())}
+    atomic_json(env, os.path.join(out, "environment.json"))
+    log.info(f"commit {env['git_commit']} | gpu {[g['name'] for g in env['gpus']]} | torch {env['torch']} | resume {resume}")
     assert len(ds) // T["batch_size"] >= acc, "fewer sequences than one update needs"
 
     def lr_factor(e):                                                # e = epochs done, fractional
@@ -233,7 +243,7 @@ def main(argv=None):
         if is_best:
             best_m, best_ep = m[T["checkpoint_metric"]], ep
         ck = {"origin": ORIGIN, "model": model.state_dict(), "optimizer": opt.state_dict(), "epoch": ep + 1, "global_step": gs, "best": best_m,
-              "best_epoch": best_ep, "elapsed_s": spent + time.time() - t0, "config": cfg}
+              "best_epoch": best_ep, "elapsed_s": spent + time.time() - t0, "config": cfg, "git_commit": env["git_commit"]}
         if is_best:
             atomic_torch_save({k: ck[k] for k in ("origin", "model", "epoch", "config")}, best)
         atomic_torch_save(ck, last)

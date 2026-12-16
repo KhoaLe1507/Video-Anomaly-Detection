@@ -13,7 +13,7 @@ if [ "${1:-}" = start ]; then
   [ -f data/DoTA/.cache_ready ] && [ -d /content/drive/MyDrive ] || { echo "cache or Drive missing"; exit 1; }
   tmux has-session -t movad 2>/dev/null && { echo "already running"; exit 1; }
   mkdir -p "$OUT_ROOT"
-  [ -f $Q ] || printf '%s\n' "1_hybrid" "1_conv" "2_lstm" "2_no_lstm" \
+  [ -f $Q ] || printf '%s\n' "1_hybrid" "2_lstm" "1_conv" "2_no_lstm" \
     "NAME=2_lstm_conv INIT=1_conv 2_lstm model.stages=[conv,conv,conv,conv]" > $Q
   tmux new-session -d -s movad "MAX_HOURS=${MAX_HOURS:?set MAX_HOURS} bash colab/movad_queue.sh work 2>&1 | tee -a $LOG; python colab/stop_self.py 2>&1 | tee -a $LOG"
   echo "started: tmux session movad, log $LOG"; exit 0
