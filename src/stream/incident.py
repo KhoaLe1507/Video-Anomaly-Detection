@@ -11,13 +11,15 @@ mode (same cell scoring and pooling everywhere, so that only the temporal part d
   gru      GRU over the pooled whole-frame vector (MOVAD-like memory)
   red      GRU as above, but it predicts on_t / off_t and the score follows the recurrence
   whr      proposed: on_t from [B], off_t from the object memory [C]+[D]
+  red_obj  red + object memory: on_t from the scene GRU, off_t from the scene GRU and the object memory
+  gru_obj  gru + object memory, one score per frame without the on/off recurrence
 """
 import math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-MODES = ("frame", "gru", "red", "whr")
+MODES = ("frame", "gru", "red", "whr", "red_obj", "gru_obj")
 
 
 def two_state(on, off, p0):
@@ -38,19 +40,22 @@ class IncidentHead(nn.Module):
         self.cell_score = nn.Linear(dim, 1)
         self.pool = nn.Sequential(nn.Linear(2 * dim, dim), nn.GELU(), nn.Dropout(dropout))
         self.direct = nn.Linear(dim, 1)                                   # e_t
-        if mode in ("gru", "red"):
+        self.obj, self.ctx = mode in ("whr", "red_obj", "gru_obj"), mode in ("red_obj", "gru_obj")
+        if mode not in ("frame", "whr"):
             self.gru = nn.GRU(dim, dim, batch_first=True)
+        if mode in ("gru", "red"):
             self.out = nn.Sequential(nn.Dropout(dropout), nn.Linear(dim, 1 if mode == "gru" else 2))
-        if mode == "whr":
-            self.on = nn.Linear(dim, 1)
+        if self.obj:
+            if mode != "gru_obj":
+                self.on = nn.Linear(dim, 1)
             self.q, self.key = nn.Linear(dim, d_match, bias=False), nn.Linear(dim, d_match, bias=False)
             self.log_scale, self.log_sigma = nn.Parameter(torch.tensor(math.log(10.0))), nn.Parameter(torch.tensor(math.log(0.25)))
             self.frame_bias = nn.Parameter(torch.zeros(()))               # whole-frame cell: no position, its own bias
             self.upd = nn.GRUCell(dim, dim)
-            self.release = nn.Sequential(nn.Linear(2 * dim + 4, dim), nn.GELU(), nn.Dropout(dropout), nn.Linear(dim, 1))
+            self.release = nn.Sequential(nn.Linear((3 if self.ctx else 2) * dim + 4, dim), nn.GELU(), nn.Dropout(dropout), nn.Linear(dim, 1))
         g = (torch.arange(grid) + .5) / grid
         self.register_buffer("xy", torch.stack(torch.meshgrid(g, g, indexing="ij"), -1).view(-1, 2), persistent=False)
-        for m in ([self.out[1]] if mode == "red" else [self.on, self.release[-1]] if mode == "whr" else []):
+        for m in ([self.out[1]] if mode == "red" else [self.on, self.release[-1]] if mode in ("whr", "red_obj") else []):
             nn.init.constant_(m.bias, -3.0)                               # transitions are rare: start from 5% per step
 
     def forward(self, z, state=None):
@@ -71,11 +76,14 @@ class IncidentHead(nn.Module):
             u, g = self.gru(f, g); on, off = self.out(u).unbind(-1)
             P = two_state(on, off, torch.logit(p.clamp(1e-6, 1 - 1e-6)))
             return out | {"prob": P, "on": on, "off": off}, (g, P[:, -1])
-        on = self.on(f).squeeze(-1); xw = (self.xy[i] * a[..., None]).sum(2)          # [B,T,2] position of the suspicious region
+        st_g = None
+        if self.ctx:
+            f, st_g = self.gru(f, None if state is None else state[3])
+        on = None if self.mode == "gru_obj" else self.on(f).squeeze(-1); xw = (self.xy[i] * a[..., None]).sum(2)          # [B,T,2] position of the suspicious region
         if state is None:
             m, pos, p = w[:, 0], xw[:, 0], e[:, 0].sigmoid()
         else:
-            m, pos, p = state
+            m, pos, p = state[:3]
         cand = torch.cat([h, h.mean(2, keepdim=True)], 2); K = F.normalize(self.key(cand).float(), dim=-1)
         P, offs, att = [], [], []
         for t in range(T):
@@ -85,10 +93,14 @@ class IncidentHead(nn.Module):
             A = (self.log_scale.exp() * c + bias).softmax(-1); r = (A[..., None] * cand[:, t]).sum(1)
             onobj = A[:, :-1].sum(1, keepdim=True)                                    # mass on real cells vs the whole-frame cell
             new = (A[:, :-1] @ self.xy + (1 - onobj) * pos)
-            x = torch.cat([r, m, (A * c).sum(1, keepdim=True), onobj, new - pos], -1)
-            off = self.release(x).squeeze(-1); o = on[:, t].sigmoid()
-            p_new = p * (1 - off.sigmoid()) + (1 - p) * o
+            x = torch.cat([r, m, (A * c).sum(1, keepdim=True), onobj, new - pos] + ([f[:, t]] if self.ctx else []), -1)
+            off = self.release(x).squeeze(-1)                                         # gru_obj: this output is the score itself
+            if on is None:
+                p_new = o = off.sigmoid()
+            else:
+                o = on[:, t].sigmoid(); p_new = p * (1 - off.sigmoid()) + (1 - p) * o
             g = ((1 - p) * o / p_new.clamp(min=1e-6))[:, None]                        # share of P_t that comes from a NEW accident: rewrite memory
             m = (1 - g) * self.upd(r, m) + g * w[:, t]; pos = (1 - g) * new + g * xw[:, t]
             p = p_new; P.append(p); offs.append(off); att.append(A)
-        return out | {"prob": torch.stack(P, 1), "on": on, "off": torch.stack(offs, 1), "attn": torch.stack(att, 1)}, (m, pos, p)
+        tr = {} if on is None else {"on": on, "off": torch.stack(offs, 1)}
+        return out | tr | {"prob": torch.stack(P, 1), "attn": torch.stack(att, 1)}, (m, pos, p, st_g)

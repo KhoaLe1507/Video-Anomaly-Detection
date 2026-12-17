@@ -57,3 +57,24 @@ Encoder `fold0` đứng yên (112 px, 8 khung). Phần đầu train trên video 
 - **Một phần:** dương nhưng CI chứa 0 → chưa kết luận.
 - **Không đạt:** ≤ 0 → sửa thiết kế trước khi dùng GPU.
 Không đo được: ảnh 224, train cả encoder. Encoder học nửa dữ liệu nên AUC tuyệt đối không so với 82,9.
+
+## Kết quả phép thử (2026-12-17): KHÔNG ĐẠT
+328 video val, 3 seed, train trên 1.170/1.497 video nửa 1 (trích đặc trưng bị dừng do hết RAM). `gru_obj`, `red_obj` được thêm SAU khi xem kết quả dev (`whr` gốc không có trí nhớ cảnh ở khối ghi), nên là bản thăm dò, không thuộc tiêu chí chốt trước.
+
+| Bản | AUC | AUC cùng vị trí | 0–1 s đầu | > 2,5 s | non-ego | Độ dài báo nhầm |
+|---|---|---|---|---|---|---|
+| frame | 82,2 | 78,7 | 80,8 | 78,5 | 73,9 | 0,52 s |
+| gru | 85,8 | 79,2 | 82,3 | 82,3 | 78,4 | 0,72 s |
+| gru_obj | 85,5 | 79,1 | 82,1 | 82,1 | 78,3 | 0,69 s |
+| red | 86,0 | 79,0 | 83,4 | 81,6 | 78,9 | 0,83 s |
+| red_obj | 86,1 | 79,2 | 83,8 | 81,5 | 78,9 | 0,83 s |
+| whr | 84,8 | 78,8 | 81,2 | 81,8 | 78,1 | 0,83 s |
+
+Chênh lệch, CI 95% bootstrap theo video:
+- `whr − gru`: AUC −0,9 [−1,8, −0,1]; cùng vị trí −0,4 [−1,5, +0,7] → ≤ 0, không đạt theo tiêu chí.
+- `whr − red`: AUC −1,2 [−2,0, −0,4]; cùng vị trí −0,2 [−1,2, +0,8].
+- `red_obj − red`: cùng vị trí +0,3 [−0,1, +0,6]; 1 s đầu +0,3 [+0,1, +0,6]. `gru_obj − gru`: −0,1 [−0,7, +0,4].
+- `red − gru`: 1 s đầu +1,1 [+0,5, +1,7]; cùng vị trí −0,2 [−0,8, +0,3].
+- `gru − frame`: AUC +3,6 [+2,6, +4,6] nhưng cùng vị trí chỉ +0,4 [−0,6, +1,5]: trên val phần lớn mức tăng có thể đến từ vị trí khung. Trên dev (152 video, seed 1 cho frame) cùng vị trí là +2,2, nên độ lớn phần tăng thật chưa chắc.
+
+Kết luận: bỏ trí nhớ vật khỏi vai trò đóng góp chính. Chú ý rơi vào đúng vật khoảng 0,52 nhưng không cải thiện khung > 2,5 s. Giới hạn: encoder đứng yên, 112 px, chỉ một phần dữ liệu train; không loại trừ được lợi ích khi train cả mạng ở 224 px. Các AUC này là trên val, không so với số test 82,9.
