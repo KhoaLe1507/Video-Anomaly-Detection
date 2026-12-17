@@ -28,7 +28,9 @@ fi
 echo "annotations: $(ls data/DoTA/dataset/annotations | wc -l) json"
 
 echo "-- frame cache"
-if [ -f data/DoTA/.cache_ready ]; then
+if [ "${SKIP_DOTA_CACHE:-0}" = 1 ]; then
+  echo "DoTA cache skipped (SKIP_DOTA_CACHE=1)"
+elif [ -f data/DoTA/.cache_ready ]; then
   echo "cache already on local SSD"
 elif [ -f "$DRIVE/data/cache_128.tar" ]; then
   echo "restoring cache from Drive ($(du -h "$DRIVE/data/cache_128.tar" | cut -f1)) ..."
