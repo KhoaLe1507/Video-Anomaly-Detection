@@ -1,0 +1,9 @@
+# Step 2 with MOVAD's own way of training the LSTM: short random pieces and no copies of frame 0.
+# Reason: the LSTM of 2_lstm scores late frames higher even before the accident (it tracks the time since the video started).
+base: 2_lstm.yaml
+output_dir: outputs/movad_scratch/2_lstm_short
+data:
+  seq_len: 8
+  pad_start: false
+train:
+  batch_size: 32                                  # 32 x 8 = 256 windows, as in 2_lstm

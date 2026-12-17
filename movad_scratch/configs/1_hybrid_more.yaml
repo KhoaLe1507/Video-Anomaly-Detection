@@ -1,0 +1,11 @@
+# Step 1 continued: is 1_hybrid only under-trained? (after 20 epochs train AUC 0.768, below the old R(2+1)D after 2 epochs)
+# Starts from its weights with a fresh optimizer and learning-rate cycle:  INIT=1_hybrid bash movad_scratch/run.sh 1_hybrid_more
+base: 1_hybrid.yaml
+output_dir: outputs/movad_scratch/1_hybrid_more
+train:
+  seed: 43                                        # other crops and cuts than the first 20 epochs
+  init: outputs/movad_scratch/1_hybrid/checkpoints/best.pth
+  epochs: 30
+  warmup_epochs: 1
+  patience: 8
+  gate: [10, 0.80]

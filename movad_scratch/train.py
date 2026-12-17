@@ -91,7 +91,9 @@ def sequence_loss(logits, y, w):
 
 @torch.no_grad()
 def score_videos(model, ds, device, amp, workers=0, chunk=64):
-    """One view, whole video, LSTM state carried from the first to the last frame."""
+    """One view, whole video, LSTM state carried from the first to the last frame.
+
+    Without start padding the first nf-1 frames have no window: they get score 0 (MOVAD does not score them; auc_movad and pm_auc skip them)."""
     was, nf, rows = model.training, model.nf, []
     model.eval()
     for x, i in DataLoader(ds, batch_size=1, num_workers=workers, pin_memory=amp):
@@ -99,7 +101,8 @@ def score_videos(model, ds, device, amp, workers=0, chunk=64):
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
             f = [model.short_term(gpu_normalize(x[:, :, a:min(n, a + chunk) + nf - 1].to(device))) for a in range(0, n, chunk)]
             p = model.long_term(torch.cat(f, 1))[0].float().softmax(-1)[0, :, 1]
-        rows.append(pd.DataFrame({"video_id": ds.videos[int(i)], "frame_id": np.arange(n), "anomaly_score": p.cpu().numpy()}))
+        p = np.concatenate([np.zeros(nf - 1 - ds.pad, np.float32), p.cpu().numpy()])
+        rows.append(pd.DataFrame({"video_id": ds.videos[int(i)], "frame_id": np.arange(len(p)), "anomaly_score": p}))
     model.train(was)
     return pd.concat(rows, ignore_index=True)
 
@@ -122,8 +125,10 @@ def main(argv=None):
     index, splits, meta = load_index(D["cache_dir"]), read_splits(D["split_dir"]), load_meta(D["official_dir"])
     model = MOVADScratch(**M).to(device)
 
+    pad_start = D.get("pad_start", True)
+
     def score(split):
-        return score_videos(model, WholeVideos(splits[split], D["cache_dir"], M["nf"], D["input_size"]), device, cuda, D["num_workers"])
+        return score_videos(model, WholeVideos(splits[split], D["cache_dir"], M["nf"], D["input_size"], pad_start), device, cuda, D["num_workers"])
 
     if a.eval:
         ck = load_checkpoint(best)
@@ -139,8 +144,8 @@ def main(argv=None):
     if os.path.exists(last) and not (resume or a.bench):
         sys.exit(f"{out} already contains a run: use --resume or another output_dir")
     new = init_from(model, T["init"]) if T["init"] and not (a.bench or resume) else []
-    ds = Sequences(index, splits["train"], D["cache_dir"], M["nf"], D["seq_len"], D["input_size"], D["crop_scale"], D["crop_ratio"], D["hflip"])
-    cw = class_weights(ds.labels, D["seq_len"], T["balance_age"]).to(device)
+    ds = Sequences(index, splits["train"], D["cache_dir"], M["nf"], D["seq_len"], D["input_size"], D["crop_scale"], D["crop_ratio"], D["hflip"], pad_start)
+    cw = class_weights([y[ds.first:] for y in ds.labels], D["seq_len"], T["balance_age"]).to(device)
     opt = torch.optim.AdamW(model.param_groups(T["lr"], T["backbone_lr"] or T["lr"], T["weight_decay"]))
     acc = T["accumulate"]
 
@@ -201,8 +206,11 @@ def main(argv=None):
     elog = CSVLog(os.path.join(out, "logs", "epoch_metrics.csv"), ["epoch", "train_loss", "train_auc", *[f"val_{k}" for k in KEYS], "is_best", "elapsed_h"])
     if cuda:
         GPUMonitor(os.path.join(out, "logs", "gpu_metrics.csv")).start()
-    t0 = time.time()
+    t0, gate, tr_best = time.time(), T.get("gate"), ck.get("best_train_auc", 0.0) if resume else 0.0
     for ep in range(ep0, T["epochs"]):
+        if gate and ep == gate[0] and tr_best < gate[1]:
+            log.info(f"GATE: train AUC {tr_best:.4f} < {gate[1]} after {ep} epochs, stopping")
+            break
         if T["patience"] and best_ep >= 0 and ep - 1 - best_ep >= T["patience"]:
             log.info("early stopping")
             break
@@ -236,6 +244,7 @@ def main(argv=None):
                             "lr": max(g["lr"] for g in opt.param_groups), "frames_per_s": round(v, 1), "peak_mem_gib": mem})
                 log.info(f"ep {ep} step {k + 1}/{n_up} loss {step_loss:.4f} gn {gn:.2f} {v:.0f} frames/s mem {mem}")
         tr_auc = auc(torch.cat(ys).numpy(), torch.cat(ss).numpy())   # running, with augmentation: shows over- or underfitting
+        tr_best = max(tr_best, tr_auc)
         df = score("val")
         m = evaluate(df, meta)
         df.to_csv(os.path.join(out, "predictions", f"val_epoch{ep:02d}.csv.gz"), index=False)
@@ -243,7 +252,7 @@ def main(argv=None):
         if is_best:
             best_m, best_ep = m[T["checkpoint_metric"]], ep
         ck = {"origin": ORIGIN, "model": model.state_dict(), "optimizer": opt.state_dict(), "epoch": ep + 1, "global_step": gs, "best": best_m,
-              "best_epoch": best_ep, "elapsed_s": spent + time.time() - t0, "config": cfg, "git_commit": env["git_commit"]}
+              "best_epoch": best_ep, "elapsed_s": spent + time.time() - t0, "best_train_auc": tr_best, "config": cfg, "git_commit": env["git_commit"]}
         if is_best:
             atomic_torch_save({k: ck[k] for k in ("origin", "model", "epoch", "config")}, best)
         atomic_torch_save(ck, last)

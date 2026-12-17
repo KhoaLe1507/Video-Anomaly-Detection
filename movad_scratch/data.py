@@ -46,8 +46,10 @@ def resize(clip, size):
 
 
 class Sequences(Dataset):
-    def __init__(self, index, videos, cache_dir, nf, L, size, crop_scale=(0.5, 1.0), crop_ratio=(0.75, 4 / 3), hflip=0.5):
+    def __init__(self, index, videos, cache_dir, nf, L, size, crop_scale=(0.5, 1.0), crop_ratio=(0.75, 4 / 3), hflip=0.5, pad_start=True):
+        """pad_start=False: windows that would need copies of frame 0 are not used, so nothing marks the start of a video."""
         self.videos, self.cache_dir, self.nf, self.L, self.size = list(videos), cache_dir, nf, L, size
+        self.first = 0 if pad_start else nf - 1
         self.crop_scale, self.crop_ratio, self.hflip = crop_scale, crop_ratio, hflip
         self.labels = [movad_labels(index[v]) for v in self.videos]
         self.set_epoch(0)
@@ -57,7 +59,9 @@ class Sequences(Dataset):
         self.items = []
         for i, y in enumerate(self.labels):
             o = rng.randrange(self.L)
-            cuts = [0] + list(range(o or self.L, len(y), self.L)) + [len(y)]
+            if len(y) <= self.first:
+                continue
+            cuts = [self.first] + list(range(self.first + (o or self.L), len(y), self.L)) + [len(y)]
             self.items += [(i, a, b) for a, b in zip(cuts, cuts[1:])]
 
     def __len__(self):
@@ -91,12 +95,13 @@ class Sequences(Dataset):
 class WholeVideos(Dataset):
     """Evaluation: the complete clip, full frame, one view, with NF-1 copies of frame 0 in front."""
 
-    def __init__(self, videos, cache_dir, nf, size):
+    def __init__(self, videos, cache_dir, nf, size, pad_start=True):
         self.videos, self.cache_dir, self.nf, self.size = list(videos), cache_dir, nf, size
+        self.pad = nf - 1 if pad_start else 0
 
     def __len__(self):
         return len(self.videos)
 
     def __getitem__(self, i):
         x = resize(np.load(os.path.join(self.cache_dir, self.videos[i] + ".npy"), mmap_mode="r"), self.size)
-        return torch.cat([x[:1].expand(self.nf - 1, -1, -1, -1), x]).permute(1, 0, 2, 3).contiguous(), i
+        return torch.cat([x[:1].expand(self.pad, -1, -1, -1), x]).permute(1, 0, 2, 3).contiguous(), i

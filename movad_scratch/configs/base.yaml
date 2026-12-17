@@ -5,6 +5,7 @@ data:
   official_dir: data/DoTA/dataset
   split_dir: outputs/time_vad_scratch/splits      # same 2,947 / 328 / 1,402 videos as the earlier runs
   seq_len: 4                                      # consecutive labelled frames per sequence (MOVAD: VCL)
+  pad_start: true                                 # false: no copies of frame 0, frames 0..nf-2 are neither trained on nor scored
   input_size: 112
   crop_scale: [0.5, 1.0]
   crop_ratio: [0.75, 1.3333]
@@ -39,4 +40,5 @@ train:
   balance_age: true
   checkpoint_metric: auc_movad                    # on validation
   patience: 6
+  gate: null                                      # [n, a]: stop after n epochs if the best train AUC so far is below a
   log_every: 50

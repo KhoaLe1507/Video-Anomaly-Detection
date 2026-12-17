@@ -11,7 +11,7 @@ import torch
 import yaml
 
 from movad_scratch import train as TR
-from movad_scratch.data import Sequences, class_weights, movad_labels
+from movad_scratch.data import Sequences, WholeVideos, class_weights, movad_labels
 from movad_scratch.metrics import load_meta
 from movad_scratch.model import MOVADScratch, SwinBlock
 
@@ -89,6 +89,17 @@ def test_weights_and_chunks(tmp):
             np.add.at(cnt, (np.arange(b - a), labels[i][a:b]), 1)
     p = cnt / cnt.sum(1, keepdims=True)
     assert np.abs(w * p - 0.5).max() < 0.03
+    # pad_start=False: every window is made of 4 real frames, every frame from 3 on is used once, frames 0-2 get score 0
+    ds = Sequences(index, list(index), tmp, nf=4, L=8, size=32, pad_start=False)
+    for k, (i, a, b) in enumerate(ds.items):
+        x, y = ds[k]
+        assert a >= 3 and x[0, :3 + b - a, 0, 0].tolist() == list(range(a - 3, b)) and (y[:b - a].numpy() == labels[i][a:b]).all()
+    for i in range(6):
+        assert sorted(t for j, a, b in ds.items if j == i for t in range(a, b)) == list(range(3, len(labels[i])))
+    m = MOVADScratch(stages=H, **TINY).eval()
+    df = TR.score_videos(m, WholeVideos(list(index), tmp, 4, 32, pad_start=False), torch.device("cpu"), False)
+    for v, g in df.groupby("video_id"):
+        assert g.frame_id.tolist() == list(range(index[v]["num_frames"])) and (g.anomaly_score[:3] == 0).all() and (g.anomaly_score[3:] > 0).all()
 
 
 def test_loss():
@@ -136,6 +147,9 @@ def test_end_to_end_real_frames(tmp):
     run("1_hybrid", "s1", "train.batch_size=4")
     run("1_hybrid", "s1", "train.batch_size=4", "train.epochs=2", flags=["--resume"])
     run("2_lstm", "s2", "train.batch_size=2", f"train.init={best('s1')}")
+    run("1_hybrid_more", "s1m", "train.batch_size=4", f"train.init={best('s1')}", "train.epochs=4", "train.gate=[2,1.1]")
+    assert len(open(os.path.join(tmp, "s1m", "logs", "epoch_metrics.csv")).read().split()) == 3       # the gate stopped it after 2 epochs
+    run("2_lstm_short", "s2s", "train.batch_size=2", f"train.init={best('s1')}")
     run("2_no_lstm", "s2n", "train.batch_size=2", f"train.init={best('s1')}")
     run("3_lstm_224", "s3", "train.batch_size=1", "train.accumulate=2", f"train.init={best('s2')}")
     m = run("2_lstm", "s2", flags=["--eval", "test"])
