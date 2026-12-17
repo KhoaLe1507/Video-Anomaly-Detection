@@ -12,7 +12,7 @@ Index t in the cache = frame file t+1 (DADA counts from 1). Windows at 10 FPS ne
   python tools/build_dada_cache.py --root <dir> --local-archive head.bin --allow-partial      (test on a small piece)
 Resumable: finished videos are skipped, but the stream starts from the beginning again.
 """
-import argparse, hashlib, json, os, queue, shutil, subprocess, sys, tarfile, threading, time, urllib.request
+import argparse, multiprocessing, hashlib, json, os, queue, shutil, subprocess, sys, tarfile, threading, time, urllib.request
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -192,7 +192,8 @@ def stream(a, meta, cache, jpg, tmp):
     else:
         parts = os.path.join(tmp, "parts"); os.makedirs(parts, exist_ok=True)
         threading.Thread(target=feed, args=(gz.stdin, parts, a.ahead, state), daemon=True).start()
-    pool, jobs, slots, cur, seen = ProcessPoolExecutor(a.workers), [], threading.Semaphore(3 * a.workers), None, set()
+    # spawn, not fork: a forked worker keeps the write end of gzip's stdin open and gzip then never sees the end of the data
+    pool, jobs, slots, cur, seen = ProcessPoolExecutor(a.workers, mp_context=multiprocessing.get_context("spawn")), [], threading.Semaphore(3 * a.workers), None, set()
 
     finished = queue.Queue()
     saver = threading.Thread(target=save_shards, args=(finished, a.shards, a.root, jpg, a.shard_size), daemon=True) if a.shards else None
