@@ -53,14 +53,16 @@ def score_r2plus1d(model, cfg, index, videos, cache, dev, bs, nw):
 def score_movad(model, cfg, index, videos, cache, dev, chunk=64):
     from movad_scratch.data import resize
     nf, size, rows, t0 = model.nf, cfg["data"]["input_size"], [], time.time()
+    pad = nf - 1 if cfg["data"].get("pad_start", True) else 0      # as in training; without padding the first nf-1 frames of a stream score 0
     for i, v in enumerate(videos):
         arr = resize(np.load(os.path.join(cache, v + ".npy"), mmap_mode="r"), size); s = np.empty(len(arr), np.float32)
         for o in range(min(STRIDE, len(arr))):
-            x = arr[o::STRIDE]; n = len(x)
-            x = torch.cat([x[:1].expand(nf - 1, -1, -1, -1), x]).permute(1, 0, 2, 3)[None]
+            x = arr[o::STRIDE]; n = len(x) - (nf - 1 - pad)
+            x = torch.cat([x[:1].expand(pad, -1, -1, -1), x]).permute(1, 0, 2, 3)[None]
             with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
                 f = [model.short_term(gpu_normalize(x[:, :, a:min(n, a + chunk) + nf - 1].to(dev))) for a in range(0, n, chunk)]
-                s[o::STRIDE] = model.long_term(torch.cat(f, 1))[0].float().softmax(-1)[0, :, 1].cpu().numpy()
+                p = model.long_term(torch.cat(f, 1))[0].float().softmax(-1)[0, :, 1].cpu().numpy()
+            s[o::STRIDE] = np.concatenate([np.zeros(nf - 1 - pad, np.float32), p])
         rows.append(pd.DataFrame({"video_id": v, "frame_id": np.arange(len(s)), "anomaly_score": s}))
         if i % 100 == 0:
             print(f"  {i + 1}/{len(videos)} videos, {time.time() - t0:.0f}s", flush=True)

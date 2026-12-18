@@ -44,3 +44,26 @@ tmux attach -t train                                                 # watch (de
 ```
 Always train inside `tmux`: the SSH link can drop (Colab proxy tokens last 1 h); reconnect and `tmux attach`.
 Single GPU, so plain `python -m ...` replaces `torchrun --nproc_per_node=2`.
+
+## A second Google account
+`colab/acc.sh` keeps each extra account in its own HOME (`/home/dev/colab_accounts/<name>`): separate token, sessions and
+logs, session name `vad-<name>`. The original account (plain `colab`, session `vad`) is not touched.
+1. Original account, drive.google.com: share the folder `VAD` with the new account as **Editor**.
+2. New account: *Shared with me* -> `VAD` -> Organize -> **Add shortcut** -> My Drive (keep the name `VAD`).
+   `/content/drive/MyDrive/VAD` then works unchanged: same cache, same outputs, so training resumes.
+3. New account: open colab.research.google.com once (accept the terms) and buy compute units.
+4. In WSL, from the repo:
+```bash
+bash colab/acc.sh acc2 login            # once
+bash colab/acc.sh acc2 check            # CPU VM: open the printed link, approve with the NEW account;
+bash colab/acc.sh acc2 wait             # it is noticed by itself. Expect CHECK OK; the VM is released
+GPU=A100 bash colab/acc.sh acc2 up      # A100: open the link, then `wait` (consent is per VM)
+bash colab/acc.sh acc2 ssh --force -s vad-acc2 -- 'cd /content/Video-Anomaly-Detection && MAX_HOURS=5 bash colab/movad_queue.sh start'
+bash colab/acc.sh acc2 stop -s vad-acc2 # if it did not release itself
+```
+- **Never train the same run on both accounts at once**: they write the same checkpoints. Start here only after the old
+  VM is gone (`colab sessions`) and its files have reached Drive.
+- The queue file lives on the VM, so a new VM starts from the default list. Finished runs are only scored again;
+  an interrupted run continues from its last saved epoch.
+- `pkill -f colab/up.sh` (in the runbook's `launch.sh`) would also kill this account's start-up. Do not use it then.
+- SSH / VS Code host: `colab-acc2`.
