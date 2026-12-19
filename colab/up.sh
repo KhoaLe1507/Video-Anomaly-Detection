@@ -14,7 +14,8 @@ REPO_URL=${REPO_URL:-https://github.com/KhoaLe1507/Video-Anomaly-Detection.git}
 REMOTE_REPO=/content/Video-Anomaly-Detection
 export PATH="$HOME/.local/bin:$PATH"
 
-rsh() { colab ssh -s "$SESSION" -- "$1"; }
+# one SSH connection per VM: a closing one gives HTTP 429 (exit 255), so retry; other exit codes are returned as they are
+rsh() { local rc i; for i in 1 2 3 4 5 6; do rc=0; colab ssh --force -s "$SESSION" -- "$1" </dev/null || rc=$?; [ $rc = 255 ] || return $rc; sleep 5; done; return 255; }
 
 DRIVE_WAIT=${DRIVE_WAIT:-600}   # seconds to wait for the Drive consent click
 CREATED=0
