@@ -62,6 +62,9 @@ echo "== build ${SIZE}x${SIZE} cache ($W workers)"
 python tools/build_cache.py --frames data/DoTA/dota/frames --anno data/DoTA/dataset --out data/DoTA/cache_$SIZE --size "$SIZE" --workers "$W"
 [ "$SIZE" = 128 ] && touch data/DoTA/.cache_ready
 
+if [ "$SIZE" != 128 ] && [ "${KEEP_FRAMES:-0}" != 1 ]; then   # a larger cache and its Drive upload buffer need the space
+  echo "== removing extracted JPEG frames before saving"; rm -rf data/DoTA/dota
+fi
 SAVED=0
 if [ -d /content/drive/MyDrive ]; then SIZE=$SIZE bash colab/save_cache.sh && SAVED=1
 else echo "!! Drive not mounted: cache NOT saved. Mount Drive, then: bash colab/save_cache.sh"; fi

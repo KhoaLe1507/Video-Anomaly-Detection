@@ -30,6 +30,15 @@ echo "annotations: $(ls data/DoTA/dataset/annotations | wc -l) json"
 echo "-- frame cache"
 if [ "${SKIP_DOTA_CACHE:-0}" = 1 ]; then
   echo "DoTA cache skipped (SKIP_DOTA_CACHE=1)"
+elif [ "${CACHE_SIZE:-128}" != 128 ]; then        # sharded cache written by save_cache.sh with SHARDS=n
+  C=cache_$CACHE_SIZE; n=$(ls "$DRIVE/data/$C".*of*.tar 2>/dev/null | sed 's/.*of\([0-9]*\)\.tar/\1/' | sort -u)
+  if [ -f "data/DoTA/.${C}_ready" ]; then echo "$C already on local SSD"
+  elif [ -n "$n" ] && [ "$(ls "$DRIVE/data/$C".*of"$n".tar | wc -l)" = "$n" ]; then
+    mkdir -p data/DoTA && t0=$(date +%s)
+    ls "$DRIVE/data/$C".*of"$n".tar | xargs -P "$n" -I{} tar -xf {} -C data/DoTA
+    python tools/check_cache.py "data/DoTA/$C"
+    touch "data/DoTA/.${C}_ready"; echo "$C restored in $(( $(date +%s) - t0 ))s"
+  else echo "$C is not complete on Drive: run colab/setup_cache256.sh first"; exit 1; fi
 elif [ -f data/DoTA/.cache_ready ]; then
   echo "cache already on local SSD"
 elif [ -f "$DRIVE/data/cache_128.tar" ]; then

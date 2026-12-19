@@ -62,7 +62,7 @@ rsh "if [ -d $REMOTE_REPO/.git ]; then cd $REMOTE_REPO && git fetch -q origin &&
      else git clone -q -b $BRANCH $REPO_URL $REMOTE_REPO; fi && cd $REMOTE_REPO && git log --oneline -1"
 
 echo "== 5/5 bootstrap"
-rsh "SKIP_DOTA_CACHE=${SKIP_DOTA_CACHE:-0} bash $REMOTE_REPO/colab/bootstrap.sh"
+rsh "SKIP_DOTA_CACHE=${SKIP_DOTA_CACHE:-0} CACHE_SIZE=${CACHE_SIZE:-128} bash $REMOTE_REPO/colab/bootstrap.sh"
 
 echo
 echo "Ready. Connect with:  ssh colab    (VS Code: Remote-SSH -> colab, open $REMOTE_REPO)"
