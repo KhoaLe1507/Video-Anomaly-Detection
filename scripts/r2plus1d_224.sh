@@ -4,7 +4,7 @@
 #   bash scripts/r2plus1d_224.sh bench      # speed and memory, a few minutes; read it before training
 #   bash scripts/r2plus1d_224.sh train      # train, or continue an interrupted run; use tmux
 #   bash scripts/r2plus1d_224.sh compare    # validation: 112 px baseline against this run
-# Environment: GPUS (default: all visible), WORKERS (data workers per GPU, default 12), EXTRA (more --set overrides)
+# Environment: GPUS (default: all visible), WORKERS (data workers per GPU, default 12), EXTRA (more --set overrides), BENCH_BS (default "16 24")
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CFG=configs/r2plus1d_224.yaml; OUT=outputs/r2plus1d_224; CACHE=data/DoTA/cache_256
@@ -22,7 +22,7 @@ case ${1:-} in
     python tools/check_cache.py $CACHE ;;
   bench)
     need_cache; N=$(gpus)
-    for bs in 16 24; do
+    for bs in ${BENCH_BS:-16 24}; do
       torchrun --standalone --nproc_per_node="$N" -m src.preflight --config $CFG --mode bench --bs $bs --steps 100 --warmup 20 --workers "$WORKERS" \
         || echo "batch $bs failed (out of memory?)"
     done

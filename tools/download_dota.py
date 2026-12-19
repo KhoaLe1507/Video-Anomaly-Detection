@@ -57,12 +57,12 @@ def check_disk(root, need_bytes):
 
 
 def download(root, max_rounds=30):
-    from kaggle.api.kaggle_api_extended import KaggleApi
     raw = os.path.join(root, "raw"); os.makedirs(raw, exist_ok=True)
     zpath = os.path.join(raw, KAGGLE_DATASET.split("/")[1] + ".zip")
     done = zpath + ".done"
     if os.path.exists(done):
         log.info(f"download already complete: {zpath}"); return zpath
+    from kaggle.api.kaggle_api_extended import KaggleApi      # only here: importing kaggle already needs a token
     have = os.path.getsize(zpath) if os.path.exists(zpath) else 0
     check_disk(root, max(0, EXPECTED_ZIP_BYTES - have) + EXPECTED_ZIP_BYTES + 5e9)  # zip remainder + extraction
     api = KaggleApi(); api.authenticate()
