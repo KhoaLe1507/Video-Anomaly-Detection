@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs ON the Colab A100 VM (colab/train224.ipynb): restore cache_256, short bench, train or continue R(2+1)D-18 at 224 px. No test scoring.
+# Runs ON the Colab A100 VM:  python colab/run_in_kernel.py colab/train224.sh train224.log   (releases the VM itself when done or failed)
+# Restores cache_256, short bench, trains or continues R(2+1)D-18 at 224 px. No test scoring. Log: VAD/outputs/r2plus1d_224/console.log
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=/content/drive/MyDrive/VAD/outputs/r2plus1d_224; mkdir -p $OUT

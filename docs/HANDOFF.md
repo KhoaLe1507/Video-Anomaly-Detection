@@ -29,7 +29,7 @@ Chi tiết: `docs/memory_gain/REPORT.md`.
 - Memory vật thể "ghi-giữ-nhả" đã **thất bại** theo tiêu chí đặt trước (`outputs/time_vad_scratch/reports/proposed_method_whr.md`). So sánh với quá khứ (lag) cũng không có lợi ích thật (`lag_probe.md`).
 
 ## 4. Việc tiếp theo: R(2+1)D 224 (người dùng chốt 2026-12-19)
-**Train R(2+1)D-18 ở 224x224 TỪ ĐẦU, chỉ encoder, không memory.** Người dùng đã đồng ý train và chọn **chạy trên Colab**: `colab/cache256.ipynb` (máy CPU) rồi `colab/train224.ipynb` (A100). Trước khi chạy ở nơi khác, hỏi người dùng để không chạy trùng. Các bước dưới đây là **phương án dự phòng trên server**. Trạng thái: code xong, **chưa có cache, chưa chạy trên GPU, chưa train**.
+**Train R(2+1)D-18 ở 224x224 TỪ ĐẦU, chỉ encoder, không memory.** Người dùng đã đồng ý train và chọn **chạy trên Colab**: `colab/setup_cache256.sh` (máy CPU) rồi `colab/train224.sh` (A100), khởi động bằng `colab/run_in_kernel.py`. Trước khi chạy ở nơi khác, hỏi người dùng để không chạy trùng. Các bước dưới đây là **phương án dự phòng trên server**. Trạng thái: code xong, **chưa có cache, chưa chạy trên GPU, chưa train**.
 
 **Câu hỏi của thí nghiệm:** chỉ tăng ảnh từ 112 lên 224 thì encoder có mạnh lên rõ không?
 
