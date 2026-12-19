@@ -1,0 +1,59 @@
+# R(2+1)D-18 on DoTA at 224 px, trained from random weights. Same recipe as r2plus1d_scratch.yaml (112 px) except:
+#   input 224 from cache_256 | 16 clips per GPU x 4 accumulation (global batch 128 and learning rate unchanged) | test not scored
+# Question: does resolution alone raise validation AUC? Steps: scripts/r2plus1d_224.sh
+experiment: r2plus1d_224
+output_dir: outputs/r2plus1d_224
+
+data:
+  cache_dir: data/DoTA/cache_256        # tools/build_cache.py --size 256 (about 94 GB)
+  official_dir: data/DoTA/dataset       # official splits / metadata / annotations
+  val_fraction: 0.10                    # video-level hold-out from the official train split
+  num_frames: 8                         # frames per window: [t-7 .. t]
+  frame_stride: 1                       # 10 FPS native
+  input_size: 224
+  pad_mode: replicate_first             # incomplete initial windows: repeat frame 0
+  crop_scale: [0.5, 1.0]                # temporally consistent RandomResizedCrop (train only)
+  crop_ratio: [0.75, 1.3333]
+  hflip: 0.5
+  color_jitter: 0.2                     # brightness/contrast, same for all frames of a clip
+  num_workers: 10                       # per GPU process
+  samples_per_epoch: null               # null = all train windows each epoch
+
+model:
+  name: r2plus1d_18
+  pretrained: false
+  num_classes: 2
+
+train:
+  optimizer: adamw
+  learning_rate: 0.0003                 # base LR for global batch 64, linearly scaled
+  lr_ref_batch: 64
+  weight_decay: 0.01
+  scheduler: cosine
+  warmup_epochs: 2
+  epochs: 30
+  batch_size_per_gpu: 16                # expected about 8-9 GiB (112 px: 64 clips took 8.3 GiB); confirm with the bench
+  gradient_accumulation: 4              # 2 GPUs x 16 x 4 = 128. One GPU: 8
+  mixed_precision: bf16
+  gradient_clip_norm: 1.0
+  class_weighting: inverse_frequency
+  label_smoothing: 0.0
+  seed: 42
+  early_stopping_patience: 6            # epochs without val-AUC improvement
+  checkpoint_metric: validation_auc
+  max_training_hours: 24.0              # total learned-training budget
+  reserve_hours: 1.0                    # kept free for final evaluation/reporting
+  channels_last: true
+  compile: false
+
+logging:
+  step_log_interval: 50
+  gpu_log_interval_s: 30
+  last_ckpt_interval_steps: 1000        # mid-epoch recoverable checkpoint
+  periodic_every_epochs: 5
+  periodic_keep: 3
+
+eval:
+  primary_frame_set: simpletad          # t >= 15 (Simple-TAD frame_level_anno_val.csv protocol)
+  batch_size_per_gpu: 32
+  test: false                           # validation only; score test once, for the final model (src.evaluate --test)

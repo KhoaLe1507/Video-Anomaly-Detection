@@ -17,6 +17,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--tag", default=None, help="suffix for prediction/metric files (default: checkpoint name)")
+    ap.add_argument("--test", action="store_true", help="score the test split even if the run config says eval.test: false")
     a = ap.parse_args()
     ddp = int(os.environ.get("WORLD_SIZE", "1")) > 1
     if ddp:
@@ -33,7 +34,7 @@ def main():
     tag = a.tag or os.path.splitext(os.path.basename(a.ckpt))[0]
     log.info(f"evaluating {a.ckpt} (epoch {ck['epoch']}, best val AUC {ck['best_val_auc']:.4f}) tag={tag}")
     final_evaluation(model, DoTAWindows(videos=splits["val"], **common), DoTAWindows(videos=splits["test"], **common),
-                     index, cfg, out, dev, log, tag=tag)
+                     index, cfg, out, dev, log, tag=tag, run_test=a.test or cfg["eval"].get("test", True))
     if ddp:
         dist.destroy_process_group()
 

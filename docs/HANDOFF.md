@@ -28,22 +28,41 @@ Chi tiết: `docs/memory_gain/REPORT.md`.
 - Suy luận, chưa chứng minh: encoder giám sát đã bỏ bớt thông tin về cảnh, hoặc thông tin cần thiết đã nằm trong cửa sổ ngắn.
 - Memory vật thể "ghi-giữ-nhả" đã **thất bại** theo tiêu chí đặt trước (`outputs/time_vad_scratch/reports/proposed_method_whr.md`). So sánh với quá khứ (lag) cũng không có lợi ích thật (`lag_probe.md`).
 
-## 4. Hướng tiếp theo (đề xuất, CHƯA được duyệt)
-1. **Nâng encoder trước.** Ước lượng thô: encoder-only cần khoảng 84.3-85.8 AUC val (t>=15) để bản cuối đạt 86 trên test.
-   - Ảnh 224x224 (mốc đầu tiên), sau đó cửa sổ 16 frame.
-   - Trọng số không phụ thuộc kích thước ảnh nên có thể train tiếp từ checkpoint 112, nhưng vẫn phải train: vật thể to hơn, thống kê BatchNorm khác. Nên so với bản train từ đầu trên val.
-   - Cần `cache_256` (khoảng 94 GB): `python tools/build_cache.py --out data/DoTA/cache_256 --size 256 --workers 8`. Kiểm tra ổ đĩa trước.
-   - Có sẵn `movad_scratch/configs/3_lstm_224.yaml`, nhưng nó bắt đầu từ `2_lstm` (bản bị lỗi mẹo đầu video, `pad_start` mặc định true); phải đổi `train.init` và `data.pad_start`.
-2. **Sau đó mới ghép memory**, train chung với encoder trên chuỗi dài. SG-SlotSSM chưa được code trong repo này. Luôn có bản LSTM cùng độ dài để đối chứng.
-3. Tự pretrain trên video không nhãn: lần MAE ViT-S trước chỉ đạt khoảng 0.778 val (`outputs/videomae_s_mae/reports/gate_decisions.md`).
+## 4. Việc tiếp theo (người dùng chốt 2026-12-19)
+**Train R(2+1)D-18 ở 224x224 TỪ ĐẦU, chỉ encoder, không memory.** Code và config đã viết, **chưa train, chưa chạy trên GPU**.
 
-**Việc đầu tiên trên server:** kiểm tra mục 5, rồi hỏi người dùng muốn bắt đầu hướng nào. Không tự train.
+```bash
+bash scripts/r2plus1d_224.sh cache      # tạo cache_256, khoảng 94 GB
+bash scripts/r2plus1d_224.sh bench      # đo tốc độ, VRAM; báo người dùng trước khi train
+bash scripts/r2plus1d_224.sh train      # chạy trong tmux; chạy lại lệnh này để tiếp tục nếu bị ngắt
+bash scripts/r2plus1d_224.sh compare    # so với bản 112 trên val
+```
+- Config `configs/r2plus1d_224.yaml` giữ nguyên công thức của bản 112; chỉ đổi ảnh 224, batch 16 x 4 lần tích lũy (batch tổng vẫn 128) và **không chấm test** (`eval.test: false`). Khác biệt kèm theo: BatchNorm tính trên 16 clip thay vì 64.
+- Ước lượng trên 2x RTX 5060 Ti: bản 112 mất 0.30 giờ/epoch, nên 224 khoảng 1.2 giờ/epoch. Giới hạn 24 giờ và early stopping 6 epoch giữ nguyên. Bản 112 đạt đỉnh ở epoch 4 rồi overfit.
+- Vì sao 224: Simple-TAD cũng dùng 224; 384 (VAD-JEPA) tốn khoảng 12 lần so với 112, 640x480 (MOVAD) khoảng 24 lần.
+- Vì sao train từ đầu, không train tiếp từ checkpoint 112: một lần chạy, kết quả dễ giải thích.
+
+**Mốc so sánh trên val (bản 112):** AUC t>=15 83.1 trên bộ nhãn của MOVAD, 82.8 trong log của `src.train`; pm_auc t>=4 80.0. Lệnh `compare` tự tính cả hai bản trên cùng frame.
+
+| Kết quả trên val | Làm tiếp |
+|---|---|
+| AUC và pm_auc đều tăng từ 1 điểm trở lên | Giữ 224, ghép LSTM, train chung 60 bước |
+| Tăng ít hơn hoặc không tăng | Về 112: LSTM 60 bước train chung, rồi nghiên cứu feature |
+
+Mốc 1 điểm do Claude đề xuất. Nếu sát mốc thì chạy thêm seed.
+
+**Để sau, chưa duyệt:**
+- `2_lstm_16` với `data.seq_len=60` (Conv-Swin, train chung, `pad_start: false`). Bản 32 bước cũ (`2_lstm`) bị lỗi nhận ra đầu video nên không dùng để kết luận.
+- Nghiên cứu feature nào giúp memory: giữ LSTM, đổi thứ encoder học (chỉ nhãn; thêm box; thêm loại tai nạn/ego; thêm dự đoán feature tương lai kiểu JEPA), đo pm_auc có và không có memory.
+- Cửa sổ 16 frame; giữ tỉ lệ 16:9; SG-SlotSSM (chưa code, phải có LSTM cùng độ dài để đối chứng).
+
+**Không làm lại:** GRU 16/32/64 bước hoặc feature rộng hơn trên encoder đóng băng; train Conv-Swin 4 frame 112 lâu hơn; lag; memory ghi-giữ-nhả; `2_lstm` với `pad_start: true`.
 
 ## 5. Không có trên git, cần chuẩn bị trên server
 | Thứ | Lấy ở đâu |
 |---|---|
 | Frame DoTA, annotation, `cache_128` (khoảng 22 GB) | Các lệnh trong `README.md`; `cache_128.tar` có trên Google Drive `VAD/data/` |
-| R(2+1)D `best.pth` (376 MB) | Laptop: `Downloads/outputs/r2plus1d_scratch/checkpoints/`; đặt vào `outputs/r2plus1d_scratch/checkpoints/` |
+| R(2+1)D 112 `best.pth` (376 MB), không cần cho bản 224 | Laptop: `Downloads/outputs/r2plus1d_scratch/checkpoints/`; đặt vào `outputs/r2plus1d_scratch/checkpoints/` |
 | `1_hybrid_more`, `2_lstm_16` `best.pth` | Chỉ ở Google Drive: `VAD/outputs/movad_scratch/<tên>/checkpoints/`; đặt vào `outputs/movad_scratch/<tên>/checkpoints/` |
 | Encoder TIME-VAD (381 MB mỗi file) | Laptop: `outputs/time_vad_scratch/encoder_*/checkpoints/`; chỉ cần nếu làm tiếp phần đó |
 | DADA-2000 | Drive `VAD/data/` (4 file tar), hoặc `tools/build_dada_cache.py` |

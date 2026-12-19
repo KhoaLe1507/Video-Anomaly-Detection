@@ -68,12 +68,13 @@ def frame_set_metrics(df, threshold=None):
     return {"simpletad_t>=15": m_st, "all_frames": m_all, "complete_windows_t>=7": m_full}
 
 
-def final_evaluation(model, val_ds, test_ds, index, cfg, out_dir, device, log, tag="best"):
-    """Validation -> choose threshold (F1-optimal, primary frame set). Test -> evaluated ONCE with that threshold."""
+def final_evaluation(model, val_ds, test_ds, index, cfg, out_dir, device, log, tag="best", run_test=True):
+    """Validation -> choose threshold (F1-optimal, primary frame set). Test -> evaluated ONCE with that threshold
+    (run_test=False: validation only, the test split is not scored)."""
     rank = dist.get_rank() if is_dist() else 0
     bs = cfg["eval"]["batch_size_per_gpu"]; nw = cfg["data"]["num_workers"]; cl = cfg["train"]["channels_last"]
     res = {}
-    for split, ds in [("validation", val_ds), ("test", test_ds)]:
+    for split, ds in [("validation", val_ds), ("test", test_ds)][:2 if run_test else 1]:
         k, p, y, loss_sum = predict(model, ds, bs, device, nw, cl)
         if rank == 0:
             df = predictions_frame(ds, index, k, p, y)

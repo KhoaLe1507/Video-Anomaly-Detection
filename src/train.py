@@ -320,12 +320,12 @@ def main():
 
     epochs_done = epoch + 1 if status in ("completed", "early_stopped") or (status == "stopped_time_budget" and step_in_epoch >= steps_per_epoch) else epoch
     write_summary(epochs_done)
-    # ---------------- final evaluation with best checkpoint (val threshold -> test once)
+    # ---------------- final evaluation with best checkpoint (val threshold -> test once; eval.test: false = validation only)
     if os.path.exists(best_path):
         ck = torch.load(best_path, map_location="cpu", weights_only=False); model.load_state_dict(ck["model"])
-        res = final_evaluation(model, val_ds, test_ds, index, cfg, out, device, log, tag="best")
+        res = final_evaluation(model, val_ds, test_ds, index, cfg, out, device, log, tag="best", run_test=cfg["eval"].get("test", True))
         if rank == 0:
-            write_summary(epochs_done, {"status": status, "final_test": res["test"], "final_validation": res["validation"],
+            write_summary(epochs_done, {"status": status, "final_test": res.get("test"), "final_validation": res["validation"],
                                         "best_checkpoint_epoch": ck["epoch"] - 1})
     if rank == 0:
         gpu_mon.stop_ev.set()
