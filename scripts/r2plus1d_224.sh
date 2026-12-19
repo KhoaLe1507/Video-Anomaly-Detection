@@ -18,7 +18,8 @@ case ${1:-} in
     have=$(du -s --block-size=1G $CACHE | cut -f1); free=$(df --output=avail --block-size=1G $CACHE | tail -1 | tr -d ' ')
     echo "cache so far ${have} GiB, free ${free} GiB"
     [ $((have + free)) -ge 100 ] || { echo "not enough disk space: about 88 GiB plus a margin is needed"; exit 1; }
-    python tools/build_cache.py --out $CACHE --size 256 --workers "$(nproc)" ;;
+    python tools/build_cache.py --out $CACHE --size 256 --workers "$(nproc)"
+    python tools/check_cache.py $CACHE ;;
   bench)
     need_cache; N=$(gpus)
     for bs in 16 24; do

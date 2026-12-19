@@ -28,21 +28,45 @@ Chi tiết: `docs/memory_gain/REPORT.md`.
 - Suy luận, chưa chứng minh: encoder giám sát đã bỏ bớt thông tin về cảnh, hoặc thông tin cần thiết đã nằm trong cửa sổ ngắn.
 - Memory vật thể "ghi-giữ-nhả" đã **thất bại** theo tiêu chí đặt trước (`outputs/time_vad_scratch/reports/proposed_method_whr.md`). So sánh với quá khứ (lag) cũng không có lợi ích thật (`lag_probe.md`).
 
-## 4. Việc tiếp theo (người dùng chốt 2026-12-19)
-**Train R(2+1)D-18 ở 224x224 TỪ ĐẦU, chỉ encoder, không memory.** Code và config đã viết, **chưa train, chưa chạy trên GPU**.
+## 4. Việc tiếp theo: chạy trên server (người dùng chốt 2026-12-19)
+**Train R(2+1)D-18 ở 224x224 TỪ ĐẦU, chỉ encoder, không memory.** Người dùng đã đồng ý train và chọn tạo cache + train **trên server**, không dùng Colab. Trạng thái: code xong, **chưa có cache, chưa chạy trên GPU, chưa train**.
 
-```bash
-bash scripts/r2plus1d_224.sh cache      # tạo cache_256, khoảng 94 GB
-bash scripts/r2plus1d_224.sh bench      # đo tốc độ, VRAM; báo người dùng trước khi train
-bash scripts/r2plus1d_224.sh train      # chạy trong tmux; chạy lại lệnh này để tiếp tục nếu bị ngắt
-bash scripts/r2plus1d_224.sh compare    # so với bản 112 trên val
-```
-- Config `configs/r2plus1d_224.yaml` giữ nguyên công thức của bản 112; chỉ đổi ảnh 224, batch 16 x 4 lần tích lũy (batch tổng vẫn 128) và **không chấm test** (`eval.test: false`). Khác biệt kèm theo: BatchNorm tính trên 16 clip thay vì 64.
+**Câu hỏi của thí nghiệm:** chỉ tăng ảnh từ 112 lên 224 thì encoder có mạnh lên rõ không?
+
+### Các bước
+1. **Kiểm tra máy:** `nvidia-smi`, `nproc`, `free -g`, `df -h`, `python -c "import torch; print(torch.__version__, torch.cuda.device_count())"`. Cài theo `requirements.txt` nếu thiếu.
+2. **Dữ liệu:** cần `data/DoTA/dota/frames` và `data/DoTA/dataset` (annotation). Tìm trên máy trước, vì bản 112 từng train ở máy Linux này. Nếu không có thì tải theo `README.md` bước 1 (khoảng 55 GB, cần token Kaggle).
+   - Ổ đĩa: khoảng 59 GB zip + 60 GB frame + 94 GB cache, tức 215 GB lúc cao nhất. Xóa zip sau khi giải nén thì còn khoảng 155 GB. Hỏi người dùng trước khi xóa gì.
+   - Nên để cache trên SSD/NVMe: lúc train đọc ngẫu nhiên khoảng 100 MB/s trở lên.
+3. **Tạo cache** (chạy lại được nếu bị ngắt, có kiểm tra đủ video ở cuối):
+   ```bash
+   bash scripts/r2plus1d_224.sh cache
+   ```
+4. **Đo tốc độ và VRAM**, vài phút:
+   ```bash
+   bash scripts/r2plus1d_224.sh bench
+   ```
+   Báo kết quả cho người dùng. Ước tính là khoảng 1.2 giờ/epoch. Nếu trên khoảng 1.6 giờ/epoch, hết VRAM, hoặc chờ dữ liệu trên 10% thì xử lý hoặc hỏi lại trước khi train.
+5. **Train trong tmux**, bị ngắt thì chạy lại đúng lệnh này:
+   ```bash
+   tmux new -s r224 'bash scripts/r2plus1d_224.sh train'
+   ```
+   Kiểm tra log sau 1-2 phút. Ước tính khoảng 13 giờ nếu dừng sau 11 epoch, 18 giờ nếu 15 epoch; tối đa 24 giờ.
+6. **So sánh trên val**, rồi báo người dùng và dừng lại chờ quyết định:
+   ```bash
+   bash scripts/r2plus1d_224.sh compare
+   ```
+   Sau đó commit log, báo cáo và dự đoán val (không commit checkpoint hay cache).
+
+### Chi tiết
+- Config `configs/r2plus1d_224.yaml` giữ nguyên công thức của bản 112; chỉ đổi ảnh 224, batch 16 x 4 lần tích lũy (batch tổng vẫn 128) và **không chấm test** (`eval.test: false`). Khác biệt kèm theo: BatchNorm tính trên 16 clip thay vì 64. Nếu chỉ có 1 GPU, script tự đổi sang tích lũy 8 lần.
 - Ước lượng trên 2x RTX 5060 Ti: bản 112 mất 0.30 giờ/epoch, nên 224 khoảng 1.2 giờ/epoch. Giới hạn 24 giờ và early stopping 6 epoch giữ nguyên. Bản 112 đạt đỉnh ở epoch 4 rồi overfit.
 - Vì sao 224: Simple-TAD cũng dùng 224; 384 (VAD-JEPA) tốn khoảng 12 lần so với 112, 640x480 (MOVAD) khoảng 24 lần.
 - Vì sao train từ đầu, không train tiếp từ checkpoint 112: một lần chạy, kết quả dễ giải thích.
 
-**Mốc so sánh trên val (bản 112):** AUC t>=15 83.1 trên bộ nhãn của MOVAD, 82.8 trong log của `src.train`; pm_auc t>=4 80.0. Lệnh `compare` tự tính cả hai bản trên cùng frame.
+- Xử lý ảnh: cache ép cả khung 1280x720 về 256x256; train cắt ngẫu nhiên 50-100% diện tích, val dùng cả khung. Simple-TAD cũng ép thẳng về 224 khi test, nhưng khi train **không crop** mà thêm viền ngẫu nhiên (khoảng 58% clip). Crop có thể cắt mất chỗ tai nạn (suy luận, chưa đo). Không đổi trong lần chạy này.
+
+**Mốc so sánh trên val (bản 112, nhãn của `src.train`):** AUC t>=15 82.8; pm_auc t>=4 80.0. `compare` tự tính cả hai bản trên cùng frame. (Số 83.1 ở mục 2 dùng nhãn của MOVAD, đừng so với log train.)
 
 | Kết quả trên val | Làm tiếp |
 |---|---|
@@ -54,6 +78,7 @@ Mốc 1 điểm do Claude đề xuất. Nếu sát mốc thì chạy thêm seed.
 **Để sau, chưa duyệt:**
 - `2_lstm_16` với `data.seq_len=60` (Conv-Swin, train chung, `pad_start: false`). Bản 32 bước cũ (`2_lstm`) bị lỗi nhận ra đầu video nên không dùng để kết luận.
 - Nghiên cứu feature nào giúp memory: giữ LSTM, đổi thứ encoder học (chỉ nhãn; thêm box; thêm loại tai nạn/ego; thêm dự đoán feature tương lai kiểu JEPA), đo pm_auc có và không có memory.
+- Thay random crop bằng viền ngẫu nhiên kiểu Simple-TAD; trước đó dùng box của DoTA đếm xem crop cắt mất tai nạn bao nhiêu lần (chạy được trên CPU).
 - Cửa sổ 16 frame; giữ tỉ lệ 16:9; SG-SlotSSM (chưa code, phải có LSTM cùng độ dài để đối chứng).
 
 **Không làm lại:** GRU 16/32/64 bước hoặc feature rộng hơn trên encoder đóng băng; train Conv-Swin 4 frame 112 lâu hơn; lag; memory ghi-giữ-nhả; `2_lstm` với `pad_start: true`.
