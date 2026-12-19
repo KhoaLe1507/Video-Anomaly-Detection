@@ -41,7 +41,7 @@ def git_commit():
 
 def merge(a, b):
     for k, v in b.items():
-        a[k] = merge(a.get(k, {}), v) if isinstance(v, dict) else v
+        a[k] = merge(a.get(k) or {}, v) if isinstance(v, dict) else v
     return a
 
 
@@ -73,9 +73,10 @@ def load_checkpoint(path):
 
 
 def init_from(model, path):
-    """Continue from an earlier step. Only the LSTM may be new or dropped; everything else must match."""
+    """Continue from an earlier step. Only the LSTM may be new or dropped; everything else must match.
+    A memory (model.mem) is always new; the frame classifier beside it must come from the checkpoint."""
     r = model.load_state_dict(load_checkpoint(path)["model"], strict=False)
-    bad = [k for k in r.missing_keys + r.unexpected_keys if not k.startswith("rnn.")]
+    bad = [k for k in r.missing_keys + r.unexpected_keys if not k.startswith(("rnn.", "mem."))]
     assert not bad, f"checkpoint does not fit the model: {bad[:5]}"
     return r.missing_keys
 
@@ -100,9 +101,11 @@ def score_videos(model, ds, device, amp, workers=0, chunk=64):
         n = x.shape[2] - nf + 1
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
             f = [model.short_term(gpu_normalize(x[:, :, a:min(n, a + chunk) + nf - 1].to(device))) for a in range(0, n, chunk)]
-            p = model.long_term(torch.cat(f, 1))[0].float().softmax(-1)[0, :, 1]
-        p = np.concatenate([np.zeros(nf - 1 - ds.pad, np.float32), p.cpu().numpy()])
-        rows.append(pd.DataFrame({"video_id": ds.videos[int(i)], "frame_id": np.arange(len(p)), "anomaly_score": p}))
+            lg = {"anomaly_score": model.long_term(tuple(torch.cat(z, 1) for z in zip(*f)) if model.mem is not None else torch.cat(f, 1))[0]}
+            if model.mem is not None:
+                lg["frame_score"] = model.frame_logits                # the frame classifier alone: what does the memory add?
+        ps = {k: np.concatenate([np.zeros(nf - 1 - ds.pad, np.float32), v.float().softmax(-1)[0, :, 1].cpu().numpy()]) for k, v in lg.items()}
+        rows.append(pd.DataFrame({"video_id": ds.videos[int(i)], "frame_id": np.arange(len(ps["anomaly_score"])), **ps}))
     model.train(was)
     return pd.concat(rows, ignore_index=True)
 
@@ -126,6 +129,12 @@ def main(argv=None):
     model = MOVADScratch(**M).to(device)
 
     pad_start = D.get("pad_start", True)
+
+    def frame_note(df):
+        if "frame_score" not in df:
+            return ""
+        m = evaluate(df.drop(columns="anomaly_score").rename(columns={"frame_score": "anomaly_score"}), meta)
+        return f" | frame classifier alone: auc_movad {m['auc_movad']:.4f} pm_auc {m['pm_auc']:.4f} auc_t15 {m['auc_t15']:.4f}"
 
     def score(split):
         return score_videos(model, WholeVideos(splits[split], D["cache_dir"], M["nf"], D["input_size"], pad_start), device, cuda, D["num_workers"])
@@ -157,6 +166,8 @@ def main(argv=None):
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=cuda):
             logits = model(gpu_normalize(x, train=True, jitter=D["color_jitter"]))
         loss = sequence_loss(logits, y, cw)
+        if model.mem is not None and T["frame_loss"]:
+            loss = loss + T["frame_loss"] * sequence_loss(model.frame_logits, y, cw)
         (loss / acc).backward()
         return loss.detach(), logits.detach(), y
 
@@ -200,7 +211,7 @@ def main(argv=None):
         ck = load_checkpoint(last)
         model.load_state_dict(ck["model"]); opt.load_state_dict(ck["optimizer"])
         ep0, gs, best_m, best_ep, spent = ck["epoch"], ck["global_step"], ck["best"], ck["best_epoch"], ck["elapsed_s"]
-    log.info(f"params {sum(p.numel() for p in model.parameters()):,} | stages {M['stages']} nf {M['nf']} lstm {M['lstm_cells']} | init {T['init'] or 'random'}"
+    log.info(f"params {sum(p.numel() for p in model.parameters()):,} | stages {M['stages']} nf {M['nf']} lstm {M['lstm_cells']} memory {M.get('memory')} | init {T['init'] or 'random'}"
              f" ({len(new)} new tensors) | train {len(splits['train'])} val {len(splits['val'])} videos | about {len(ds) // T['batch_size'] // acc} updates/epoch | {device}")
     slog = CSVLog(os.path.join(out, "logs", "train_steps.csv"), ["global_step", "epoch", "loss", "grad_norm", "lr", "frames_per_s", "peak_mem_gib"])
     elog = CSVLog(os.path.join(out, "logs", "epoch_metrics.csv"), ["epoch", "train_loss", "train_auc", *[f"val_{k}" for k in KEYS], "is_best", "elapsed_h"])
@@ -259,7 +270,7 @@ def main(argv=None):
         elog.write({"epoch": ep, "train_loss": round(tot / n_up, 5), "train_auc": round(tr_auc, 5), **{f"val_{k}": m[k] for k in KEYS},
                     "is_best": is_best, "elapsed_h": round(ck["elapsed_s"] / 3600, 4)})
         log.info(f"=== epoch {ep}: loss {tot / n_up:.4f} train AUC {tr_auc:.4f} | val " + " ".join(f"{k} {m[k]:.4f}" for k in KEYS)
-                 + f" | best {best_m:.4f}@{best_ep} | {ck['elapsed_s'] / 3600:.2f} h")
+                 + frame_note(df) + f" | best {best_m:.4f}@{best_ep} | {ck['elapsed_s'] / 3600:.2f} h")
 
 
 if __name__ == "__main__":

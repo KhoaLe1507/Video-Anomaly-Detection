@@ -25,6 +25,7 @@ model:
   reduce_dim: 64
   latent: 256
   lstm_cells: 0
+  memory: null                                    # slot or LSTM memory beside the frame classifier, see 2_slots_v2.yaml
   dropout: 0.3
 train:
   seed: 42
@@ -33,6 +34,7 @@ train:
   warmup_epochs: 2
   batch_size: 32                                  # sequences
   accumulate: 1
+  frame_loss: 0.0                                 # weight of the same loss on the frame classifier alone (only with model.memory)
   lr: 0.0003
   backbone_lr: null                               # null = lr
   weight_decay: 0.05

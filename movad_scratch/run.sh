@@ -13,6 +13,7 @@ CFG=${1:?usage: run.sh <config name> [key=value ...]}; shift
 ROOT=${OUT_ROOT:-outputs/movad_scratch}
 OUT=$ROOT/${NAME:-$CFG}
 case $CFG in
+  2_*_v2*|2_*_60) INIT=${INIT:-1_hybrid_more} ;;
   2_*) INIT=${INIT:-1_hybrid} ;;
   3_*) INIT=${INIT:-2_lstm} ;;
 esac

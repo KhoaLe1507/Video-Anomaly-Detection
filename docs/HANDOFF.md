@@ -28,7 +28,33 @@ Chi tiết: `docs/memory_gain/REPORT.md`.
 - Suy luận, chưa chứng minh: encoder giám sát đã bỏ bớt thông tin về cảnh, hoặc thông tin cần thiết đã nằm trong cửa sổ ngắn.
 - Memory vật thể "ghi-giữ-nhả" đã **thất bại** theo tiêu chí đặt trước (`outputs/time_vad_scratch/reports/proposed_method_whr.md`). So sánh với quá khứ (lag) cũng không có lợi ích thật (`lag_probe.md`).
 
-## 4. Việc tiếp theo: R(2+1)D 224 (người dùng chốt 2026-12-19)
+## 4. Việc tiếp theo: Conv-Swin + SG-SlotSSM, chạy trên server (người dùng chốt 2026-12-20)
+Memory là bản tự viết bằng PyTorch theo ý tưởng của VAD-JEPA (`movad_scratch/slots.py`), nhỏ hơn bản gốc: 16 slot x 256, 2 tầng, top-k 4.
+Encoder và memory train chung trên chuỗi 60 frame, gradient đi qua cả chuỗi. Đã qua test CPU, **chưa chạy trên GPU**.
+
+| Config | Khác gì | Trả lời |
+|---|---|---|
+| `2_slots_v2` (chạy đầu tiên) | slot đọc tầng 3 + tầng 4 của Swin, cộng phần thay đổi giữa hai nửa cửa sổ | Thiết kế đạt bao nhiêu? |
+| `2_lstm_v2` | LSTM đọc đúng các token đó | Có phải nhờ slot? |
+| `2_slots_v2_s4` | slot chỉ đọc tầng 4 | Có phải nhờ tầng 3 còn giữ vùng ảnh? |
+
+Cả ba giữ lớp phân loại theo frame của `1_hybrid_more`; memory chỉ cộng thêm vào logit, bắt đầu từ 0. Log mỗi epoch in kèm `frame classifier alone`.
+
+Cần có: `data/DoTA/cache_128` và `outputs/movad_scratch/1_hybrid_more/checkpoints/best.pth` (Drive `VAD/outputs/movad_scratch/1_hybrid_more/checkpoints/`).
+```bash
+python -m movad_scratch.tests.test_all
+CUDA_VISIBLE_DEVICES=0 python -m movad_scratch.train --config movad_scratch/configs/2_slots_v2.yaml --bench     # tốc độ, VRAM
+CUDA_VISIBLE_DEVICES=0 bash movad_scratch/run.sh 2_slots_v2      # trong tmux; chạy lại cùng lệnh để train tiếp
+CUDA_VISIBLE_DEVICES=1 bash movad_scratch/run.sh 2_lstm_v2
+```
+Thiếu VRAM: thêm `train.batch_size=2 train.accumulate=2` (dùng cho cả ba bản).
+Mốc trên val (t>=4 / pm / t>=15): encoder 80.91 / 78.27 / 80.72; LSTM 16 bước 82.44 / 78.95 / 81.97. Không chấm test.
+
+### Kết quả R(2+1)D 224 (xong 2026-12-19, chỉ val, 1 seed)
+Epoch 10: AUC t>=15 **83.96** (112 px: 82.80), pm 81.53 (80.13); mức tăng pm +1.45, khoảng tin cậy 90% [+0.2, +2.7]. Đạt cả hai mốc nên giữ 224.
+Trung bình epoch 8-12: 83.5 so với 82.2. Checkpoint ở Drive `VAD/outputs/r2plus1d_224/checkpoints`. Dừng ở epoch 13 vì hết CU. Chưa chấm test.
+
+## 4b. Đã xong: cách chạy R(2+1)D 224
 **Train R(2+1)D-18 ở 224x224 TỪ ĐẦU, chỉ encoder, không memory.** Người dùng đã đồng ý train và chọn **chạy trên Colab**: `colab/setup_cache256.sh` (máy CPU) rồi `colab/train224.sh` (A100), khởi động bằng `colab/run_in_kernel.py`. Trước khi chạy ở nơi khác, hỏi người dùng để không chạy trùng. Các bước dưới đây là **phương án dự phòng trên server**. Trạng thái: code xong, **chưa có cache, chưa chạy trên GPU, chưa train**.
 
 **Câu hỏi của thí nghiệm:** chỉ tăng ảnh từ 112 lên 224 thì encoder có mạnh lên rõ không?

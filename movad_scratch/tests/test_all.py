@@ -119,6 +119,92 @@ def test_checkpointing_is_equivalent():
     assert torch.allclose(g[0], g[1], rtol=1e-3, atol=1e-4)
 
 
+SLOTS = dict(num_slots=6, dim=32, blocks=2, top_k=2, heads=2, d_state=4)
+MEM = {"2_slots_v2": dict(kind="slots", stages=[3, 4], motion=True, size=48, **SLOTS), "2_slots_v2_s4": dict(kind="slots", stages=[4], motion=True, size=48, **SLOTS),
+       "2_lstm_v2": dict(kind="lstm", stages=[3, 4], motion=True, size=48, dim=32, layers=2, squeeze=4)}
+
+
+def test_memory_models():
+    """Starts as the encoder, causal, online = offline, every memory parameter trained, BatchNorm statistics fixed."""
+    for name, mc in MEM.items():
+        full = MOVADScratch(**TR.load_config(f"movad_scratch/configs/{name}.yaml")["model"])
+        n = lambda m: sum(p.numel() for p in m.parameters()) / 1e6
+        print(f"  {name}: {n(full):.2f} M parameters, memory {n(full.mem):.2f} M")
+        assert full.eval()(torch.randn(1, 3, 5, 112, 112)).shape == (1, 2, 2)
+        torch.manual_seed(0)
+        enc = MOVADScratch(stages=H, lstm_cells=0, **TINY).eval()
+        m = MOVADScratch(stages=H, lstm_cells=0, memory=mc, **TINY).eval()
+        r = m.load_state_dict(enc.state_dict(), strict=False)
+        assert not r.unexpected_keys and all(k.startswith("mem.") for k in r.missing_keys)
+        x = torch.randn(1, 3, 12, 48, 48, requires_grad=True)
+        assert torch.allclose(m(x), enc(x), atol=1e-6)               # the correction starts at 0
+        torch.nn.init.normal_(m.mem["core"].head[-1].weight)
+        out = m(x)
+        assert not torch.allclose(out, m.frame_logits, atol=1e-3)
+        g = torch.autograd.grad((out - m.frame_logits)[0, 4, 1], x)[0].abs().sum((0, 1, 3, 4))
+        assert (g[8:] == 0).all() and g[7] > 0 and g[0] > 0
+        state, p = None, []
+        for t in range(12):
+            q, state = m.step(x[:, :, t].detach(), state)
+            p.append(q)
+        whole = m(torch.cat([x[:, :, :1].expand(-1, -1, 3, -1, -1), x], 2)).softmax(-1)[0, :, 1]
+        assert torch.allclose(torch.cat(p), whole, atol=1e-4)
+        f, st, ps = m.short_term(x), None, []
+        for t in range(f[0].shape[1]):
+            o, st = m.long_term(tuple(z[:, t:t + 1] for z in f), st)
+            ps.append(o)
+        assert torch.allclose(torch.cat(ps, 1), out, atol=1e-4)
+        m.train()
+        before = {k: v.clone() for k, v in m.state_dict().items() if "running" in k}
+        m(torch.randn(2, 3, 11, 48, 48)).square().sum().backward()
+        assert before and all(torch.equal(v, m.state_dict()[k]) for k, v in before.items())
+        dead = [k for k, q in m.named_parameters() if not k.startswith("rnn.") and (q.grad is None or q.grad.abs().sum() == 0 or not torch.isfinite(q.grad).all())]
+        assert not dead, dead
+        lrs = {id(q): g["lr"] for g in m.param_groups(1.0, 0.1, 0.0) for q in g["params"]}
+        assert all(lrs[id(q)] == (1.0 if k.startswith("mem.") else 0.1) for k, q in m.named_parameters())
+
+
+def test_slot_state():
+    """Inactive slots are frozen bit for bit; the gradient reaches earlier frames only with bptt."""
+    from movad_scratch.slots import SlotMemory
+    torch.manual_seed(0)
+    mem = SlotMemory(16, **SLOTS).eval()
+    _, s0 = mem(torch.randn(2, 1, 9, 16))
+    _, s1 = mem(torch.randn(2, 1, 9, 16), s0)
+    for blk, a, b in zip(mem.blocks, s0, s1):
+        on = torch.zeros(2, 6, dtype=torch.bool).scatter_(1, blk.last_idx[:, 0], True)
+        assert torch.equal(a[1][~on], b[1][~on]) and torch.equal(a[0][~on], b[0][~on]) and not torch.equal(a[1][on], b[1][on])
+    for bptt in (True, False):
+        mem = SlotMemory(16, bptt=bptt, **SLOTS).eval()
+        z = torch.randn(1, 8, 9, 16, requires_grad=True)
+        g = torch.autograd.grad(mem(z)[0][0, -1, 1], z)[0].abs().sum((0, 2, 3))
+        assert (g[:-1].sum() > 0) == bptt and g[-1] > 0
+
+
+def test_slot_memory_learns():
+    """A cue in one frame decides the labels of all later frames: only a memory can solve it."""
+    from movad_scratch.slots import SlotMemory
+    torch.manual_seed(0)
+    mem = SlotMemory(8, num_slots=6, dim=32, blocks=2, top_k=2, heads=2, d_state=8, dropout=0.0)
+    opt, cue = torch.optim.AdamW(mem.parameters(), 3e-3), torch.randn(8) * 3
+
+    def batch(n):
+        x, y, at = torch.randn(n, 24, 4, 8), torch.zeros(n, 24, dtype=torch.long), torch.randint(2, 12, (n,))
+        for i in range(0, n, 2):
+            x[i, at[i], 1] += cue
+            y[i, at[i]:] = 1
+        return x, y
+
+    for _ in range(250):
+        x, y = batch(32)
+        loss = torch.nn.functional.cross_entropy(mem(x)[0].flatten(0, 1), y.flatten())
+        opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(mem.parameters(), 1.0); opt.step()
+    x, y = batch(256)
+    acc = (mem.eval()(x)[0].argmax(-1) == y)[:, 14:].float().mean().item()       # at least 3 frames after the cue
+    print(f"  accuracy after the cue {acc:.3f} (chance 0.5)")
+    assert acc > 0.9
+
+
 def test_end_to_end_real_frames(tmp):
     if not os.path.isdir(FRAMES):
         print("  skipped: raw frames not found")
@@ -151,6 +237,11 @@ def test_end_to_end_real_frames(tmp):
     assert len(open(os.path.join(tmp, "s1m", "logs", "epoch_metrics.csv")).read().split()) == 3       # the gate stopped it after 2 epochs
     run("2_lstm_short", "s2s", "train.batch_size=2", f"train.init={best('s1')}")
     run("2_no_lstm", "s2n", "train.batch_size=2", f"train.init={best('s1')}")
+    for name, mc in MEM.items():
+        mem = "model.memory=" + json.dumps(mc)
+        run(name, name, "train.batch_size=2", f"train.init={best('s1')}", mem)
+        assert run(name, name, mem, flags=["--eval", "val"])["videos"] == 2
+    run("2_lstm_60", "s2l", "train.batch_size=2", f"train.init={best('s1')}"); run("2_none_60", "s2z", "train.batch_size=2", f"train.init={best('s1')}")
     run("3_lstm_224", "s3", "train.batch_size=1", "train.accumulate=2", f"train.init={best('s2')}")
     m = run("2_lstm", "s2", flags=["--eval", "test"])
     assert m["videos"] == 2

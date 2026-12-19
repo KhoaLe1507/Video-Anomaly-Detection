@@ -1,0 +1,7 @@
+# Control of 2_slots_v2: the same training with the LSTM.
+base: 2_lstm_short.yaml
+output_dir: outputs/movad_scratch/2_lstm_60
+data:
+  seq_len: 60
+train:
+  batch_size: 4

@@ -10,6 +10,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
+from .slots import LSTMMemory, SlotMemory, Tokens
+
 
 def drop_path(x, p, training):
     if not training or p == 0:
@@ -166,20 +168,25 @@ class Backbone(nn.Module):
             elif isinstance(m, nn.Conv3d):
                 nn.init.kaiming_normal_(m.weight, mode="fan_out", nonlinearity="relu")
 
-    def forward(self, x):
-        x = self.stem(x)
-        for down, blocks in zip(self.downs, self.stages):
+    def forward(self, x, keep=()):
+        """keep: numbers of the stages whose outputs are returned as well (4 = after the final norm)."""
+        x, kept = self.stem(x), {}
+        for i, (down, blocks) in enumerate(zip(self.downs, self.stages), 1):
             x = down(x)
             for b in blocks:
                 # recomputing a conv block would update its BatchNorm statistics twice, so only Swin blocks are checkpointed
                 ck = self.grad_checkpoint and self.training and isinstance(b, SwinBlock)
                 x = checkpoint(b, x, use_reentrant=False) if ck else b(x)
-        return self.norm(x)
+            kept[i] = x
+        x = kept[4] = self.norm(x)
+        return (x, [kept[i] for i in keep]) if keep else x
 
 
 class MOVADScratch(nn.Module):
     def __init__(self, stages=("conv", "conv", "swin", "swin"), dims=(64, 128, 256, 512), depths=(2, 2, 6, 2), heads=(2, 4, 8, 16), nf=4,
-                 stem_stride=2, window=7, drop_path=0.1, grad_checkpoint=False, reduce_dim=64, latent=256, lstm_cells=2, dropout=0.3):
+                 stem_stride=2, window=7, drop_path=0.1, grad_checkpoint=False, reduce_dim=64, latent=256, lstm_cells=2, dropout=0.3, memory=None):
+        """memory: {kind: slots|lstm, stages: [3, 4], motion, size, dim, ...settings of SlotMemory or LSTMMemory}. The frame classifier
+        stays as trained in step 1 and the memory adds a correction to its logits that starts at 0: the model starts as the encoder."""
         super().__init__()
         self.nf, self.lstm_cells = nf, lstm_cells
         self.backbone = Backbone(stages, dims, depths, heads, nf, stem_stride, window, drop_path, grad_checkpoint)
@@ -196,16 +203,43 @@ class MOVADScratch(nn.Module):
         if self.rnn is not None:
             for p in self.rnn.parameters():
                 nn.init.orthogonal_(p) if p.ndim == 2 else nn.init.zeros_(p)
+        self.mem = self.frame_logits = None
+        if memory:
+            assert not lstm_cells, "either memory or lstm_cells"
+            c = dict(memory)
+            kind, self.keep, motion, size, dim = c.pop("kind"), tuple(c.pop("stages")), c.pop("motion"), c.pop("size"), c.pop("dim")
+            grids = [size // stem_stride // 2 ** (i - 1) for i in self.keep]
+            self.mem = nn.ModuleDict({"tokens": Tokens([dims[i - 1] for i in self.keep], grids, dim, motion),
+                                      "core": SlotMemory(dim, dim=dim, dropout=dropout, **c) if kind == "slots" else
+                                      LSTMMemory(dim, sum(g * g for g in grids), dim=dim, dropout=dropout, **c)})
+            nn.init.zeros_(self.mem["core"].head[-1].weight); nn.init.zeros_(self.mem["core"].head[-1].bias)
+
+    def train(self, mode=True):
+        """With a memory, batches hold few videos (4 x 60 frames): BatchNorm then keeps the statistics learned in step 1."""
+        super().train(mode)
+        if mode and self.mem is not None:
+            for m in self.backbone.modules():
+                if isinstance(m, nn.BatchNorm3d):
+                    m.eval()
+        return self
 
     def short_term(self, clip):
-        """[B,3,L+NF-1,H,W] -> [B,L,latent]: one feature per frame, from the window of NF frames that ends there."""
+        """[B,3,L+NF-1,H,W] -> [B,L,latent]: one feature per frame, from the window of NF frames that ends there.
+        With a memory: (that, its tokens [B,L,n,dim])."""
         w = clip.unfold(2, self.nf, 1)                               # [B,3,L,H,W,NF]
         B, L = w.shape[0], w.shape[2]
         w = w.permute(0, 2, 1, 5, 3, 4).flatten(0, 1)
-        x = self.pool(self.squeeze(self.backbone(w))).flatten(1)
-        return self.drop(F.relu(self.lin1(self.norm1(x)))).view(B, L, -1)
+        x, maps = self.backbone(w, self.keep) if self.mem is not None else (self.backbone(w), None)
+        x = self.pool(self.squeeze(x)).flatten(1)
+        f = self.drop(F.relu(self.lin1(self.norm1(x)))).view(B, L, -1)
+        return f if maps is None else (f, self.mem["tokens"](maps).unflatten(0, (B, L)))
 
     def long_term(self, f, state=None):
+        if self.mem is not None:
+            f, tokens = f
+            extra, state = self.mem["core"](tokens, state)
+            self.frame_logits = self.lin3(self.drop(F.relu(self.lin2(self.rnn_norm(f))))).float()
+            return self.frame_logits + extra.float(), state
         f = self.rnn_norm(f)
         if self.rnn is not None:
             f, state = self.rnn(f, state)
@@ -227,6 +261,8 @@ class MOVADScratch(nn.Module):
     def param_groups(self, lr, backbone_lr, weight_decay):
         groups = {}
         for n, p in self.named_parameters():
-            no_wd = p.ndim <= 1 or n.endswith("attn.bias")
-            groups.setdefault((n.startswith("backbone."), 0.0 if no_wd else weight_decay), []).append(p)
+            no_wd = p.ndim <= 1 or n.endswith("attn.bias") or n.startswith("mem.tokens.pos") or n == "mem.core.slots"
+            # with a memory the frame classifier is pretrained too and gets the small learning rate
+            old = n.startswith("backbone.") if self.mem is None else not n.startswith("mem.")
+            groups.setdefault((old, 0.0 if no_wd else weight_decay), []).append(p)
         return [{"params": ps, "lr": backbone_lr if bb else lr, "weight_decay": wd} for (bb, wd), ps in groups.items()]
