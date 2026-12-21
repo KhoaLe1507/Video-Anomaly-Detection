@@ -1,0 +1,1 @@
+iter,elapsed_s,val_auc,val_ap,val_f1,val_auc_simpletad,val_loss_timevad_objective,val_frame_bce,best_val_auc,best_iter,eval_s

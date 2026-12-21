@@ -1,0 +1,26 @@
+# Place-guided zoom on top of run A (frozen). Data and augmentation as run A; only the branch is trained (oneshot/zoom.py).
+base: dota_cap.yaml
+output_dir: outputs/oneshot/zoom_A
+data:
+  boxes_cache: outputs/oneshot/cache/boxes_train.pkl
+zoom:
+  base: outputs/oneshot/mem/encoder_A.pth   # run A best (epoch index 37, val AUC 0.88195, pm 0.85704)
+  k: 2                      # crops per step: the most likely place, then the best one >= 3 cells (24 px) away
+  gap: 3
+  clip: 4                   # frames per crop (0.4 s), each with its difference to the frame before
+  crop: 40                  # px of the 112 px input around the place (36% of the side)
+  out: 40                   # read at 1 px per position
+  widths: [24, 48, 96, 192]
+  dim: 256
+  dropout: 0.3
+loss:
+  event: 1.0
+  rank: 0.5
+  place: 0.0                # run A is frozen: these would train nothing
+  ego: 0.0
+  recon: 0.0
+train:
+  epochs: 20
+  warmup_epochs: 1
+  lr: 0.0005
+  checkpoint_metric: pm_auc

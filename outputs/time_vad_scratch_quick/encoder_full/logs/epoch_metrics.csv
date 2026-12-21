@@ -1,0 +1,2 @@
+epoch,train_loss,train_acc,train_auc,val_loss,val_auc,val_ap,val_f1,val_threshold,val_auc_all_frames,lr,epoch_time_h,elapsed_h,peak_gpu_mem_gib,best_val_auc,is_best,train_samples
+0,0.72563,0.53141,0.49025,0.6714,0.55141,0.44939,0.57197,0.36274,0.5495,0.0,0.0177,0.0183,27.188,0.55141,True,6400

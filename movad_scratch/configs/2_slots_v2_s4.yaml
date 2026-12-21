@@ -1,0 +1,5 @@
+# Control of 2_slots_v2: slots that read stage 4 only.
+base: 2_slots_v2.yaml
+output_dir: outputs/movad_scratch/2_slots_v2_s4
+model:
+  memory: {stages: [4]}

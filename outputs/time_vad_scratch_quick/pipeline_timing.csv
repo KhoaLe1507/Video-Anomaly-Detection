@@ -1,0 +1,5 @@
+time,stage,event,seconds
+2026-12-14 12:53:33,encoder_full,done,251
+2026-12-14 12:55:51,extract_full,done,138
+2026-12-14 12:56:43,head_A_code,rc=0,52
+2026-12-14 12:56:56,final,done,13

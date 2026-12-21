@@ -1,0 +1,6 @@
+2026-12-14 12:49:30,884 INFO params total=31,695,647 trainable=31,695,647 | world=1 global_batch=128 lr=6.00e-04 | steps/epoch=50 | windows train=300,970 val=33,938 test=142,747 | pos_rate=0.325
+2026-12-14 12:49:46,009 INFO ep 0 step 1/50 gs 1 loss 0.6866 lr 5.99e-04 gn 7.546 8 clips/s mem 16.34GiB eta_ep 0.21h
+2026-12-14 12:50:36,629 INFO === epoch 0 done in 1.1 min | train loss 0.7256 acc 0.5314 auc 0.4903 | val loss 0.6714 AUC 0.5514 (all-frames 0.5495) AP 0.4494 F1 0.5720 | best 0.5514@0 | elapsed 0.02h
+2026-12-14 12:51:13,519 INFO [final/best] validation: AUC=0.5514 AP=0.4494 F1=0.5720 (thr=0.3627, n=29018) | all-frames AUC=0.5495
+2026-12-14 12:53:28,085 INFO [final/best] test: AUC=0.5242 AP=0.4084 F1=0.5518 (thr=0.3627, n=121717) | all-frames AUC=0.5245
+2026-12-14 12:53:28,842 INFO finished: status=completed, epochs=1, best val AUC=0.5514 @ epoch 0

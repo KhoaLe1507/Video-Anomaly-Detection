@@ -1,0 +1,198 @@
+{
+ "pred_file": "outputs/r2plus1d_scratch/predictions/test/test_predictions_best.csv.gz",
+ "frames": 142747,
+ "videos": 1402,
+ "auc": 0.8395405216105253,
+ "auc_loss": 0.16045947838947472,
+ "auc_loss_share_by_positive_region": {
+  "3_onset (first 1s)": 0.3219,
+  "4_accident_body": 0.6764
+ },
+ "auc_loss_share_by_negative_region": {
+  "1_pre_far (>2s before)": 0.1807,
+  "2_pre_near (0-2s before)": 0.3386,
+  "5_post_near (0-2s after end)": 0.3101,
+  "6_post_far (>2s after end)": 0.1689
+ },
+ "score_by_region": {
+  "1_pre_far (>2s before)": {
+   "frames": 25013,
+   "mean_score": 0.2197,
+   "median_score": 0.1587
+  },
+  "2_pre_near (0-2s before)": {
+   "frames": 26940,
+   "mean_score": 0.3482,
+   "median_score": 0.3065
+  },
+  "3_onset (first 1s)": {
+   "frames": 13983,
+   "mean_score": 0.6475,
+   "median_score": 0.6993
+  },
+  "4_accident_body": {
+   "frames": 34687,
+   "mean_score": 0.6817,
+   "median_score": 0.7487
+  },
+  "5_post_near (0-2s after end)": {
+   "frames": 23310,
+   "mean_score": 0.3599,
+   "median_score": 0.3212
+  },
+  "6_post_far (>2s after end)": {
+   "frames": 18814,
+   "mean_score": 0.2746,
+   "median_score": 0.2369
+  }
+ },
+ "pairs": {
+  "within_video_share_of_pairs": 0.0006701364208211365,
+  "within_video_auc": 0.8592396433129659,
+  "cross_video_auc": 0.8395273116591446,
+  "share_of_auc_loss_from_cross_video_pairs": 0.999412134187581
+ },
+ "per_video_within_auc": {
+  "mean": 0.8703769587629632,
+  "median": 0.9209265496194343,
+  "frac_below_0.5": 0.02710413694721826,
+  "frac_above_0.9": 0.5713266761768901
+ },
+ "diagnostic_auc_per_video_minmax_normalised": 0.8451384707069787,
+ "diagnostic_auc_subtract_video_first_2s_mean": 0.8286427334142837,
+ "onset_latency_s_at_0.5": {
+  "median": -0.6,
+  "p75": 0.2,
+  "never_detected_frac": 0.007132667617689016,
+  "fires_before_start_frac": 0.6526390870185449
+ },
+ "groups": {
+  "accident type": {
+   "lateral": {
+    "videos": 236,
+    "auc": 0.8239,
+    "within_auc_mean": 0.8554
+   },
+   "leave_to_left": {
+    "videos": 99,
+    "auc": 0.8469,
+    "within_auc_mean": 0.8549
+   },
+   "leave_to_right": {
+    "videos": 118,
+    "auc": 0.8087,
+    "within_auc_mean": 0.8308
+   },
+   "moving_ahead_or_waiting": {
+    "videos": 194,
+    "auc": 0.8392,
+    "within_auc_mean": 0.8591
+   },
+   "obstacle": {
+    "videos": 36,
+    "auc": 0.8325,
+    "within_auc_mean": 0.8557
+   },
+   "oncoming": {
+    "videos": 134,
+    "auc": 0.8623,
+    "within_auc_mean": 0.8984
+   },
+   "pedestrian": {
+    "videos": 39,
+    "auc": 0.819,
+    "within_auc_mean": 0.8727
+   },
+   "start_stop_or_stationary": {
+    "videos": 28,
+    "auc": 0.8024,
+    "within_auc_mean": 0.8079
+   },
+   "turning": {
+    "videos": 485,
+    "auc": 0.8603,
+    "within_auc_mean": 0.8982
+   },
+   "unknown": {
+    "videos": 33,
+    "auc": 0.7534,
+    "within_auc_mean": 0.7758
+   }
+  },
+  "ego": {
+   "ego": {
+    "videos": 805,
+    "auc": 0.8777,
+    "within_auc_mean": 0.9082
+   },
+   "non-ego": {
+    "videos": 597,
+    "auc": 0.785,
+    "within_auc_mean": 0.8194
+   }
+  },
+  "time": {
+   "day": {
+    "videos": 1214,
+    "auc": 0.8406,
+    "within_auc_mean": 0.8705
+   },
+   "night": {
+    "videos": 188,
+    "auc": 0.835,
+    "within_auc_mean": 0.8693
+   }
+  },
+  "anomalous-object size": {
+   "small": {
+    "videos": 436,
+    "auc": 0.7864,
+    "within_auc_mean": 0.812
+   },
+   "medium": {
+    "videos": 435,
+    "auc": 0.8424,
+    "within_auc_mean": 0.882
+   },
+   "large": {
+    "videos": 436,
+    "auc": 0.8792,
+    "within_auc_mean": 0.9109
+   }
+  },
+  "video length": {
+   "short": {
+    "videos": 520,
+    "auc": 0.8559,
+    "within_auc_mean": 0.8838
+   },
+   "medium": {
+    "videos": 463,
+    "auc": 0.856,
+    "within_auc_mean": 0.8816
+   },
+   "long": {
+    "videos": 419,
+    "auc": 0.8142,
+    "within_auc_mean": 0.8413
+   }
+  },
+  "accident duration": {
+   "short": {
+    "videos": 486,
+    "auc": 0.8643,
+    "within_auc_mean": 0.8804
+   },
+   "medium": {
+    "videos": 453,
+    "auc": 0.8616,
+    "within_auc_mean": 0.8747
+   },
+   "long": {
+    "videos": 463,
+    "auc": 0.8319,
+    "within_auc_mean": 0.8556
+   }
+  }
+ }
+}

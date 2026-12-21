@@ -1,0 +1,23 @@
+Loaded text anchor features: positive torch.Size([27, 768]), negative torch.Size([19, 768])
+{"preset": "code", "hparams": {"lr": 0.0005, "weight_decay": 0.005, "batch_size": 32, "margin": 110.0, "iters": 15000}, "loss": {"alpha": 0.0001, "temperature": 0.1, "sparsity_lambda": 0.008, "smooth_lambda": 0.0008}, "feat_dir": "/content/feats/full", "train_videos": 2947, "val_videos": 328, "positive_bags": 2947, "negative_bags": 2893, "anchors": [27, 19], "head_params": 21241985, "init": "official xavier weight_init (random)", "pretrained_weights": "none", "selection": "validation AUC, TIME-VAD GT (start<=t<=end), all frames"}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/Video-Anomaly-Detection/src/timevad/train_head.py", line 192, in <module>
+    main()
+    ~~~~^^
+  File "/content/Video-Anomaly-Detection/src/timevad/train_head.py", line 171, in main
+    vloss = val_objective(model, vpos, vneg, B, loss_criterion, args, device, sparsity_fn, smooth_fn)
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/content/Video-Anomaly-Detection/src/timevad/train_head.py", line 83, in val_objective
+    main = loss_criterion(sn, sa, torch.zeros(B), torch.ones(B), fn, fa)   # CPU labels, as the official loaders give
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^~~~~~~~~~~~
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/content/Video-Anomaly-Detection/third_party/TIME-VAD/train.py", line 168, in forward
+    labels = torch.cat((normal_label, abnormal_label), 0)
+RuntimeError: Expected all tensors to be on the same device, but got tensors is on cuda:0, different from other tensors on cpu (when checking argument in method wrapper_CUDA_cat)

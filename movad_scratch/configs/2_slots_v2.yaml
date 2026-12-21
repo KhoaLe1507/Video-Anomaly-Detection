@@ -1,0 +1,14 @@
+# Conv-Swin + SG-SlotSSM. Encoder (from 1_hybrid_more) and memory are trained together on chains of 60 frames.
+#   bash movad_scratch/run.sh 2_slots_v2
+# The slots read stage 3 (14x14, regions) and stage 4 (7x7, whole scene), each with the change between the two half-windows.
+# Controls: 2_lstm_v2 (same tokens, LSTM: is it the slots?), 2_slots_v2_s4 (stage 4 only: is it Swin's regional stage?)
+base: 2_lstm_short.yaml
+output_dir: outputs/movad_scratch/2_slots_v2
+data:
+  seq_len: 60
+model:
+  lstm_cells: 0
+  memory: {kind: slots, stages: [3, 4], motion: true, size: 112, dim: 256, num_slots: 16, blocks: 2, top_k: 4, heads: 4, d_state: 32, eps_random: 0.05, bptt: true}
+train:
+  batch_size: 4                                   # 4 x 60 = 240 windows
+  frame_loss: 0.3

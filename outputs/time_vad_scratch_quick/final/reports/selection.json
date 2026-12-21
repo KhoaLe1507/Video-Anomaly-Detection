@@ -1,0 +1,9 @@
+{
+ "chosen": "A_code",
+ "rule": "max validation AUC (TIME-VAD GT, all frames); TIME-VAD-head variants only",
+ "validation_auc": {
+  "A_code": 0.3816037369834102,
+  "encoder_only:full": 0.619062029579279
+ },
+ "test_predictions_made_before_selection": false
+}

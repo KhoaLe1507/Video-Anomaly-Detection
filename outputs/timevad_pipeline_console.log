@@ -1,0 +1,454 @@
+TIME-VAD @ 4300de9 fetched (CLIP anchor features removed)
+
+=================== [2026-12-14 12:49:22] encoder_full (quick)
+2026-12-14 12:49:30,884 INFO params total=31,695,647 trainable=31,695,647 | world=1 global_batch=128 lr=6.00e-04 | steps/epoch=50 | windows train=300,970 val=33,938 test=142,747 | pos_rate=0.325
+2026-12-14 12:49:46,009 INFO ep 0 step 1/50 gs 1 loss 0.6866 lr 5.99e-04 gn 7.546 8 clips/s mem 16.34GiB eta_ep 0.21h
+2026-12-14 12:50:36,629 INFO === epoch 0 done in 1.1 min | train loss 0.7256 acc 0.5314 auc 0.4903 | val loss 0.6714 AUC 0.5514 (all-frames 0.5495) AP 0.4494 F1 0.5720 | best 0.5514@0 | elapsed 0.02h
+2026-12-14 12:51:13,519 INFO [final/best] validation: AUC=0.5514 AP=0.4494 F1=0.5720 (thr=0.3627, n=29018) | all-frames AUC=0.5495
+2026-12-14 12:53:28,085 INFO [final/best] test: AUC=0.5242 AP=0.4084 F1=0.5518 (thr=0.3627, n=121717) | all-frames AUC=0.5245
+2026-12-14 12:53:28,842 INFO finished: status=completed, epochs=1, best val AUC=0.5514 @ epoch 0
+
+=================== [2026-12-14 12:53:33] extract full (quick)
+[extract] 80 videos, 0 already done, 80 to do -> /content/feats_quick/full
+[extract] done 8597 windows in 1.3 min
+[extract] 20 videos, 0 already done, 20 to do -> /content/feats_quick/full
+[extract] done 2324 windows in 0.4 min
+[extract] 25 videos, 0 already done, 25 to do -> /content/feats_quick/full
+[extract] done 2533 windows in 0.4 min
+
+=================== [2026-12-14 12:55:51] head A_code started in background (quick)
+[head code] iter 300/300 loss 13.5328 | val AUC 0.3675 (simpletad 0.3643) | best 0.3816 @ 200 | 0.6 min
+[head code] done: best val AUC 0.3816 @ iter 200
+
+=================== [2026-12-14 12:56:43] final evaluation (quick)
+[select] A_code: val AUC 0.3816
+[select] chosen: A_code
+[test] A_code: AUC 0.4734 | simpletad 0.4650 | official-eval replay 0.8246
+[test] encoder_only:full: AUC 0.5682 | simpletad 0.5585 | official-eval replay 0.4465
+
+=================== [2026-12-14 12:56:56] mode quick finished
+
+=================== [2026-12-14 12:56:56] encoder_full (full)
+2026-12-14 12:57:01,992 INFO params total=31,695,647 trainable=31,695,647 | world=1 global_batch=128 lr=6.00e-04 | steps/epoch=2351 | windows train=300,970 val=33,938 test=142,747 | pos_rate=0.325
+2026-12-14 12:57:11,200 INFO ep 0 step 1/2351 gs 1 loss 0.6866 lr 5.10e-07 gn 7.477 14 clips/s mem 16.34GiB eta_ep 6.00h
+2026-12-14 12:58:05,894 INFO ep 0 step 200/2351 gs 200 loss 0.6955 lr 5.13e-05 gn 4.598 465 clips/s mem 16.34GiB eta_ep 0.16h
+2026-12-14 12:59:00,916 INFO ep 0 step 400/2351 gs 400 loss 0.6462 lr 1.02e-04 gn 3.432 465 clips/s mem 16.34GiB eta_ep 0.15h
+2026-12-14 12:59:55,959 INFO ep 0 step 600/2351 gs 600 loss 0.6307 lr 1.53e-04 gn 2.566 465 clips/s mem 16.34GiB eta_ep 0.13h
+2026-12-14 13:00:51,005 INFO ep 0 step 800/2351 gs 800 loss 0.6294 lr 2.04e-04 gn 1.086 465 clips/s mem 16.34GiB eta_ep 0.12h
+2026-12-14 13:01:46,043 INFO ep 0 step 1000/2351 gs 1000 loss 0.6132 lr 2.55e-04 gn 0.912 465 clips/s mem 16.34GiB eta_ep 0.10h
+2026-12-14 13:02:41,849 INFO ep 0 step 1200/2351 gs 1200 loss 0.6063 lr 3.07e-04 gn 1.193 465 clips/s mem 16.34GiB eta_ep 0.09h
+2026-12-14 13:03:36,899 INFO ep 0 step 1400/2351 gs 1400 loss 0.5969 lr 3.58e-04 gn 0.604 465 clips/s mem 16.34GiB eta_ep 0.07h
+2026-12-14 13:04:31,953 INFO ep 0 step 1600/2351 gs 1600 loss 0.5884 lr 4.09e-04 gn 0.742 465 clips/s mem 16.34GiB eta_ep 0.06h
+2026-12-14 13:05:27,008 INFO ep 0 step 1800/2351 gs 1800 loss 0.5874 lr 4.60e-04 gn 0.974 465 clips/s mem 16.34GiB eta_ep 0.04h
+2026-12-14 13:06:22,062 INFO ep 0 step 2000/2351 gs 2000 loss 0.5717 lr 5.11e-04 gn 0.617 465 clips/s mem 16.34GiB eta_ep 0.03h
+2026-12-14 13:07:17,883 INFO ep 0 step 2200/2351 gs 2200 loss 0.5826 lr 5.62e-04 gn 0.671 465 clips/s mem 16.34GiB eta_ep 0.01h
+2026-12-14 13:08:37,864 INFO === epoch 0 done in 11.6 min | train loss 0.6143 acc 0.6567 auc 0.7123 | val loss 0.5651 AUC 0.7696 (all-frames 0.7888) AP 0.6979 F1 0.6485 | best 0.7696@0 | elapsed 0.19h
+2026-12-14 13:08:54,013 INFO ep 1 step 49/2351 gs 2400 loss 0.5702 lr 6.00e-04 gn 0.720 429 clips/s mem 15.76GiB eta_ep 0.19h
+2026-12-14 13:09:49,179 INFO ep 1 step 249/2351 gs 2600 loss 0.5694 lr 6.00e-04 gn 0.781 464 clips/s mem 15.76GiB eta_ep 0.16h
+2026-12-14 13:10:44,376 INFO ep 1 step 449/2351 gs 2800 loss 0.5653 lr 6.00e-04 gn 0.617 464 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 13:11:39,577 INFO ep 1 step 649/2351 gs 3000 loss 0.5525 lr 5.99e-04 gn 0.922 464 clips/s mem 15.76GiB eta_ep 0.13h
+2026-12-14 13:12:35,605 INFO ep 1 step 849/2351 gs 3200 loss 0.5529 lr 5.98e-04 gn 0.465 463 clips/s mem 15.76GiB eta_ep 0.12h
+2026-12-14 13:13:30,845 INFO ep 1 step 1049/2351 gs 3400 loss 0.5516 lr 5.98e-04 gn 1.014 463 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 13:14:26,085 INFO ep 1 step 1249/2351 gs 3600 loss 0.5347 lr 5.97e-04 gn 1.268 463 clips/s mem 15.76GiB eta_ep 0.09h
+2026-12-14 13:15:21,340 INFO ep 1 step 1449/2351 gs 3800 loss 0.5540 lr 5.95e-04 gn 1.368 463 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 13:16:16,584 INFO ep 1 step 1649/2351 gs 4000 loss 0.5396 lr 5.94e-04 gn 1.131 463 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 13:17:12,636 INFO ep 1 step 1849/2351 gs 4200 loss 0.5278 lr 5.92e-04 gn 0.751 464 clips/s mem 15.76GiB eta_ep 0.04h
+2026-12-14 13:18:07,886 INFO ep 1 step 2049/2351 gs 4400 loss 0.5348 lr 5.91e-04 gn 0.999 463 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 13:19:03,142 INFO ep 1 step 2249/2351 gs 4600 loss 0.5310 lr 5.89e-04 gn 0.575 463 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 13:20:07,136 INFO === epoch 1 done in 11.4 min | train loss 0.5453 acc 0.7260 auc 0.7935 | val loss 0.4988 AUC 0.7968 (all-frames 0.8143) AP 0.7442 F1 0.6677 | best 0.7968@1 | elapsed 0.38h
+2026-12-14 13:20:36,506 INFO ep 2 step 98/2351 gs 4800 loss 0.5279 lr 5.87e-04 gn 0.615 464 clips/s mem 15.76GiB eta_ep 0.17h
+2026-12-14 13:21:31,703 INFO ep 2 step 298/2351 gs 5000 loss 0.5251 lr 5.85e-04 gn 0.623 464 clips/s mem 15.76GiB eta_ep 0.16h
+2026-12-14 13:22:27,727 INFO ep 2 step 498/2351 gs 5200 loss 0.5118 lr 5.82e-04 gn 0.456 464 clips/s mem 15.76GiB eta_ep 0.14h
+2026-12-14 13:23:22,947 INFO ep 2 step 698/2351 gs 5400 loss 0.5073 lr 5.80e-04 gn 0.613 464 clips/s mem 15.76GiB eta_ep 0.13h
+2026-12-14 13:24:18,170 INFO ep 2 step 898/2351 gs 5600 loss 0.5186 lr 5.77e-04 gn 1.565 464 clips/s mem 15.76GiB eta_ep 0.11h
+2026-12-14 13:25:13,389 INFO ep 2 step 1098/2351 gs 5800 loss 0.5111 lr 5.74e-04 gn 0.497 464 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 13:26:08,610 INFO ep 2 step 1298/2351 gs 6000 loss 0.5123 lr 5.71e-04 gn 0.824 464 clips/s mem 15.76GiB eta_ep 0.08h
+2026-12-14 13:27:04,613 INFO ep 2 step 1498/2351 gs 6200 loss 0.5118 lr 5.68e-04 gn 0.912 464 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 13:27:59,820 INFO ep 2 step 1698/2351 gs 6400 loss 0.5074 lr 5.64e-04 gn 0.706 464 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 13:28:55,034 INFO ep 2 step 1898/2351 gs 6600 loss 0.5109 lr 5.61e-04 gn 0.703 464 clips/s mem 15.76GiB eta_ep 0.04h
+2026-12-14 13:29:50,258 INFO ep 2 step 2098/2351 gs 6800 loss 0.5009 lr 5.57e-04 gn 1.280 464 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 13:30:45,484 INFO ep 2 step 2298/2351 gs 7000 loss 0.4999 lr 5.53e-04 gn 0.636 464 clips/s mem 15.76GiB eta_ep 0.00h
+2026-12-14 13:31:38,913 INFO === epoch 2 done in 11.5 min | train loss 0.5111 acc 0.7524 auc 0.8247 | val loss 0.4626 AUC 0.8179 (all-frames 0.8360) AP 0.7688 F1 0.6911 | best 0.8179@2 | elapsed 0.58h
+2026-12-14 13:32:23,080 INFO ep 3 step 147/2351 gs 7200 loss 0.4991 lr 5.49e-04 gn 0.637 464 clips/s mem 15.76GiB eta_ep 0.17h
+2026-12-14 13:33:18,266 INFO ep 3 step 347/2351 gs 7400 loss 0.4860 lr 5.45e-04 gn 0.855 464 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 13:34:13,476 INFO ep 3 step 547/2351 gs 7600 loss 0.4826 lr 5.41e-04 gn 0.529 464 clips/s mem 15.76GiB eta_ep 0.14h
+2026-12-14 13:35:08,685 INFO ep 3 step 747/2351 gs 7800 loss 0.4774 lr 5.37e-04 gn 0.946 464 clips/s mem 15.76GiB eta_ep 0.12h
+2026-12-14 13:36:03,894 INFO ep 3 step 947/2351 gs 8000 loss 0.4879 lr 5.32e-04 gn 0.740 464 clips/s mem 15.76GiB eta_ep 0.11h
+2026-12-14 13:36:59,922 INFO ep 3 step 1147/2351 gs 8200 loss 0.4825 lr 5.27e-04 gn 0.837 464 clips/s mem 15.76GiB eta_ep 0.09h
+2026-12-14 13:37:55,136 INFO ep 3 step 1347/2351 gs 8400 loss 0.4811 lr 5.23e-04 gn 0.585 464 clips/s mem 15.76GiB eta_ep 0.08h
+2026-12-14 13:38:50,347 INFO ep 3 step 1547/2351 gs 8600 loss 0.4963 lr 5.18e-04 gn 0.622 464 clips/s mem 15.76GiB eta_ep 0.06h
+2026-12-14 13:39:45,560 INFO ep 3 step 1747/2351 gs 8800 loss 0.4859 lr 5.13e-04 gn 1.453 464 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 13:40:40,774 INFO ep 3 step 1947/2351 gs 9000 loss 0.4777 lr 5.07e-04 gn 1.916 464 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 13:41:36,756 INFO ep 3 step 2147/2351 gs 9200 loss 0.4673 lr 5.02e-04 gn 0.603 464 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 13:42:31,982 INFO ep 3 step 2347/2351 gs 9400 loss 0.4781 lr 4.97e-04 gn 1.385 464 clips/s mem 15.76GiB eta_ep 0.00h
+2026-12-14 13:43:09,127 INFO === epoch 3 done in 11.4 min | train loss 0.4828 acc 0.7714 auc 0.8470 | val loss 0.4852 AUC 0.8184 (all-frames 0.8383) AP 0.7758 F1 0.6924 | best 0.8184@3 | elapsed 0.77h
+2026-12-14 13:44:06,059 INFO ep 4 step 196/2351 gs 9600 loss 0.4548 lr 4.91e-04 gn 0.973 464 clips/s mem 15.76GiB eta_ep 0.17h
+2026-12-14 13:45:01,292 INFO ep 4 step 396/2351 gs 9800 loss 0.4597 lr 4.85e-04 gn 0.738 463 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 13:45:56,520 INFO ep 4 step 596/2351 gs 10000 loss 0.4751 lr 4.80e-04 gn 0.653 464 clips/s mem 15.76GiB eta_ep 0.14h
+2026-12-14 13:46:52,521 INFO ep 4 step 796/2351 gs 10200 loss 0.4576 lr 4.74e-04 gn 1.521 464 clips/s mem 15.76GiB eta_ep 0.12h
+2026-12-14 13:47:47,726 INFO ep 4 step 996/2351 gs 10400 loss 0.4447 lr 4.68e-04 gn 0.949 464 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 13:48:42,933 INFO ep 4 step 1196/2351 gs 10600 loss 0.4553 lr 4.62e-04 gn 0.606 464 clips/s mem 15.76GiB eta_ep 0.09h
+2026-12-14 13:49:38,147 INFO ep 4 step 1396/2351 gs 10800 loss 0.4497 lr 4.55e-04 gn 0.498 464 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 13:50:33,379 INFO ep 4 step 1596/2351 gs 11000 loss 0.4596 lr 4.49e-04 gn 0.512 464 clips/s mem 15.76GiB eta_ep 0.06h
+2026-12-14 13:51:29,430 INFO ep 4 step 1796/2351 gs 11200 loss 0.4403 lr 4.43e-04 gn 0.967 464 clips/s mem 15.76GiB eta_ep 0.04h
+2026-12-14 13:52:24,640 INFO ep 4 step 1996/2351 gs 11400 loss 0.4509 lr 4.36e-04 gn 0.742 464 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 13:53:19,844 INFO ep 4 step 2196/2351 gs 11600 loss 0.4263 lr 4.30e-04 gn 1.093 464 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 13:54:38,277 INFO === epoch 4 done in 11.4 min | train loss 0.4552 acc 0.7867 auc 0.8667 | val loss 0.4700 AUC 0.8224 (all-frames 0.8421) AP 0.7843 F1 0.6971 | best 0.8224@4 | elapsed 0.96h
+2026-12-14 13:54:53,650 INFO ep 5 step 45/2351 gs 11800 loss 0.4412 lr 4.23e-04 gn 0.633 409 clips/s mem 15.76GiB eta_ep 0.20h
+2026-12-14 13:55:48,840 INFO ep 5 step 245/2351 gs 12000 loss 0.4190 lr 4.16e-04 gn 0.668 464 clips/s mem 15.76GiB eta_ep 0.16h
+2026-12-14 13:56:44,839 INFO ep 5 step 445/2351 gs 12200 loss 0.4376 lr 4.10e-04 gn 0.625 464 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 13:57:40,015 INFO ep 5 step 645/2351 gs 12400 loss 0.4365 lr 4.03e-04 gn 0.632 464 clips/s mem 15.76GiB eta_ep 0.13h
+2026-12-14 13:58:35,194 INFO ep 5 step 845/2351 gs 12600 loss 0.4127 lr 3.96e-04 gn 0.607 464 clips/s mem 15.76GiB eta_ep 0.12h
+2026-12-14 13:59:30,372 INFO ep 5 step 1045/2351 gs 12800 loss 0.4388 lr 3.89e-04 gn 0.659 464 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 14:00:25,560 INFO ep 5 step 1245/2351 gs 13000 loss 0.4274 lr 3.82e-04 gn 0.971 464 clips/s mem 15.76GiB eta_ep 0.09h
+2026-12-14 14:01:21,556 INFO ep 5 step 1445/2351 gs 13200 loss 0.4221 lr 3.75e-04 gn 0.588 464 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 14:02:16,761 INFO ep 5 step 1645/2351 gs 13400 loss 0.4360 lr 3.68e-04 gn 0.712 464 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 14:03:11,965 INFO ep 5 step 1845/2351 gs 13600 loss 0.4250 lr 3.61e-04 gn 0.750 464 clips/s mem 15.76GiB eta_ep 0.04h
+2026-12-14 14:04:07,169 INFO ep 5 step 2045/2351 gs 13800 loss 0.4124 lr 3.54e-04 gn 0.780 464 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 14:05:02,377 INFO ep 5 step 2245/2351 gs 14000 loss 0.4165 lr 3.47e-04 gn 1.200 464 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 14:06:11,789 INFO === epoch 5 done in 11.5 min | train loss 0.4251 acc 0.8035 auc 0.8856 | val loss 0.4777 AUC 0.8310 (all-frames 0.8490) AP 0.7914 F1 0.7088 | best 0.8310@5 | elapsed 1.15h
+2026-12-14 14:06:40,800 INFO ep 6 step 94/2351 gs 14200 loss 0.4005 lr 3.39e-04 gn 0.709 464 clips/s mem 15.76GiB eta_ep 0.17h
+2026-12-14 14:07:35,988 INFO ep 6 step 294/2351 gs 14400 loss 0.4031 lr 3.32e-04 gn 0.646 464 clips/s mem 15.76GiB eta_ep 0.16h
+2026-12-14 14:08:31,204 INFO ep 6 step 494/2351 gs 14600 loss 0.4007 lr 3.25e-04 gn 0.851 464 clips/s mem 15.76GiB eta_ep 0.14h
+2026-12-14 14:09:26,422 INFO ep 6 step 694/2351 gs 14800 loss 0.4048 lr 3.18e-04 gn 0.963 464 clips/s mem 15.76GiB eta_ep 0.13h
+2026-12-14 14:10:21,640 INFO ep 6 step 894/2351 gs 15000 loss 0.3826 lr 3.10e-04 gn 0.651 464 clips/s mem 15.76GiB eta_ep 0.11h
+2026-12-14 14:11:17,653 INFO ep 6 step 1094/2351 gs 15200 loss 0.3948 lr 3.03e-04 gn 1.194 464 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 14:12:12,865 INFO ep 6 step 1294/2351 gs 15400 loss 0.3797 lr 2.96e-04 gn 0.783 464 clips/s mem 15.76GiB eta_ep 0.08h
+2026-12-14 14:13:08,071 INFO ep 6 step 1494/2351 gs 15600 loss 0.3869 lr 2.88e-04 gn 0.602 464 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 14:14:03,299 INFO ep 6 step 1694/2351 gs 15800 loss 0.3910 lr 2.81e-04 gn 0.682 464 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 14:14:58,530 INFO ep 6 step 1894/2351 gs 16000 loss 0.3862 lr 2.74e-04 gn 0.631 464 clips/s mem 15.76GiB eta_ep 0.04h
+2026-12-14 14:15:55,422 INFO ep 6 step 2094/2351 gs 16200 loss 0.3950 lr 2.67e-04 gn 0.952 464 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 14:16:50,620 INFO ep 6 step 2294/2351 gs 16400 loss 0.3814 lr 2.59e-04 gn 0.925 464 clips/s mem 15.76GiB eta_ep 0.00h
+2026-12-14 14:17:40,418 INFO === epoch 6 done in 11.4 min | train loss 0.3928 acc 0.8190 auc 0.9033 | val loss 0.4857 AUC 0.8263 (all-frames 0.8449) AP 0.7891 F1 0.7007 | best 0.8310@5 | elapsed 1.34h
+2026-12-14 14:18:22,390 INFO ep 7 step 143/2351 gs 16600 loss 0.3776 lr 2.52e-04 gn 0.643 464 clips/s mem 15.76GiB eta_ep 0.17h
+2026-12-14 14:19:17,596 INFO ep 7 step 343/2351 gs 16800 loss 0.3672 lr 2.45e-04 gn 0.908 464 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 14:20:12,848 INFO ep 7 step 543/2351 gs 17000 loss 0.3779 lr 2.38e-04 gn 0.715 463 clips/s mem 15.76GiB eta_ep 0.14h
+2026-12-14 14:21:08,868 INFO ep 7 step 743/2351 gs 17200 loss 0.3530 lr 2.31e-04 gn 0.659 463 clips/s mem 15.76GiB eta_ep 0.12h
+2026-12-14 14:22:04,111 INFO ep 7 step 943/2351 gs 17400 loss 0.3681 lr 2.24e-04 gn 0.773 463 clips/s mem 15.76GiB eta_ep 0.11h
+2026-12-14 14:22:59,361 INFO ep 7 step 1143/2351 gs 17600 loss 0.3519 lr 2.17e-04 gn 0.862 463 clips/s mem 15.76GiB eta_ep 0.09h
+2026-12-14 14:23:54,599 INFO ep 7 step 1343/2351 gs 17800 loss 0.3597 lr 2.10e-04 gn 1.126 464 clips/s mem 15.76GiB eta_ep 0.08h
+2026-12-14 14:24:49,839 INFO ep 7 step 1543/2351 gs 18000 loss 0.3679 lr 2.03e-04 gn 0.834 463 clips/s mem 15.76GiB eta_ep 0.06h
+2026-12-14 14:25:45,851 INFO ep 7 step 1743/2351 gs 18200 loss 0.3456 lr 1.96e-04 gn 0.852 464 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 14:26:41,089 INFO ep 7 step 1943/2351 gs 18400 loss 0.3655 lr 1.89e-04 gn 0.946 464 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 14:27:36,331 INFO ep 7 step 2143/2351 gs 18600 loss 0.3503 lr 1.82e-04 gn 1.409 463 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 14:28:31,563 INFO ep 7 step 2343/2351 gs 18800 loss 0.3528 lr 1.76e-04 gn 0.700 463 clips/s mem 15.76GiB eta_ep 0.00h
+2026-12-14 14:29:08,394 INFO === epoch 7 done in 11.4 min | train loss 0.3599 acc 0.8370 auc 0.9197 | val loss 0.5122 AUC 0.8256 (all-frames 0.8432) AP 0.7864 F1 0.7017 | best 0.8310@5 | elapsed 1.54h
+2026-12-14 14:30:06,156 INFO ep 8 step 192/2351 gs 19000 loss 0.3298 lr 1.69e-04 gn 1.369 464 clips/s mem 15.76GiB eta_ep 0.17h
+2026-12-14 14:31:02,097 INFO ep 8 step 392/2351 gs 19200 loss 0.3381 lr 1.63e-04 gn 0.934 464 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 14:31:57,300 INFO ep 8 step 592/2351 gs 19400 loss 0.3443 lr 1.56e-04 gn 0.745 464 clips/s mem 15.76GiB eta_ep 0.14h
+2026-12-14 14:32:52,513 INFO ep 8 step 792/2351 gs 19600 loss 0.3342 lr 1.50e-04 gn 0.860 464 clips/s mem 15.76GiB eta_ep 0.12h
+2026-12-14 14:33:47,727 INFO ep 8 step 992/2351 gs 19800 loss 0.3254 lr 1.43e-04 gn 0.996 464 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 14:34:42,943 INFO ep 8 step 1192/2351 gs 20000 loss 0.3260 lr 1.37e-04 gn 0.650 464 clips/s mem 15.76GiB eta_ep 0.09h
+2026-12-14 14:35:39,025 INFO ep 8 step 1392/2351 gs 20200 loss 0.3204 lr 1.31e-04 gn 0.936 463 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 14:36:34,285 INFO ep 8 step 1592/2351 gs 20400 loss 0.3291 lr 1.25e-04 gn 1.138 463 clips/s mem 15.76GiB eta_ep 0.06h
+2026-12-14 14:37:29,550 INFO ep 8 step 1792/2351 gs 20600 loss 0.3093 lr 1.19e-04 gn 0.908 463 clips/s mem 15.76GiB eta_ep 0.04h
+2026-12-14 14:38:24,818 INFO ep 8 step 1992/2351 gs 20800 loss 0.3262 lr 1.14e-04 gn 1.201 463 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 14:39:20,082 INFO ep 8 step 2192/2351 gs 21000 loss 0.3171 lr 1.08e-04 gn 1.216 463 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 14:40:39,824 INFO === epoch 8 done in 11.5 min | train loss 0.3251 acc 0.8548 auc 0.9347 | val loss 0.5285 AUC 0.8302 (all-frames 0.8469) AP 0.7905 F1 0.7078 | best 0.8310@5 | elapsed 1.73h
+2026-12-14 14:40:53,648 INFO ep 9 step 41/2351 gs 21200 loss 0.3132 lr 1.02e-04 gn 1.003 404 clips/s mem 15.76GiB eta_ep 0.20h
+2026-12-14 14:41:48,829 INFO ep 9 step 241/2351 gs 21400 loss 0.2981 lr 9.70e-05 gn 1.186 464 clips/s mem 15.76GiB eta_ep 0.16h
+2026-12-14 14:42:44,074 INFO ep 9 step 441/2351 gs 21600 loss 0.3079 lr 9.17e-05 gn 1.175 463 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 14:43:39,332 INFO ep 9 step 641/2351 gs 21800 loss 0.3053 lr 8.65e-05 gn 0.804 463 clips/s mem 15.76GiB eta_ep 0.13h
+2026-12-14 14:44:34,588 INFO ep 9 step 841/2351 gs 22000 loss 0.2934 lr 8.14e-05 gn 1.481 463 clips/s mem 15.76GiB eta_ep 0.12h
+2026-12-14 14:45:35,497 INFO ep 9 step 1041/2351 gs 22200 loss 0.2752 lr 7.65e-05 gn 0.618 464 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 14:46:30,710 INFO ep 9 step 1241/2351 gs 22400 loss 0.2952 lr 7.17e-05 gn 0.890 464 clips/s mem 15.76GiB eta_ep 0.09h
+2026-12-14 14:47:25,930 INFO ep 9 step 1441/2351 gs 22600 loss 0.3061 lr 6.71e-05 gn 1.218 464 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 14:48:21,153 INFO ep 9 step 1641/2351 gs 22800 loss 0.3071 lr 6.25e-05 gn 1.020 464 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 14:49:16,370 INFO ep 9 step 1841/2351 gs 23000 loss 0.2917 lr 5.82e-05 gn 0.895 464 clips/s mem 15.76GiB eta_ep 0.04h
+2026-12-14 14:50:12,367 INFO ep 9 step 2041/2351 gs 23200 loss 0.2966 lr 5.39e-05 gn 0.922 464 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 14:51:07,578 INFO ep 9 step 2241/2351 gs 23400 loss 0.2868 lr 4.98e-05 gn 1.448 464 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 14:52:12,571 INFO === epoch 9 done in 11.5 min | train loss 0.2979 acc 0.8684 auc 0.9452 | val loss 0.5685 AUC 0.8225 (all-frames 0.8401) AP 0.7832 F1 0.7022 | best 0.8310@5 | elapsed 1.92h
+2026-12-14 14:52:13,416 INFO early stopping: no val-AUC improvement for 4 epochs
+2026-12-14 14:52:49,629 INFO [final/best] validation: AUC=0.8310 AP=0.7914 F1=0.7088 (thr=0.4819, n=29018) | all-frames AUC=0.8490
+2026-12-14 14:55:06,365 INFO [final/best] test: AUC=0.8165 AP=0.7660 F1=0.6849 (thr=0.4819, n=121717) | all-frames AUC=0.8365
+2026-12-14 14:55:07,162 INFO finished: status=early_stopped, epochs=10, best val AUC=0.8310 @ epoch 5
+
+=================== [2026-12-14 14:55:09] extract full (full)
+[extract] 2947 videos, 0 already done, 2947 to do -> /content/feats/full
+[extract] 19200/300970 windows | 137 windows/s (1369 clips/s) | eta 34.3 min
+[extract] 38400/300970 windows | 142 windows/s (1422 clips/s) | eta 30.8 min
+[extract] 57600/300970 windows | 144 windows/s (1441 clips/s) | eta 28.1 min
+[extract] 76800/300970 windows | 145 windows/s (1451 clips/s) | eta 25.8 min
+[extract] 96000/300970 windows | 146 windows/s (1457 clips/s) | eta 23.5 min
+[extract] 115200/300970 windows | 146 windows/s (1460 clips/s) | eta 21.2 min
+[extract] 134400/300970 windows | 146 windows/s (1463 clips/s) | eta 19.0 min
+[extract] 153600/300970 windows | 147 windows/s (1465 clips/s) | eta 16.8 min
+[extract] 172800/300970 windows | 147 windows/s (1467 clips/s) | eta 14.6 min
+[extract] 192000/300970 windows | 147 windows/s (1468 clips/s) | eta 12.4 min
+[extract] 211200/300970 windows | 147 windows/s (1470 clips/s) | eta 10.2 min
+[extract] 230400/300970 windows | 147 windows/s (1470 clips/s) | eta 8.0 min
+[extract] 249600/300970 windows | 147 windows/s (1471 clips/s) | eta 5.8 min
+[extract] 268800/300970 windows | 147 windows/s (1472 clips/s) | eta 3.6 min
+[extract] 288000/300970 windows | 147 windows/s (1472 clips/s) | eta 1.5 min
+[extract] done 300970 windows in 34.1 min
+[extract] 328 videos, 0 already done, 328 to do -> /content/feats/full
+[extract] 19200/33938 windows | 137 windows/s (1370 clips/s) | eta 1.8 min
+[extract] done 33938 windows in 4.1 min
+[extract] 1402 videos, 0 already done, 1402 to do -> /content/feats/full
+[extract] 19200/142747 windows | 137 windows/s (1370 clips/s) | eta 15.0 min
+[extract] 38400/142747 windows | 142 windows/s (1423 clips/s) | eta 12.2 min
+[extract] 57600/142747 windows | 144 windows/s (1442 clips/s) | eta 9.8 min
+[extract] 76800/142747 windows | 145 windows/s (1452 clips/s) | eta 7.6 min
+[extract] 96000/142747 windows | 146 windows/s (1457 clips/s) | eta 5.3 min
+[extract] 115200/142747 windows | 146 windows/s (1461 clips/s) | eta 3.1 min
+[extract] 134400/142747 windows | 146 windows/s (1464 clips/s) | eta 1.0 min
+[extract] done 142747 windows in 16.4 min
+
+=================== [2026-12-14 15:50:09] head A_code started in background (full)
+
+=================== [2026-12-14 15:50:09] head A_paper started in background (full)
+
+=================== [2026-12-14 15:50:09] encoder_fold0 (full)
+2026-12-14 15:50:15,363 INFO params total=31,695,647 trainable=31,695,647 | world=1 global_batch=128 lr=6.00e-04 | steps/epoch=1175 | windows train=150,485 val=33,938 test=142,747 | pos_rate=0.317
+2026-12-14 15:50:25,656 INFO ep 0 step 1/1175 gs 1 loss 0.6867 lr 1.02e-06 gn 6.296 12 clips/s mem 16.34GiB eta_ep 3.35h
+2026-12-14 15:51:25,029 INFO ep 0 step 200/1175 gs 200 loss 0.6960 lr 1.03e-04 gn 7.331 363 clips/s mem 16.34GiB eta_ep 0.10h
+2026-12-14 15:52:27,917 INFO ep 0 step 400/1175 gs 400 loss 0.6392 lr 2.05e-04 gn 1.442 444 clips/s mem 16.34GiB eta_ep 0.06h
+2026-12-14 15:53:26,096 INFO ep 0 step 600/1175 gs 600 loss 0.6244 lr 3.07e-04 gn 1.242 456 clips/s mem 16.34GiB eta_ep 0.04h
+2026-12-14 15:54:21,877 INFO ep 0 step 800/1175 gs 800 loss 0.6087 lr 4.09e-04 gn 0.900 461 clips/s mem 16.34GiB eta_ep 0.03h
+2026-12-14 15:55:19,712 INFO ep 0 step 1000/1175 gs 1000 loss 0.6047 lr 5.11e-04 gn 0.549 465 clips/s mem 16.34GiB eta_ep 0.01h
+2026-12-14 15:56:54,186 INFO === epoch 0 done in 6.6 min | train loss 0.6348 acc 0.6318 auc 0.6823 | val loss 0.6025 AUC 0.7379 (all-frames 0.7578) AP 0.6683 F1 0.6252 | best 0.7379@0 | elapsed 0.11h
+2026-12-14 15:57:07,210 INFO ep 1 step 25/1175 gs 1200 loss 0.5729 lr 6.00e-04 gn 0.760 354 clips/s mem 15.76GiB eta_ep 0.12h
+2026-12-14 15:58:52,264 INFO ep 1 step 225/1175 gs 1400 loss 0.5796 lr 6.00e-04 gn 0.660 176 clips/s mem 15.76GiB eta_ep 0.19h
+2026-12-14 16:00:57,900 INFO ep 1 step 425/1175 gs 1600 loss 0.5716 lr 5.98e-04 gn 0.508 248 clips/s mem 15.76GiB eta_ep 0.11h
+2026-12-14 16:01:54,462 INFO ep 1 step 625/1175 gs 1800 loss 0.5658 lr 5.97e-04 gn 0.435 437 clips/s mem 15.76GiB eta_ep 0.04h
+2026-12-14 16:02:56,450 INFO ep 1 step 825/1175 gs 2000 loss 0.5646 lr 5.94e-04 gn 0.853 426 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 16:04:00,277 INFO ep 1 step 1025/1175 gs 2200 loss 0.5520 lr 5.91e-04 gn 0.750 458 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 16:05:59,438 INFO === epoch 1 done in 9.0 min | train loss 0.5669 acc 0.6964 auc 0.7715 | val loss 0.5167 AUC 0.7846 (all-frames 0.8026) AP 0.7218 F1 0.6685 | best 0.7846@1 | elapsed 0.26h
+2026-12-14 16:06:17,834 INFO ep 2 step 50/1175 gs 2400 loss 0.5520 lr 5.87e-04 gn 0.449 410 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 16:07:19,389 INFO ep 2 step 250/1175 gs 2600 loss 0.5560 lr 5.82e-04 gn 1.156 317 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 16:09:57,009 INFO ep 2 step 450/1175 gs 2800 loss 0.5380 lr 5.77e-04 gn 1.008 157 clips/s mem 15.76GiB eta_ep 0.17h
+2026-12-14 16:12:35,872 INFO ep 2 step 650/1175 gs 3000 loss 0.5325 lr 5.71e-04 gn 0.799 157 clips/s mem 15.76GiB eta_ep 0.12h
+2026-12-14 16:15:19,367 INFO ep 2 step 850/1175 gs 3200 loss 0.5304 lr 5.64e-04 gn 0.377 158 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 16:17:56,649 INFO ep 2 step 1050/1175 gs 3400 loss 0.5260 lr 5.57e-04 gn 0.633 167 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 16:20:34,427 INFO === epoch 2 done in 14.5 min | train loss 0.5377 acc 0.7254 auc 0.8006 | val loss 0.6021 AUC 0.7971 (all-frames 0.8119) AP 0.7351 F1 0.6731 | best 0.7971@2 | elapsed 0.51h
+2026-12-14 16:21:25,051 INFO ep 3 step 75/1175 gs 3600 loss 0.5355 lr 5.49e-04 gn 0.916 174 clips/s mem 15.76GiB eta_ep 0.23h
+2026-12-14 16:24:06,786 INFO ep 3 step 275/1175 gs 3800 loss 0.5134 lr 5.41e-04 gn 0.914 165 clips/s mem 15.76GiB eta_ep 0.19h
+2026-12-14 16:26:47,072 INFO ep 3 step 475/1175 gs 4000 loss 0.5228 lr 5.32e-04 gn 0.569 158 clips/s mem 15.76GiB eta_ep 0.16h
+2026-12-14 16:29:30,637 INFO ep 3 step 675/1175 gs 4200 loss 0.5271 lr 5.22e-04 gn 0.666 159 clips/s mem 15.76GiB eta_ep 0.11h
+2026-12-14 16:32:12,050 INFO ep 3 step 875/1175 gs 4400 loss 0.5167 lr 5.12e-04 gn 0.926 164 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 16:34:49,457 INFO ep 3 step 1075/1175 gs 4600 loss 0.5083 lr 5.02e-04 gn 1.158 157 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 16:37:01,619 INFO === epoch 3 done in 16.4 min | train loss 0.5163 acc 0.7443 auc 0.8206 | val loss 0.4864 AUC 0.7981 (all-frames 0.8180) AP 0.7431 F1 0.6701 | best 0.7981@3 | elapsed 0.78h
+2026-12-14 16:38:08,769 INFO ep 4 step 100/1175 gs 4800 loss 0.5095 lr 4.91e-04 gn 0.558 154 clips/s mem 15.76GiB eta_ep 0.25h
+2026-12-14 16:40:50,733 INFO ep 4 step 300/1175 gs 5000 loss 0.5051 lr 4.79e-04 gn 0.641 156 clips/s mem 15.76GiB eta_ep 0.20h
+2026-12-14 16:43:27,357 INFO ep 4 step 500/1175 gs 5200 loss 0.4994 lr 4.68e-04 gn 0.675 165 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 16:46:09,435 INFO ep 4 step 700/1175 gs 5400 loss 0.4954 lr 4.55e-04 gn 0.565 158 clips/s mem 15.76GiB eta_ep 0.11h
+2026-12-14 16:48:52,441 INFO ep 4 step 900/1175 gs 5600 loss 0.4897 lr 4.43e-04 gn 0.696 158 clips/s mem 15.76GiB eta_ep 0.06h
+2026-12-14 16:51:35,370 INFO ep 4 step 1100/1175 gs 5800 loss 0.4870 lr 4.30e-04 gn 0.556 158 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 16:53:37,288 INFO === epoch 4 done in 16.5 min | train loss 0.4927 acc 0.7591 auc 0.8395 | val loss 0.5051 AUC 0.8046 (all-frames 0.8210) AP 0.7514 F1 0.6747 | best 0.8046@4 | elapsed 1.06h
+2026-12-14 16:55:04,739 INFO ep 5 step 125/1175 gs 6000 loss 0.4764 lr 4.16e-04 gn 0.654 167 clips/s mem 15.76GiB eta_ep 0.22h
+2026-12-14 16:57:46,888 INFO ep 5 step 325/1175 gs 6200 loss 0.4644 lr 4.03e-04 gn 0.652 158 clips/s mem 15.76GiB eta_ep 0.19h
+2026-12-14 17:00:26,926 INFO ep 5 step 525/1175 gs 6400 loss 0.4688 lr 3.89e-04 gn 0.756 168 clips/s mem 15.76GiB eta_ep 0.14h
+2026-12-14 17:03:03,395 INFO ep 5 step 725/1175 gs 6600 loss 0.4653 lr 3.75e-04 gn 0.603 168 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 17:05:41,170 INFO ep 5 step 925/1175 gs 6800 loss 0.4498 lr 3.61e-04 gn 0.822 158 clips/s mem 15.76GiB eta_ep 0.06h
+2026-12-14 17:08:24,019 INFO ep 5 step 1125/1175 gs 7000 loss 0.4612 lr 3.46e-04 gn 0.996 155 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 17:09:56,537 INFO === epoch 5 done in 16.3 min | train loss 0.4659 acc 0.7765 auc 0.8590 | val loss 0.5022 AUC 0.7926 (all-frames 0.8117) AP 0.7417 F1 0.6704 | best 0.8046@4 | elapsed 1.33h
+2026-12-14 17:11:49,776 INFO ep 6 step 150/1175 gs 7200 loss 0.4417 lr 3.32e-04 gn 0.682 161 clips/s mem 15.76GiB eta_ep 0.23h
+2026-12-14 17:14:25,180 INFO ep 6 step 350/1175 gs 7400 loss 0.4427 lr 3.17e-04 gn 0.614 161 clips/s mem 15.76GiB eta_ep 0.18h
+2026-12-14 17:17:07,055 INFO ep 6 step 550/1175 gs 7600 loss 0.4173 lr 3.03e-04 gn 0.733 158 clips/s mem 15.76GiB eta_ep 0.14h
+2026-12-14 17:19:49,979 INFO ep 6 step 750/1175 gs 7800 loss 0.4313 lr 2.88e-04 gn 0.705 158 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 17:22:32,776 INFO ep 6 step 950/1175 gs 8000 loss 0.4413 lr 2.74e-04 gn 1.109 159 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 17:25:16,682 INFO ep 6 step 1150/1175 gs 8200 loss 0.4208 lr 2.59e-04 gn 0.726 158 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 17:26:31,921 INFO === epoch 6 done in 16.5 min | train loss 0.4305 acc 0.7949 auc 0.8821 | val loss 0.4950 AUC 0.8029 (all-frames 0.8214) AP 0.7615 F1 0.6794 | best 0.8046@4 | elapsed 1.60h
+2026-12-14 17:28:50,355 INFO ep 7 step 175/1175 gs 8400 loss 0.3991 lr 2.45e-04 gn 0.766 159 clips/s mem 15.76GiB eta_ep 0.22h
+2026-12-14 17:31:32,928 INFO ep 7 step 375/1175 gs 8600 loss 0.3919 lr 2.30e-04 gn 0.803 159 clips/s mem 15.76GiB eta_ep 0.18h
+2026-12-14 17:34:15,882 INFO ep 7 step 575/1175 gs 8800 loss 0.3847 lr 2.16e-04 gn 1.294 158 clips/s mem 15.76GiB eta_ep 0.14h
+2026-12-14 17:36:58,706 INFO ep 7 step 775/1175 gs 9000 loss 0.3842 lr 2.02e-04 gn 1.328 158 clips/s mem 15.76GiB eta_ep 0.09h
+2026-12-14 17:39:10,639 INFO ep 7 step 975/1175 gs 9200 loss 0.3860 lr 1.89e-04 gn 0.840 463 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 17:40:05,839 INFO ep 7 step 1175/1175 gs 9400 loss 0.3613 lr 1.75e-04 gn 1.107 464 clips/s mem 15.76GiB eta_ep 0.00h
+2026-12-14 17:40:40,531 INFO === epoch 7 done in 14.1 min | train loss 0.3921 acc 0.8190 auc 0.9038 | val loss 0.5479 AUC 0.7977 (all-frames 0.8159) AP 0.7460 F1 0.6699 | best 0.8046@4 | elapsed 1.84h
+2026-12-14 17:41:38,055 INFO ep 8 step 200/1175 gs 9600 loss 0.3753 lr 1.62e-04 gn 1.201 464 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 17:42:33,299 INFO ep 8 step 400/1175 gs 9800 loss 0.3522 lr 1.49e-04 gn 1.096 463 clips/s mem 15.76GiB eta_ep 0.06h
+2026-12-14 17:43:28,548 INFO ep 8 step 600/1175 gs 10000 loss 0.3542 lr 1.37e-04 gn 1.280 463 clips/s mem 15.76GiB eta_ep 0.04h
+2026-12-14 17:44:24,604 INFO ep 8 step 800/1175 gs 10200 loss 0.3554 lr 1.25e-04 gn 1.042 464 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 17:45:19,842 INFO ep 8 step 1000/1175 gs 10400 loss 0.3403 lr 1.13e-04 gn 0.895 463 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 17:46:42,221 INFO === epoch 8 done in 6.0 min | train loss 0.3530 acc 0.8386 auc 0.9224 | val loss 0.5635 AUC 0.7985 (all-frames 0.8158) AP 0.7466 F1 0.6738 | best 0.8046@4 | elapsed 1.94h
+2026-12-14 17:46:43,107 INFO early stopping: no val-AUC improvement for 4 epochs
+2026-12-14 17:47:18,585 INFO [final/best] validation: AUC=0.8046 AP=0.7514 F1=0.6747 (thr=0.4154, n=29018) | all-frames AUC=0.8210
+2026-12-14 17:49:35,342 INFO [final/best] test: AUC=0.7893 AP=0.7230 F1=0.6577 (thr=0.4154, n=121717) | all-frames AUC=0.8091
+2026-12-14 17:49:36,195 INFO finished: status=early_stopped, epochs=9, best val AUC=0.8046 @ epoch 4
+
+=================== [2026-12-14 17:49:38] extract fold0 (full)
+[extract] 1497 videos, 0 already done, 1497 to do -> /content/feats/fold0
+[extract] 19200/150485 windows | 137 windows/s (1365 clips/s) | eta 16.0 min
+[extract] 38400/150485 windows | 142 windows/s (1420 clips/s) | eta 13.2 min
+[extract] 57600/150485 windows | 144 windows/s (1440 clips/s) | eta 10.8 min
+[extract] 76800/150485 windows | 145 windows/s (1449 clips/s) | eta 8.5 min
+[extract] 96000/150485 windows | 146 windows/s (1456 clips/s) | eta 6.2 min
+[extract] 115200/150485 windows | 146 windows/s (1460 clips/s) | eta 4.0 min
+[extract] 134400/150485 windows | 146 windows/s (1463 clips/s) | eta 1.8 min
+[extract] done 150485 windows in 17.2 min
+[extract] 328 videos, 0 already done, 328 to do -> /content/feats/fold0
+[extract] 19200/33938 windows | 137 windows/s (1367 clips/s) | eta 1.8 min
+[extract] done 33938 windows in 4.1 min
+[extract] 1402 videos, 0 already done, 1402 to do -> /content/feats/fold0
+[extract] 19200/142747 windows | 136 windows/s (1363 clips/s) | eta 15.1 min
+[extract] 38400/142747 windows | 142 windows/s (1419 clips/s) | eta 12.3 min
+[extract] 57600/142747 windows | 144 windows/s (1439 clips/s) | eta 9.9 min
+[extract] 76800/142747 windows | 145 windows/s (1449 clips/s) | eta 7.6 min
+[extract] 96000/142747 windows | 146 windows/s (1455 clips/s) | eta 5.4 min
+[extract] 115200/142747 windows | 146 windows/s (1459 clips/s) | eta 3.1 min
+[extract] 134400/142747 windows | 146 windows/s (1462 clips/s) | eta 1.0 min
+[extract] done 142747 windows in 16.4 min
+
+=================== [2026-12-14 18:27:48] head B0_code started in background (full)
+
+=================== [2026-12-14 18:27:48] head B0_paper started in background (full)
+
+=================== [2026-12-14 18:27:48] encoder_fold1 (full)
+2026-12-14 18:27:53,409 INFO params total=31,695,647 trainable=31,695,647 | world=1 global_batch=128 lr=6.00e-04 | steps/epoch=1175 | windows train=150,485 val=33,938 test=142,747 | pos_rate=0.333
+2026-12-14 18:28:06,103 INFO ep 0 step 1/1175 gs 1 loss 0.6948 lr 1.02e-06 gn 6.780 10 clips/s mem 16.34GiB eta_ep 4.13h
+2026-12-14 18:29:03,991 INFO ep 0 step 200/1175 gs 200 loss 0.6917 lr 1.03e-04 gn 5.297 396 clips/s mem 16.34GiB eta_ep 0.09h
+2026-12-14 18:30:11,192 INFO ep 0 step 400/1175 gs 400 loss 0.6491 lr 2.05e-04 gn 1.373 365 clips/s mem 16.34GiB eta_ep 0.08h
+2026-12-14 18:31:10,920 INFO ep 0 step 600/1175 gs 600 loss 0.6232 lr 3.07e-04 gn 0.962 457 clips/s mem 16.34GiB eta_ep 0.04h
+2026-12-14 18:32:10,809 INFO ep 0 step 800/1175 gs 800 loss 0.6034 lr 4.09e-04 gn 0.836 465 clips/s mem 16.34GiB eta_ep 0.03h
+2026-12-14 18:33:59,825 INFO ep 0 step 1000/1175 gs 1000 loss 0.6026 lr 5.11e-04 gn 1.016 168 clips/s mem 16.34GiB eta_ep 0.04h
+2026-12-14 18:37:18,490 INFO === epoch 0 done in 9.4 min | train loss 0.6362 acc 0.6437 auc 0.6827 | val loss 0.6454 AUC 0.7566 (all-frames 0.7646) AP 0.6785 F1 0.6455 | best 0.7566@0 | elapsed 0.16h
+2026-12-14 18:37:35,374 INFO ep 1 step 25/1175 gs 1200 loss 0.6039 lr 6.00e-04 gn 0.664 276 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 18:40:15,141 INFO ep 1 step 225/1175 gs 1400 loss 0.6058 lr 6.00e-04 gn 0.420 159 clips/s mem 15.76GiB eta_ep 0.21h
+2026-12-14 18:42:54,559 INFO ep 1 step 425/1175 gs 1600 loss 0.5780 lr 5.98e-04 gn 1.112 167 clips/s mem 15.76GiB eta_ep 0.16h
+2026-12-14 18:45:34,366 INFO ep 1 step 625/1175 gs 1800 loss 0.5778 lr 5.97e-04 gn 1.129 167 clips/s mem 15.76GiB eta_ep 0.12h
+2026-12-14 18:48:16,442 INFO ep 1 step 825/1175 gs 2000 loss 0.5751 lr 5.94e-04 gn 0.697 156 clips/s mem 15.76GiB eta_ep 0.08h
+2026-12-14 18:50:53,533 INFO ep 1 step 1025/1175 gs 2200 loss 0.5654 lr 5.91e-04 gn 1.736 159 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 18:53:46,381 INFO === epoch 1 done in 16.4 min | train loss 0.5778 acc 0.6978 auc 0.7601 | val loss 0.6281 AUC 0.7657 (all-frames 0.7801) AP 0.6995 F1 0.6460 | best 0.7657@1 | elapsed 0.43h
+2026-12-14 18:54:17,969 INFO ep 2 step 50/1175 gs 2400 loss 0.5641 lr 5.87e-04 gn 1.063 223 clips/s mem 15.76GiB eta_ep 0.18h
+2026-12-14 18:57:00,093 INFO ep 2 step 250/1175 gs 2600 loss 0.5611 lr 5.82e-04 gn 0.664 158 clips/s mem 15.76GiB eta_ep 0.21h
+2026-12-14 18:59:42,837 INFO ep 2 step 450/1175 gs 2800 loss 0.5559 lr 5.77e-04 gn 0.768 158 clips/s mem 15.76GiB eta_ep 0.16h
+2026-12-14 19:02:20,330 INFO ep 2 step 650/1175 gs 3000 loss 0.5433 lr 5.71e-04 gn 0.740 167 clips/s mem 15.76GiB eta_ep 0.11h
+2026-12-14 19:05:01,889 INFO ep 2 step 850/1175 gs 3200 loss 0.5565 lr 5.64e-04 gn 0.731 158 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 19:07:44,671 INFO ep 2 step 1050/1175 gs 3400 loss 0.5379 lr 5.57e-04 gn 0.863 159 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 19:10:26,274 INFO === epoch 2 done in 16.6 min | train loss 0.5507 acc 0.7181 auc 0.7873 | val loss 0.5406 AUC 0.7968 (all-frames 0.8119) AP 0.7431 F1 0.6688 | best 0.7968@2 | elapsed 0.71h
+2026-12-14 19:11:22,537 INFO ep 3 step 75/1175 gs 3600 loss 0.5396 lr 5.49e-04 gn 0.798 164 clips/s mem 15.76GiB eta_ep 0.24h
+2026-12-14 19:14:04,429 INFO ep 3 step 275/1175 gs 3800 loss 0.5295 lr 5.41e-04 gn 0.661 159 clips/s mem 15.76GiB eta_ep 0.20h
+2026-12-14 19:16:46,176 INFO ep 3 step 475/1175 gs 4000 loss 0.5354 lr 5.32e-04 gn 0.939 159 clips/s mem 15.76GiB eta_ep 0.16h
+2026-12-14 19:19:27,320 INFO ep 3 step 675/1175 gs 4200 loss 0.5362 lr 5.22e-04 gn 0.768 174 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 19:22:03,436 INFO ep 3 step 875/1175 gs 4400 loss 0.5274 lr 5.12e-04 gn 0.838 159 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 19:24:37,762 INFO ep 3 step 1075/1175 gs 4600 loss 0.5247 lr 5.02e-04 gn 0.711 164 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 19:26:51,964 INFO === epoch 3 done in 16.4 min | train loss 0.5265 acc 0.7351 auc 0.8099 | val loss 0.5267 AUC 0.7934 (all-frames 0.8124) AP 0.7435 F1 0.6697 | best 0.7968@2 | elapsed 0.98h
+2026-12-14 19:28:02,496 INFO ep 4 step 100/1175 gs 4800 loss 0.5183 lr 4.91e-04 gn 0.646 157 clips/s mem 15.76GiB eta_ep 0.24h
+2026-12-14 19:30:44,496 INFO ep 4 step 300/1175 gs 5000 loss 0.5129 lr 4.79e-04 gn 1.188 158 clips/s mem 15.76GiB eta_ep 0.20h
+2026-12-14 19:33:27,919 INFO ep 4 step 500/1175 gs 5200 loss 0.5149 lr 4.68e-04 gn 1.009 158 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 19:36:10,342 INFO ep 4 step 700/1175 gs 5400 loss 0.5024 lr 4.55e-04 gn 0.476 158 clips/s mem 15.76GiB eta_ep 0.11h
+2026-12-14 19:38:52,828 INFO ep 4 step 900/1175 gs 5600 loss 0.4958 lr 4.43e-04 gn 0.618 158 clips/s mem 15.76GiB eta_ep 0.06h
+2026-12-14 19:41:34,835 INFO ep 4 step 1100/1175 gs 5800 loss 0.5006 lr 4.30e-04 gn 0.821 158 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 19:43:43,929 INFO === epoch 4 done in 16.7 min | train loss 0.5039 acc 0.7490 auc 0.8295 | val loss 0.5538 AUC 0.8031 (all-frames 0.8187) AP 0.7523 F1 0.6827 | best 0.8031@4 | elapsed 1.26h
+2026-12-14 19:45:16,851 INFO ep 5 step 125/1175 gs 6000 loss 0.4908 lr 4.16e-04 gn 0.959 164 clips/s mem 15.76GiB eta_ep 0.23h
+2026-12-14 19:47:57,394 INFO ep 5 step 325/1175 gs 6200 loss 0.4933 lr 4.03e-04 gn 0.904 158 clips/s mem 15.76GiB eta_ep 0.19h
+2026-12-14 19:50:39,757 INFO ep 5 step 525/1175 gs 6400 loss 0.4735 lr 3.89e-04 gn 0.844 158 clips/s mem 15.76GiB eta_ep 0.15h
+2026-12-14 19:53:21,726 INFO ep 5 step 725/1175 gs 6600 loss 0.4714 lr 3.75e-04 gn 0.947 158 clips/s mem 15.76GiB eta_ep 0.10h
+2026-12-14 19:56:03,783 INFO ep 5 step 925/1175 gs 6800 loss 0.4684 lr 3.61e-04 gn 0.952 164 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 19:58:45,851 INFO ep 5 step 1125/1175 gs 7000 loss 0.4491 lr 3.46e-04 gn 0.991 157 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 20:00:19,050 INFO === epoch 5 done in 16.5 min | train loss 0.4730 acc 0.7685 auc 0.8533 | val loss 0.5035 AUC 0.7915 (all-frames 0.8128) AP 0.7511 F1 0.6708 | best 0.8031@4 | elapsed 1.54h
+2026-12-14 20:02:10,258 INFO ep 6 step 150/1175 gs 7200 loss 0.4518 lr 3.32e-04 gn 0.921 154 clips/s mem 15.76GiB eta_ep 0.24h
+2026-12-14 20:04:46,428 INFO ep 6 step 350/1175 gs 7400 loss 0.4455 lr 3.17e-04 gn 1.065 160 clips/s mem 15.76GiB eta_ep 0.18h
+2026-12-14 20:05:51,080 INFO ep 6 step 550/1175 gs 7600 loss 0.4385 lr 3.03e-04 gn 1.216 464 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 20:06:46,287 INFO ep 6 step 750/1175 gs 7800 loss 0.4328 lr 2.88e-04 gn 0.714 464 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 20:07:41,492 INFO ep 6 step 950/1175 gs 8000 loss 0.4378 lr 2.74e-04 gn 0.753 464 clips/s mem 15.76GiB eta_ep 0.02h
+2026-12-14 20:08:37,566 INFO ep 6 step 1150/1175 gs 8200 loss 0.4215 lr 2.59e-04 gn 1.188 464 clips/s mem 15.76GiB eta_ep 0.00h
+2026-12-14 20:09:19,005 INFO === epoch 6 done in 9.0 min | train loss 0.4376 acc 0.7914 auc 0.8774 | val loss 0.5095 AUC 0.8030 (all-frames 0.8198) AP 0.7583 F1 0.6784 | best 0.8031@4 | elapsed 1.69h
+2026-12-14 20:10:09,793 INFO ep 7 step 175/1175 gs 8400 loss 0.4015 lr 2.45e-04 gn 1.180 464 clips/s mem 15.76GiB eta_ep 0.08h
+2026-12-14 20:11:04,997 INFO ep 7 step 375/1175 gs 8600 loss 0.4049 lr 2.30e-04 gn 0.745 464 clips/s mem 15.76GiB eta_ep 0.06h
+2026-12-14 20:12:00,233 INFO ep 7 step 575/1175 gs 8800 loss 0.3984 lr 2.16e-04 gn 1.524 463 clips/s mem 15.76GiB eta_ep 0.05h
+2026-12-14 20:12:55,476 INFO ep 7 step 775/1175 gs 9000 loss 0.3900 lr 2.02e-04 gn 1.052 463 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 20:13:51,576 INFO ep 7 step 975/1175 gs 9200 loss 0.3886 lr 1.89e-04 gn 1.393 463 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 20:14:46,830 INFO ep 7 step 1175/1175 gs 9400 loss 0.3864 lr 1.75e-04 gn 1.166 463 clips/s mem 15.76GiB eta_ep 0.00h
+2026-12-14 20:15:21,914 INFO === epoch 7 done in 6.0 min | train loss 0.3989 acc 0.8128 auc 0.8997 | val loss 0.5536 AUC 0.7944 (all-frames 0.8146) AP 0.7431 F1 0.6723 | best 0.8031@4 | elapsed 1.79h
+2026-12-14 20:16:19,642 INFO ep 8 step 200/1175 gs 9600 loss 0.3656 lr 1.62e-04 gn 1.040 464 clips/s mem 15.76GiB eta_ep 0.07h
+2026-12-14 20:17:14,862 INFO ep 8 step 400/1175 gs 9800 loss 0.3645 lr 1.49e-04 gn 1.101 463 clips/s mem 15.76GiB eta_ep 0.06h
+2026-12-14 20:18:10,095 INFO ep 8 step 600/1175 gs 10000 loss 0.3704 lr 1.37e-04 gn 1.066 464 clips/s mem 15.76GiB eta_ep 0.04h
+2026-12-14 20:19:06,176 INFO ep 8 step 800/1175 gs 10200 loss 0.3493 lr 1.25e-04 gn 1.113 464 clips/s mem 15.76GiB eta_ep 0.03h
+2026-12-14 20:20:01,410 INFO ep 8 step 1000/1175 gs 10400 loss 0.3447 lr 1.13e-04 gn 0.947 463 clips/s mem 15.76GiB eta_ep 0.01h
+2026-12-14 20:21:23,899 INFO === epoch 8 done in 6.0 min | train loss 0.3599 acc 0.8351 auc 0.9192 | val loss 0.5638 AUC 0.7945 (all-frames 0.8139) AP 0.7391 F1 0.6751 | best 0.8031@4 | elapsed 1.89h
+2026-12-14 20:21:24,752 INFO early stopping: no val-AUC improvement for 4 epochs
+2026-12-14 20:22:00,421 INFO [final/best] validation: AUC=0.8031 AP=0.7523 F1=0.6827 (thr=0.5123, n=29018) | all-frames AUC=0.8187
+2026-12-14 20:24:20,402 INFO [final/best] test: AUC=0.7831 AP=0.7179 F1=0.6518 (thr=0.5123, n=121717) | all-frames AUC=0.8029
+2026-12-14 20:24:21,269 INFO finished: status=early_stopped, epochs=9, best val AUC=0.8031 @ epoch 4
+
+=================== [2026-12-14 20:24:23] extract fold1 (full)
+[extract] 1450 videos, 0 already done, 1450 to do -> /content/feats/fold1
+[extract] 19200/150485 windows | 137 windows/s (1369 clips/s) | eta 16.0 min
+[extract] 38400/150485 windows | 142 windows/s (1423 clips/s) | eta 13.1 min
+[extract] 57600/150485 windows | 144 windows/s (1441 clips/s) | eta 10.7 min
+[extract] 76800/150485 windows | 145 windows/s (1451 clips/s) | eta 8.5 min
+[extract] 96000/150485 windows | 146 windows/s (1456 clips/s) | eta 6.2 min
+[extract] 115200/150485 windows | 146 windows/s (1460 clips/s) | eta 4.0 min
+[extract] 134400/150485 windows | 146 windows/s (1463 clips/s) | eta 1.8 min
+[extract] done 150485 windows in 17.2 min
+[extract] 328 videos, 0 already done, 328 to do -> /content/feats/fold1
+[extract] 19200/33938 windows | 137 windows/s (1368 clips/s) | eta 1.8 min
+[extract] done 33938 windows in 4.1 min
+[extract] 1402 videos, 0 already done, 1402 to do -> /content/feats/fold1
+[extract] 19200/142747 windows | 137 windows/s (1369 clips/s) | eta 15.0 min
+[extract] 38400/142747 windows | 142 windows/s (1422 clips/s) | eta 12.2 min
+[extract] 57600/142747 windows | 144 windows/s (1441 clips/s) | eta 9.8 min
+[extract] 76800/142747 windows | 145 windows/s (1451 clips/s) | eta 7.6 min
+[extract] 96000/142747 windows | 146 windows/s (1457 clips/s) | eta 5.3 min
+[extract] 115200/142747 windows | 146 windows/s (1461 clips/s) | eta 3.1 min
+[extract] 134400/142747 windows | 146 windows/s (1463 clips/s) | eta 1.0 min
+[extract] done 142747 windows in 16.4 min
+
+=================== [2026-12-14 21:02:32] head B1_code started in background (full)
+
+=================== [2026-12-14 21:02:32] head B1_paper started in background (full)
+[head code] iter 15000/15000 loss 3.1741 | val loss 18.96205668979221 | val AUC 0.6025 (simpletad 0.5523) | best 0.6897 @ 1000 | 91.4 min
+[head code] done: best val AUC 0.6897 @ iter 1000
+[head paper] iter 15000/15000 loss 2.6221 | val loss 16.209653748406303 | val AUC 0.6763 (simpletad 0.6373) | best 0.6774 @ 8500 | 91.6 min
+[head paper] done: best val AUC 0.6774 @ iter 8500
+[head code] iter 15000/15000 loss 8.9360 | val loss 16.945205476548935 | val AUC 0.4870 (simpletad 0.4383) | best 0.6318 @ 500 | 92.4 min
+[head code] done: best val AUC 0.6318 @ iter 500
+[head paper] iter 15000/15000 loss 8.3169 | val loss 15.188257747226292 | val AUC 0.5453 (simpletad 0.5001) | best 0.6526 @ 3500 | 92.4 min
+[head paper] done: best val AUC 0.6526 @ iter 3500
+[head code] iter 15000/15000 loss 8.8909 | val loss 18.13349109225803 | val AUC 0.4768 (simpletad 0.4088) | best 0.6003 @ 1000 | 83.8 min
+[head code] done: best val AUC 0.6003 @ iter 1000
+[head paper] iter 15000/15000 loss 8.4813 | val loss 16.23234272003174 | val AUC 0.5193 (simpletad 0.4496) | best 0.5800 @ 8000 | 83.5 min
+[head paper] done: best val AUC 0.5800 @ iter 8000
+
+=================== [2026-12-14 22:30:34] final evaluation (full)
+[ablation] waiting for /content/drive/MyDrive/VAD/outputs/time_vad_scratch/heads/A_code_largestK ...
+[select] A_code: val AUC 0.6897
+[select] A_paper: val AUC 0.6774
+[select] B_code: val AUC 0.6219
+[select] B_paper: val AUC 0.6099
+[ablation] ablation:A_code_largestK: val AUC 0.7610
+[select] chosen: A_code
+[test] A_code: AUC 0.6828 | simpletad 0.6326 | official-eval replay 0.5058
+[test] A_paper: AUC 0.6777 | simpletad 0.6270 | official-eval replay 0.5728
+[test] B_code: AUC 0.6134 | simpletad 0.5530 | official-eval replay 0.5438
+[test] B_paper: AUC 0.6058 | simpletad 0.5461 | official-eval replay 0.6331
+[test] ablation:A_code_largestK: AUC 0.7560 | simpletad 0.7246 | official-eval replay 0.2489
+[test] encoder_only:full: AUC 0.8506 | simpletad 0.8307 | official-eval replay 0.4486
+[test] encoder_only:crossfit_folds: AUC 0.8288 | simpletad 0.8096 | official-eval replay 0.4926
+✅ Loaded ground truth: (142747,)
+   Processed 200/1402 videos
+   Processed 400/1402 videos
+   Processed 600/1402 videos
+   Processed 800/1402 videos
+   Processed 1000/1402 videos
+   Processed 1200/1402 videos
+   Processed 1400/1402 videos
+auc : 0.5058520435809433
+[test] A_code: official evaluate_dota.py code AUC 0.5059
+✅ Loaded ground truth: (142747,)
+   Processed 200/1402 videos
+   Processed 400/1402 videos
+   Processed 600/1402 videos
+   Processed 800/1402 videos
+   Processed 1000/1402 videos
+   Processed 1200/1402 videos
+   Processed 1400/1402 videos
+auc : 0.5727956706222221
+[test] A_paper: official evaluate_dota.py code AUC 0.5728
+✅ Loaded ground truth: (142747,)
+   Processed 200/1402 videos
+   Processed 400/1402 videos
+   Processed 600/1402 videos
+   Processed 800/1402 videos
+   Processed 1000/1402 videos
+   Processed 1200/1402 videos
+   Processed 1400/1402 videos
+auc : 0.24886460865643956
+[test] ablation:A_code_largestK: official evaluate_dota.py code AUC 0.2489
+
+=================== [2026-12-14 23:00:27] mode full finished
+
+=================== [2026-12-14 23:00:27] PIPELINE COMPLETE
+[stop_self] flushing Google Drive uploads (can take a while for big files) ...

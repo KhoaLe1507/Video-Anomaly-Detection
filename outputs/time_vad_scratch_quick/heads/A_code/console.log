@@ -1,0 +1,6 @@
+Loaded text anchor features: positive torch.Size([27, 768]), negative torch.Size([19, 768])
+{"preset": "code", "hparams": {"lr": 0.0005, "weight_decay": 0.005, "batch_size": 32, "margin": 110.0, "iters": 300}, "loss": {"alpha": 0.0001, "temperature": 0.1, "sparsity_lambda": 0.008, "smooth_lambda": 0.0008}, "feat_dir": "/content/feats_quick/full", "train_videos": 80, "val_videos": 20, "positive_bags": 80, "negative_bags": 78, "anchors": [27, 19], "head_params": 21241985, "init": "official xavier weight_init (random)", "pretrained_weights": "none", "selection": "validation AUC, TIME-VAD GT (start<=t<=end), all frames"}
+[head code] iter 100/300 loss 13.5111 | val AUC 0.3562 (simpletad 0.3474) | best 0.3562 @ 100 | 0.2 min
+[head code] iter 200/300 loss 13.6112 | val AUC 0.3816 (simpletad 0.3764) | best 0.3816 @ 200 | 0.4 min
+[head code] iter 300/300 loss 13.5328 | val AUC 0.3675 (simpletad 0.3643) | best 0.3816 @ 200 | 0.6 min
+[head code] done: best val AUC 0.3816 @ iter 200

@@ -1,0 +1,5 @@
+num_frames field sum 142747 gt (142747,)
+accident_id>0 mismatch frames 1313 pos rate 0.33137649127477287
+start<=t<end mismatch frames 1312 pos rate 0.33136948587360854
+videos matching neither def: 1311
+{'video_name': 'lmykriTbncM_003990', 'channel': 'AnAn', 'num_frames': 81, 'ignore': False, 'ego_involve': True, 'night': False, 'anomaly_start': 4, 'anomaly_end': 48, 'video_start': 3990, 'video_end': 4070, 'accident_id': '3', 'accident_name': 'lateral'}

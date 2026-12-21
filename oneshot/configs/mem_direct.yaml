@@ -1,0 +1,8 @@
+# Arm 2: stage 2 straight from run A, memory from scratch (output layer at 0). Higher memory learning rate, more updates (same GPU hours as arm 1).
+base: mem_lpft.yaml
+output_dir: outputs/oneshot/mem/direct
+init_memory: null
+train:
+  epochs: 14                # ~7.2 h: about the GPU hours of all of arm 1 (extraction + stage 1 + 8 epochs of stage 2)
+  lr_enc: 0.00005
+  lr_mem: 0.0005

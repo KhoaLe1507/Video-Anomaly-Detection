@@ -1,0 +1,5 @@
+# Step 1, control: the same network with conv blocks in all four stages.
+base: base.yaml
+output_dir: outputs/movad_scratch/1_conv
+model:
+  stages: [conv, conv, conv, conv]

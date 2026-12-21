@@ -1,0 +1,75 @@
+Loaded text anchor features: positive torch.Size([27, 768]), negative torch.Size([19, 768])
+{"preset": "code", "magnitude_selection": "largest", "hparams": {"lr": 0.0005, "weight_decay": 0.005, "batch_size": 32, "margin": 110.0, "iters": 15000}, "loss": {"alpha": 0.0001, "temperature": 0.1, "sparsity_lambda": 0.008, "smooth_lambda": 0.0008}, "feat_dir": "/content/feats/full", "train_videos": 2947, "val_videos": 328, "positive_bags": 2947, "negative_bags": 2893, "anchors": [27, 19], "head_params": 21241985, "init": "official xavier weight_init (random)", "pretrained_weights": "none", "selection": "validation AUC, TIME-VAD GT (start<=t<=end), all frames"}
+[W1214 18:14:56.588486137 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 98566144 bytes (free: 48889856, total: 42405855232).
+[W1214 18:14:56.598653301 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 52428800 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:56.599121054 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 52428800 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.645419560 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 52428800 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.645795773 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 52428800 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.654952650 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 52428800 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.655324930 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 52428800 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.655818989 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.656039733 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.656482262 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.656668563 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.657082525 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.657255817 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.657634841 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.657814257 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.658211077 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.658385370 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.658768397 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.658936159 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 148897792 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.659990117 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 98566144 bytes (free: 2752512, total: 42405855232).
+[W1214 18:14:57.660362348 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 98566144 bytes (free: 2752512, total: 42405855232).
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/content/Video-Anomaly-Detection/src/timevad/train_head.py", line 238, in <module>
+    main()
+    ~~~~^^
+  File "/content/Video-Anomaly-Detection/src/timevad/train_head.py", line 207, in main
+    tv_train.train_with_loss_function(n_iter, a_iter, model, B, opt, None, device, rec_loss, args)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/Video-Anomaly-Detection/third_party/TIME-VAD/train.py", line 378, in train_with_loss_function
+    selected_normal_features, all_scores, feature_magnitudes) = model(combined_input)
+                                                                ~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/content/Video-Anomaly-Detection/third_party/TIME-VAD/model.py", line 474, in forward
+    out = self.Aggregate(out)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/content/Video-Anomaly-Detection/third_party/TIME-VAD/model.py", line 417, in forward
+    return self.model(x)
+           ~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/content/Video-Anomaly-Detection/third_party/TIME-VAD/model.py", line 180, in forward
+    out6 = self.conv_6(out_sh)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/container.py", line 259, in forward
+    input = module(input)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/activation.py", line 143, in forward
+    return F.relu(input, inplace=self.inplace)
+           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/functional.py", line 1777, in relu
+    result = torch.relu(input)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 94.00 MiB. GPU 0 has a total capacity of 39.49 GiB of which 2.62 MiB is free. Process 86344 has 36.84 GiB memory in use. Including non-PyTorch memory, this process has 2.63 GiB memory in use. Of the allocated memory 2.05 GiB is allocated by PyTorch, and 88.83 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

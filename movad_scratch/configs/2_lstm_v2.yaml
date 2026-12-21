@@ -1,0 +1,11 @@
+# Control of 2_slots_v2: an LSTM reads the same tokens; everything else is equal.
+base: 2_lstm_short.yaml
+output_dir: outputs/movad_scratch/2_lstm_v2
+data:
+  seq_len: 60
+model:
+  lstm_cells: 0
+  memory: {kind: lstm, stages: [3, 4], motion: true, size: 112, dim: 256, layers: 2, squeeze: 32}
+train:
+  batch_size: 4
+  frame_loss: 0.3

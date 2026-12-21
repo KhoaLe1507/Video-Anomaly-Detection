@@ -1,0 +1,1 @@
+iter,elapsed_s,total_loss,main_loss,sparsity_loss,smoothness_loss,lr,iters_per_s

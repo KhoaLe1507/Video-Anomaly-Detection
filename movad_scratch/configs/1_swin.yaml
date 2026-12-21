@@ -1,0 +1,5 @@
+# Step 1, optional control: Swin in all four stages (closest to MOVAD's backbone).
+base: base.yaml
+output_dir: outputs/movad_scratch/1_swin
+model:
+  stages: [swin, swin, swin, swin]

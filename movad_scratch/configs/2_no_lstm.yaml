@@ -1,0 +1,5 @@
+# Step 2, control: the same extra training without the LSTM. LSTM effect = 2_lstm minus this run.
+base: 2_lstm.yaml
+output_dir: outputs/movad_scratch/2_no_lstm
+model:
+  lstm_cells: 0

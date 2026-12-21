@@ -1,0 +1,40 @@
+{
+ "torch": "2.14.1+cu130",
+ "cuda": "13.0",
+ "cudnn": 92900,
+ "gpus": [
+  {
+   "name": "NVIDIA A100-SXM4-40GB",
+   "capability": [
+    8,
+    0
+   ],
+   "total_mem_gib": 39.49
+  }
+ ],
+ "torchvision": "0.29.1+cu130",
+ "sklearn": "1.6.1",
+ "numpy": "2.4.6",
+ "python": "3.13.18",
+ "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+ "driver": "580.82.07",
+ "cpu_count": 12,
+ "world_size": 1,
+ "ddp": false,
+ "params_total": 31695647,
+ "params_trainable": 31695647,
+ "global_batch": 128,
+ "lr_scaled": 0.0006,
+ "steps_per_epoch": 2351,
+ "train_windows": 300970,
+ "val_windows": 33938,
+ "test_windows": 142747,
+ "train_videos": 2947,
+ "val_videos": 328,
+ "test_videos": 1402,
+ "train_pos_rate": 0.32503904043592385,
+ "class_weights": [
+  0.7407835721969604,
+  1.5382767915725708
+ ]
+}

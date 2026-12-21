@@ -1,0 +1,17 @@
+# Stage 1 (arm 1): the memory on stored features of the frozen encoder.
+base: mem_base.yaml
+output_dir: outputs/oneshot/mem/s1_small_L64
+augment:
+  flip: 0.5                 # mirror the 7x7 grid of the whole clip
+  token_drop: 0.1           # share of grid tokens set to 0, per frame
+train:
+  seed: 42
+  epochs: 30
+  clips_per_epoch: 4000
+  batch: 32
+  lr: 0.0005
+  weight_decay: 0.05
+  warmup_epochs: 1
+  clip_grad: 1.0
+  ema: 0.999
+  eval_every: 1

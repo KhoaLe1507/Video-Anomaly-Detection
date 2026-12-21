@@ -87,6 +87,12 @@ def main():
     # ---------------- data
     index = load_index(D["cache_dir"])
     splits = make_splits(index, D["official_dir"], D["val_fraction"], seed, os.path.join(out, "splits") if rank == 0 else None)
+    if D.get("train_subset"):   # optional: train on a subset of the train videos (TIME-VAD-scratch cross-fitting folds)
+        keep = {l.strip() for l in open(D["train_subset"]) if l.strip()}
+        assert keep <= set(splits["train"]), "train_subset must only contain train-split videos"
+        splits["train"] = [v for v in splits["train"] if v in keep]
+        if rank == 0:
+            open(os.path.join(out, "splits", "train_videos.txt"), "w").write("\n".join(splits["train"]) + "\n")
     common = dict(index=index, cache_dir=D["cache_dir"], num_frames=D["num_frames"], stride=D["frame_stride"], input_size=D["input_size"])
     train_ds = DoTAWindows(videos=splits["train"], train=True, crop_scale=tuple(D["crop_scale"]), crop_ratio=tuple(D["crop_ratio"]), hflip=D["hflip"], **common)
     val_ds = DoTAWindows(videos=splits["val"], **common)
@@ -100,7 +106,7 @@ def main():
     global_bs = bs * accum * world
 
     # ---------------- model / optim
-    model = build_model(M["num_classes"]).to(device)
+    model = build_model(M["num_classes"], M.get("embed_dim"), M.get("embed_dropout", 0.0)).to(device)
     n_total, n_train = count_params(model)
     if TR["channels_last"]:
         model = model.to(memory_format=torch.channels_last_3d)
@@ -314,12 +320,12 @@ def main():
 
     epochs_done = epoch + 1 if status in ("completed", "early_stopped") or (status == "stopped_time_budget" and step_in_epoch >= steps_per_epoch) else epoch
     write_summary(epochs_done)
-    # ---------------- final evaluation with best checkpoint (val threshold -> test once)
+    # ---------------- final evaluation with best checkpoint (val threshold -> test once; eval.test: false = validation only)
     if os.path.exists(best_path):
         ck = torch.load(best_path, map_location="cpu", weights_only=False); model.load_state_dict(ck["model"])
-        res = final_evaluation(model, val_ds, test_ds, index, cfg, out, device, log, tag="best")
+        res = final_evaluation(model, val_ds, test_ds, index, cfg, out, device, log, tag="best", run_test=cfg["eval"].get("test", True))
         if rank == 0:
-            write_summary(epochs_done, {"status": status, "final_test": res["test"], "final_validation": res["validation"],
+            write_summary(epochs_done, {"status": status, "final_test": res.get("test"), "final_validation": res["validation"],
                                         "best_checkpoint_epoch": ck["epoch"] - 1})
     if rank == 0:
         gpu_mon.stop_ev.set()

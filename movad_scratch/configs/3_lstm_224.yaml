@@ -1,0 +1,15 @@
+# Step 3: fine-tune the full method at 224 px. Needs data/DoTA/cache_256 (about 94 GB).
+base: 2_lstm.yaml
+output_dir: outputs/movad_scratch/3_lstm_224
+data:
+  cache_dir: data/DoTA/cache_256
+  input_size: 224
+model:
+  grad_checkpoint: true
+train:
+  init: outputs/movad_scratch/2_lstm/checkpoints/best.pth
+  epochs: 6
+  batch_size: 2                                   # 2 x 32 windows, 4 batches per update; raise it if --bench shows free memory
+  accumulate: 4
+  lr: 0.0001
+  patience: 3

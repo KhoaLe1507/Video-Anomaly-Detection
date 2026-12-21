@@ -1,0 +1,46 @@
+# Run B: DoTA-train only. One stage, random init.
+output_dir: outputs/oneshot/dota
+data:
+  cache_dir: data/DoTA/cache_128
+  official_dir: data/DoTA/dataset
+  split_dir: outputs/time_vad_scratch/splits
+  cap_dir: null
+  crop_scale: [0.6, 1.0]
+  crop_ratio: [0.75, 1.3333]
+  hflip: 0.5
+  color: 0.4
+  blur: 0.2                 # share of videos with a light blur
+  erase: 0.25               # share of videos with a gray hole away from the accident objects
+  speed: 1.25               # 0.8-1.25x, only for 30 FPS clips (CAP-DATA)
+  shake: 0.0                # fake camera shake, off: to be tried on its own
+  num_workers: 12
+model:
+  frames: 16
+  size: 112
+  dims: [64, 128, 256, 512]
+  depths: [2, 2, 6, 2]
+  heads: [8, 16]
+  drop_path_rate: 0.2
+  dropout: 0.3
+  grad_checkpoint: true
+loss:                       # weights
+  event: 1.0
+  rank: 0.5
+  place: 0.1
+  ego: 0.1
+  recon: 0.5
+  recon_share: 0.5          # share of the windows that get the second, masked pass
+  mask: 0.75
+train:
+  seed: 42
+  epochs: 80                # started at 50, extended after the first epochs (learning rate then within ~1% of this schedule)
+  warmup_epochs: 2
+  videos_per_epoch: 16000   # 2 windows each
+  batch_videos: 32
+  lr: 0.0005
+  weight_decay: 0.05
+  clip_grad: 1.0
+  ema: 0.999
+  patience: 0               # no early stopping: the last epochs, at a small learning rate, count
+  checkpoint_metric: auc_movad
+  log_every: 50

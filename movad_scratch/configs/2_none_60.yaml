@@ -1,0 +1,5 @@
+# Control of 2_slots_v2: the same training without memory.
+base: 2_lstm_60.yaml
+output_dir: outputs/movad_scratch/2_none_60
+model:
+  lstm_cells: 0
