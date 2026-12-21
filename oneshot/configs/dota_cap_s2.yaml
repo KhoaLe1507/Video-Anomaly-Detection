@@ -1,0 +1,7 @@
+# Run A again with another seed (initialisation and data order), to measure seed-to-seed spread. Same recipe and 80-epoch schedule;
+# stopped at epoch 50 (run A peaked at epoch index 37 and was stopped at 59).
+base: dota_cap.yaml
+output_dir: outputs/oneshot/dota_cap_s2
+train:
+  seed: 43
+  stop_epoch: 50

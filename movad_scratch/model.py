@@ -11,6 +11,7 @@ import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
 from .slots import LSTMMemory, SlotMemory, Tokens
+from .slots_orig import OriginalSlotMemory
 
 
 def drop_path(x, p, training):
@@ -185,7 +186,7 @@ class Backbone(nn.Module):
 class MOVADScratch(nn.Module):
     def __init__(self, stages=("conv", "conv", "swin", "swin"), dims=(64, 128, 256, 512), depths=(2, 2, 6, 2), heads=(2, 4, 8, 16), nf=4,
                  stem_stride=2, window=7, drop_path=0.1, grad_checkpoint=False, reduce_dim=64, latent=256, lstm_cells=2, dropout=0.3, memory=None):
-        """memory: {kind: slots|lstm, stages: [3, 4], motion, size, dim, ...settings of SlotMemory or LSTMMemory}. The frame classifier
+        """memory: {kind: slots|slots_orig|lstm, stages: [3, 4], motion, size, dim, ...settings of SlotMemory or LSTMMemory}. The frame classifier
         stays as trained in step 1 and the memory adds a correction to its logits that starts at 0: the model starts as the encoder."""
         super().__init__()
         self.nf, self.lstm_cells = nf, lstm_cells
@@ -209,9 +210,10 @@ class MOVADScratch(nn.Module):
             c = dict(memory)
             kind, self.keep, motion, size, dim = c.pop("kind"), tuple(c.pop("stages")), c.pop("motion"), c.pop("size"), c.pop("dim")
             grids = [size // stem_stride // 2 ** (i - 1) for i in self.keep]
-            self.mem = nn.ModuleDict({"tokens": Tokens([dims[i - 1] for i in self.keep], grids, dim, motion),
-                                      "core": SlotMemory(dim, dim=dim, dropout=dropout, **c) if kind == "slots" else
-                                      LSTMMemory(dim, sum(g * g for g in grids), dim=dim, dropout=dropout, **c)})
+            core = {"slots": lambda: SlotMemory(dim, dim=dim, dropout=dropout, **c),
+                    "slots_orig": lambda: OriginalSlotMemory(dim, dropout=dropout, **c),          # VAD-JEPA's own code
+                    "lstm": lambda: LSTMMemory(dim, sum(g * g for g in grids), dim=dim, dropout=dropout, **c)}[kind]()
+            self.mem = nn.ModuleDict({"tokens": Tokens([dims[i - 1] for i in self.keep], grids, dim, motion), "core": core})
             nn.init.zeros_(self.mem["core"].head[-1].weight); nn.init.zeros_(self.mem["core"].head[-1].bias)
 
     def train(self, mode=True):
@@ -261,7 +263,7 @@ class MOVADScratch(nn.Module):
     def param_groups(self, lr, backbone_lr, weight_decay):
         groups = {}
         for n, p in self.named_parameters():
-            no_wd = p.ndim <= 1 or n.endswith("attn.bias") or n.startswith("mem.tokens.pos") or n == "mem.core.slots"
+            no_wd = p.ndim <= 1 or n.endswith("attn.bias") or n.startswith("mem.tokens.pos") or n in ("mem.core.slots", "mem.core.temporal.slots_init")
             # with a memory the frame classifier is pretrained too and gets the small learning rate
             old = n.startswith("backbone.") if self.mem is None else not n.startswith("mem.")
             groups.setdefault((old, 0.0 if no_wd else weight_decay), []).append(p)

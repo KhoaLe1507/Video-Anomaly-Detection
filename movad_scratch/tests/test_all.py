@@ -121,7 +121,9 @@ def test_checkpointing_is_equivalent():
 
 SLOTS = dict(num_slots=6, dim=32, blocks=2, top_k=2, heads=2, d_state=4)
 MEM = {"2_slots_v2": dict(kind="slots", stages=[3, 4], motion=True, size=48, **SLOTS), "2_slots_v2_s4": dict(kind="slots", stages=[4], motion=True, size=48, **SLOTS),
-       "2_lstm_v2": dict(kind="lstm", stages=[3, 4], motion=True, size=48, dim=32, layers=2, squeeze=4)}
+       "2_lstm_v2": dict(kind="lstm", stages=[3, 4], motion=True, size=48, dim=32, layers=2, squeeze=4),
+       "2_slots_orig": dict(kind="slots_orig", stages=[3, 4], motion=True, size=48, dim=32, num_slots=6, slot_dim=256, blocks=2, top_k=2, d_state=4,
+                            latent=32)}
 
 
 def test_memory_models():
@@ -159,6 +161,7 @@ def test_memory_models():
         m(torch.randn(2, 3, 11, 48, 48)).square().sum().backward()
         assert before and all(torch.equal(v, m.state_dict()[k]) for k, v in before.items())
         dead = [k for k, q in m.named_parameters() if not k.startswith("rnn.") and (q.grad is None or q.grad.abs().sum() == 0 or not torch.isfinite(q.grad).all())]
+        dead = [k for k in dead if not k.endswith("slot_pool_w.bias")]  # a constant added before a softmax: its exact gradient is 0
         assert not dead, dead
         lrs = {id(q): g["lr"] for g in m.param_groups(1.0, 0.1, 0.0) for q in g["params"]}
         assert all(lrs[id(q)] == (1.0 if k.startswith("mem.") else 0.1) for k, q in m.named_parameters())

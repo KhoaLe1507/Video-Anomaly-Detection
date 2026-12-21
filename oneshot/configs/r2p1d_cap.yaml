@@ -1,0 +1,10 @@
+# CNN baseline for goal 1: R(2+1)D-18 trunk (oneshot/r2plus1d.py), everything else as run A (dota_cap.yaml): data, heads, losses, augmentation,
+# 80 epochs, selection on val auc_movad. Only the trunk differs.
+base: dota_cap.yaml
+output_dir: outputs/oneshot/r2p1d_cap
+model:
+  arch: r2plus1d
+  depths: [2, 2, 2, 2]
+  grad_checkpoint: false
+train:
+  accumulate: 2               # 32 videos per update as run A, in 2 parts of 16: the full batch does not fit in 16 GB

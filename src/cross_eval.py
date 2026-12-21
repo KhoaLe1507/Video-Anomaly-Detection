@@ -61,7 +61,8 @@ def score_movad(model, cfg, index, videos, cache, dev, chunk=64):
             x = torch.cat([x[:1].expand(pad, -1, -1, -1), x]).permute(1, 0, 2, 3)[None]
             with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
                 f = [model.short_term(gpu_normalize(x[:, :, a:min(n, a + chunk) + nf - 1].to(dev))) for a in range(0, n, chunk)]
-                p = model.long_term(torch.cat(f, 1))[0].float().softmax(-1)[0, :, 1].cpu().numpy()
+                f = torch.cat(f, 1) if model.mem is None else tuple(torch.cat(z, 1) for z in zip(*f))     # with a memory: (features, tokens)
+                p = model.long_term(f)[0].float().softmax(-1)[0, :, 1].cpu().numpy()
             s[o::STRIDE] = np.concatenate([np.zeros(nf - 1 - pad, np.float32), p])
         rows.append(pd.DataFrame({"video_id": v, "frame_id": np.arange(len(s)), "anomaly_score": s}))
         if i % 100 == 0:

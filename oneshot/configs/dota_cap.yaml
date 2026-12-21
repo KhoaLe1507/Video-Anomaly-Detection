@@ -1,0 +1,5 @@
+# Run A: DoTA-train + filtered CAP-DATA. Everything else as run B.
+base: dota.yaml
+output_dir: outputs/oneshot/dota_cap
+data:
+  cap_dir: data/CAP

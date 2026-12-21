@@ -1,0 +1,21 @@
+# Arm 1, stage 2: from the stage-1 memory chosen on val (its clip length too). Stage 4, heads and memory train together, small learning rates.
+base: mem_base.yaml
+output_dir: outputs/oneshot/mem/lpft
+init_memory: outputs/oneshot/mem/s1_choice.json
+loss:
+  event: 1.0                # final score (frame logit + memory), weights by source, position in the clip and class
+  frame: 0.3                # the frame classifier alone, so that the encoder does not lean on the memory
+  place: 0.1
+  ego: 0.1
+train:
+  seed: 42
+  epochs: 10                # bench: 3.27 s/update, ~31 min/epoch with val -> ~5.2 h; with extraction (~0.5 h) and stage 1 (~1.75 h measured pace) arm 1 ~ arm 2 (14 epochs, ~7.2 h)
+  updates_per_epoch: 500
+  clips: 8
+  lr_enc: 0.00002
+  lr_mem: 0.00005
+  weight_decay: 0.05
+  warmup: 0.05              # share of all updates
+  clip_grad: 1.0
+  ema: 0.999
+  log_every: 50

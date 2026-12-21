@@ -14,6 +14,10 @@ Differences from VAD-JEPA's code, all deliberate:
 - The slots read several Swin stages and the change between the two half-windows (class Tokens), with learned positions.
 - The memory adds a correction to the frame classifier instead of replacing it (model.py).
 - Smaller by default (16 slots x 256, 2 blocks) to stay near the size of the LSTM model.
+
+KNOWN FLAW, not deliberate: `slots` starts with std 1, VAD-JEPA uses 0.02. The gate then sees mostly which slot it is, hardly the frame, and
+picks nearly the same slots for every frame, also after training (2_slots_v2: 4 of 16 slots do almost all the work). Kept as it is so that the
+finished runs stay reproducible. Use kind: slots_orig (slots_orig.py, their own code) for new runs.
 """
 import math
 

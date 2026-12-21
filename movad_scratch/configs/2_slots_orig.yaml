@@ -1,0 +1,15 @@
+# 2_slots_v2 with VAD-JEPA's own SG-SlotSSM code and sizes (movad_scratch/slots_orig.py) instead of our rewrite (slots.py).
+# Tokens, encoder, loss, data and schedule are equal, so that 2_slots_orig - 2_slots_v2 = their memory against ours.
+# `memory` is written out in full: keys missing here would be inherited from 2_slots_v2.
+base: 2_lstm_short.yaml
+output_dir: outputs/movad_scratch/2_slots_orig
+data:
+  seq_len: 60
+model:
+  lstm_cells: 0
+  memory: {kind: slots_orig, stages: [3, 4], motion: true, size: 112, dim: 256, num_slots: 32, slot_dim: 512, blocks: 4, top_k: 4, heads: 4, d_state: 128, eps_random: 0.05}
+train:
+  init: outputs/movad_scratch/1_hybrid_more/checkpoints/best.pth
+  batch_size: 2                                   # as the finished 2_slots_v2 and 2_lstm_v2 runs (2 x 2 sequences per update)
+  accumulate: 2
+  frame_loss: 0.3

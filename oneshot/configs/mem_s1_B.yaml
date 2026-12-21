@@ -1,0 +1,17 @@
+# Stage 1 on run B: the setting chosen on run A (mem_s1.yaml, L 64), nothing tuned for B.
+base: mem_base_B.yaml
+output_dir: outputs/oneshot/mem/s1_B_L64
+augment:
+  flip: 0.5
+  token_drop: 0.1
+train:
+  seed: 42
+  epochs: 30
+  clips_per_epoch: 4000
+  batch: 32
+  lr: 0.0005
+  weight_decay: 0.05
+  warmup_epochs: 1
+  clip_grad: 1.0
+  ema: 0.999
+  eval_every: 1

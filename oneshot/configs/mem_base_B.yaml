@@ -1,0 +1,7 @@
+# Memory on run B's encoder (DoTA only): as mem_base.yaml, so the memory also learns from DoTA only.
+base: mem_base.yaml
+encoder: outputs/oneshot/dota/checkpoints/best.pth          # run B, best val epoch
+encoder_snapshot: outputs/oneshot/mem/encoder_B.pth
+feats_dir: data/oneshot_mem/feats_B
+data:
+  cap_dir: null

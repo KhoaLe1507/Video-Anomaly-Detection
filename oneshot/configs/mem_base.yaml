@@ -1,0 +1,33 @@
+# Memory on run A's encoder: shared settings. Data as run A (dota_cap.yaml); stage 2 uses crop, flip, color and blur, no hole, speed or shake.
+encoder: outputs/oneshot/dota_cap/checkpoints/best.pth      # run A, best val epoch
+encoder_snapshot: outputs/oneshot/mem/encoder_A.pth          # copied once: both arms and the stored features use the same weights
+feats_dir: data/oneshot_mem/feats_A2                        # stage-1 input per frame: 49 cell tokens (stage 4 + stage 3 2x2 + 4 place scores, float16) + summary
+data:
+  cache_dir: data/DoTA/cache_128
+  official_dir: data/DoTA/dataset
+  split_dir: outputs/time_vad_scratch/splits
+  cap_dir: data/CAP
+  crop_scale: [0.6, 1.0]
+  crop_ratio: [0.75, 1.3333]
+  hflip: 0.5
+  color: 0.4
+  blur: 0.2
+  num_workers: 12
+memory:                     # SG-SlotSSM, VAD-JEPA's own code, made small (their published size: slot_dim 512, blocks 4, d_state 128, latent 1024)
+  kind: slots_orig
+  dim: 256                  # tokens projected to this size
+  num_slots: 32
+  slot_dim: 256
+  blocks: 2
+  top_k: 4
+  heads: 4
+  d_state: 64
+  eps_random: 0.05
+  latent: 256
+  dropout: 0.3
+clip:
+  len: 64                   # frames the memory sees (6.4 s), in training and at test
+  accident: 0.5             # share of clips that end in an accident frame (weighted toward the late part)
+  after: 0.25               # ... that end in the 6 s after the accident; the rest end before it
+  after_frames: 60
+  late: 16                  # weight of an accident frame: 1 + frames since onset / late
