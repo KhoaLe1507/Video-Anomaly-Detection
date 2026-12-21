@@ -1,6 +1,6 @@
 # Rethinking the Necessity of Pretraining for Online Traffic Accident Detection
 
-*Working title. Draft README of the paper; numbers are the measured ones in `outputs/`, and anything not yet measured is marked as such.*
+*Working title. Draft README of the paper. Dataset download, validation and cache: [docs/SETUP.md](docs/SETUP.md); numbers are the measured ones in `outputs/`, and anything not yet measured is marked as such.*
 
 **Question.** Recent traffic accident detectors (e.g. Simple-TAD, 2025) reach 86-88 frame AUC on DoTA by fine-tuning video
 transformers pretrained on Kinetics-400 or on large driving corpora (VideoMAE, DAPT). Is that pretraining necessary?
@@ -10,7 +10,7 @@ stage** on DoTA (plus the public CAP-DATA driving videos), detects accidents onl
 DADA-2000 zero-shot**. Simple-TAD reports 86.4 / 84.3 for its smallest model with driving-domain pretraining (DAPT-S) and 83.7 / 83.7
 for VideoMAE-S pretrained on Kinetics-400. Simple-TAD uses 224 px input; we use 112 px.
 
-![architecture](../docs/figures/architecture_v2.png)
+![architecture](docs/figures/architecture_v2.png)
 
 *Figure: the earlier MOVAD-scratch models with memory (`2_lstm_v2`, `2_slots_v2`): a 4-frame Conv-Swin encoder and an LSTM or SG-SlotSSM memory on its stage-3 and stage-4 tokens (contribution 3). A figure of the 16-frame Conv-Swin and its heads is still to be drawn.*
 

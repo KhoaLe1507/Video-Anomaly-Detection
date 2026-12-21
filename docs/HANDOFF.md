@@ -61,7 +61,7 @@ Trung bình epoch 8-12: 83.5 so với 82.2. Checkpoint ở Drive `VAD/outputs/r2
 
 ### Các bước
 1. **Kiểm tra máy:** `nvidia-smi`, `nproc`, `free -g`, `df -h`, `python -c "import torch; print(torch.__version__, torch.cuda.device_count())"`. Cài theo `requirements.txt` nếu thiếu.
-2. **Dữ liệu:** cần `data/DoTA/dota/frames` và `data/DoTA/dataset` (annotation). Tìm trên máy trước, vì bản 112 từng train ở máy Linux này. Nếu không có thì tải theo `README.md` bước 1 (khoảng 55 GB, cần token Kaggle).
+2. **Dữ liệu:** cần `data/DoTA/dota/frames` và `data/DoTA/dataset` (annotation). Tìm trên máy trước, vì bản 112 từng train ở máy Linux này. Nếu không có thì tải theo `docs/SETUP.md` bước 1 (khoảng 55 GB, cần token Kaggle).
    - Ổ đĩa: khoảng 59 GB zip + 60 GB frame + 94 GB cache, tức 215 GB lúc cao nhất. Xóa zip sau khi giải nén thì còn khoảng 155 GB. Hỏi người dùng trước khi xóa gì.
    - Nên để cache trên SSD/NVMe: lúc train đọc ngẫu nhiên khoảng 100 MB/s trở lên.
 3. **Tạo cache** (chạy lại được nếu bị ngắt, có kiểm tra đủ video ở cuối):
@@ -112,7 +112,7 @@ Mốc 1 điểm do Claude đề xuất. Nếu sát mốc thì chạy thêm seed.
 ## 5. Không có trên git, cần chuẩn bị trên server
 | Thứ | Lấy ở đâu |
 |---|---|
-| Frame DoTA, annotation, `cache_128` (khoảng 22 GB) | Các lệnh trong `README.md`; `cache_128.tar` có trên Google Drive `VAD/data/` |
+| Frame DoTA, annotation, `cache_128` (khoảng 22 GB) | Các lệnh trong `docs/SETUP.md`; `cache_128.tar` có trên Google Drive `VAD/data/` |
 | R(2+1)D 112 `best.pth` (376 MB), không cần cho bản 224 | Laptop: `Downloads/outputs/r2plus1d_scratch/checkpoints/`; đặt vào `outputs/r2plus1d_scratch/checkpoints/` |
 | `1_hybrid_more`, `2_lstm_16` `best.pth` | Chỉ ở Google Drive: `VAD/outputs/movad_scratch/<tên>/checkpoints/`; đặt vào `outputs/movad_scratch/<tên>/checkpoints/` |
 | Encoder TIME-VAD (381 MB mỗi file) | Laptop: `outputs/time_vad_scratch/encoder_*/checkpoints/`; chỉ cần nếu làm tiếp phần đó |
