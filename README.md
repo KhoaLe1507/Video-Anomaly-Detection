@@ -1,97 +1,121 @@
-# R(2+1)D-18 on DoTA — trained 100% from scratch
+# Rethinking the Necessity of Pretraining for Online Traffic Accident Detection
 
-Supervised, frame-level traffic-anomaly classification on the DoTA benchmark with torchvision
-`r2plus1d_18(weights=None)` (random init, no pretrained weights or pretrained features anywhere).
+*Working title. Draft README of the paper; numbers are the measured ones in `outputs/`, and anything not yet measured is marked as such.*
 
-> This is **supervised binary classification** (input frames [t-7..t] -> P(anomaly at t)), trained with
-> DoTA's per-frame labels. It is *not* the unsupervised VAD protocol of the original DoTA paper, and it
-> does not do spatial localization (no STAUC).
+**Question.** Recent traffic accident detectors (e.g. Simple-TAD, 2025) reach 86-88 frame AUC on DoTA by fine-tuning video
+transformers pretrained on Kinetics-400 or on large driving corpora (VideoMAE, DAPT). Is that pretraining necessary?
 
-## Layout
-```
-configs/r2plus1d_scratch.yaml   experiment configuration
-tools/download_dota.py          resumable dataset download (Kaggle mirror; official Drive is 404) + CRC + extract
-tools/validate_dota.py          validation vs official annotations -> dataset_manifest.json
-tools/build_cache.py            full-frame 128x128 uint8 cache per video (fast dataloading)
-src/data.py                     DoTA window dataset, splits, sampler, GPU normalization/augmentation
-src/model.py                    torchvision R(2+1)D-18, 2-class head
-src/preflight.py                Stage A: checks, overfit test, DDP throughput benchmark
-src/train.py                    Stage B: DDP training, logging, checkpoints, plots, final evaluation
-src/evaluate.py                 evaluate any checkpoint (val threshold -> test once)
-src/infer.py                    frame scores for a folder of frames
-data/DoTA/                      dataset/ (official annotations+splits), dota/frames/, cache_128/, logs/
-outputs/r2plus1d_scratch/       checkpoints, logs, predictions, plots, reports, config, manifest
-```
+**Answer, so far.** No, not to reach that level. A causal Conv-Swin of 14.6M parameters, **randomly initialized and trained in one
+stage** on DoTA (plus the public CAP-DATA driving videos), detects accidents online at **87.13 AUC on DoTA test** and **84.47 AUC on
+DADA-2000 zero-shot**. Simple-TAD reports 86.4 / 84.3 for its smallest model with driving-domain pretraining (DAPT-S) and 83.7 / 83.7
+for VideoMAE-S pretrained on Kinetics-400. Simple-TAD uses 224 px input; we use 112 px.
 
-## Exact commands
-```bash
-# 0. environment (Python 3.12, CUDA 13 build of PyTorch)
-pip install -r requirements.txt
-# Kaggle API token in ~/.kaggle/ (needed for the dataset mirror)
+![architecture](../docs/figures/architecture_v2.png)
 
-# 1. dataset: download (resumable, ~55 GiB, ~50 min at 20 MB/s) -> CRC verify -> extract
-python tools/download_dota.py --root data/DoTA
-#    official annotations/splits come from the DoTA git repo:
-git clone --depth 1 https://github.com/MoonBlvd/Detection-of-Traffic-Anomaly /tmp/dota_repo
-mkdir -p data/DoTA/dataset && cp -r /tmp/dota_repo/dataset/. data/DoTA/dataset/
-(cd data/DoTA/dataset && unzip -n DoTA_annotations.zip)
+*Figure: the earlier MOVAD-scratch models with memory (`2_lstm_v2`, `2_slots_v2`): a 4-frame Conv-Swin encoder and an LSTM or SG-SlotSSM memory on its stage-3 and stage-4 tokens (contribution 3). A figure of the 16-frame Conv-Swin and its heads is still to be drawn.*
 
-# 2. validate against official annotations (writes the permanent manifest)
-python tools/validate_dota.py --frames data/DoTA/dota/frames --official data/DoTA/dataset \
-  --mirror-anno data/DoTA/dota-anno/annotations --out outputs/r2plus1d_scratch/dataset_manifest.json --workers 30
+## Main contributions
 
-# 3. frame cache (~22 GB, ~2 min with 30 processes)
-python tools/build_cache.py --workers 30
+1. **A from-scratch video transformer for online accident detection that matches pretrained models.**
+   A Conv-Swin encoder (two convolutional stages, two Video-Swin stages with time-causal attention) reads a 16-frame window at 10 FPS
+   and emits 8 online scores: score *k* sees frames 0..2k+1 only, so every output is a causal prediction and is trained on its own label.
+   No weights, features or detectors from any third party are used, at training or at test time.
 
-# 4. Stage A preflight
-python -m src.preflight --mode checks
-torchrun --standalone --nproc_per_node=2 -m src.preflight --mode bench --bs 64 --steps 250 --warmup 50 --workers 12
+2. **A one-stage training recipe that replaces pretraining by dense supervision of the same data.** Beside the per-frame accident label,
+   the network is trained, in the same run, to
+   - rank accident frames above normal frames of the same video (rank loss);
+   - point at the accident on a 14x14 map, learned from DoTA's boxes and used to pool the features it decides from: no boxes and no
+     detector are needed at test time ("place" head);
+   - tell whether the ego vehicle is involved (ego head);
+   - reconstruct masked 16x16 patches (a masked-autoencoding loss inside the supervised run, not a separate pretraining stage).
 
-# 5. Stage B full training (2 GPUs, DDP) — includes final val->test evaluation of best.pth
-torchrun --standalone --nproc_per_node=2 -m src.train --config configs/r2plus1d_scratch.yaml
-#    resume after interruption (continues mid-epoch from checkpoints/last.pth):
-torchrun --standalone --nproc_per_node=2 -m src.train --config configs/r2plus1d_scratch.yaml --resume
-#    (the reported run disabled early stopping from epoch 7: add  --set train.early_stopping_patience=0)
+   Strong augmentation (crop, flip, color, blur, erasing, speed change), EMA, 80 epochs, model selection on validation only.
 
-# 6. (re-)evaluate a checkpoint / run inference
-torchrun --standalone --nproc_per_node=2 -m src.evaluate --ckpt outputs/r2plus1d_scratch/checkpoints/best.pth
-python -m src.infer --ckpt outputs/r2plus1d_scratch/checkpoints/best.pth \
-  --frames data/DoTA/dota/frames/<video_id>/images --out scores.csv
+3. **Evidence that long-term memory is not where the gain is.** We add memories used by recent online methods (LSTM as in MOVAD,
+   SG-SlotSSM as in VAD-JEPA) on top of the encoders:
+   - with a short 4-frame encoder (MOVAD-like), memory adds +1.97 AUC / +1.29 position-matched AUC on DoTA test, and almost nothing
+     on DADA (+0.24 / +0.13);
+   - with the 16-frame Conv-Swin it adds nothing on validation, DoTA test or DADA, for both encoders (6 measurements, all within
+     ±0.2 AUC), and once it hurts (DADA, DoTA-only encoder: -1.4 AUC).
 
-# 7. post-hoc per-category analysis (accident type x ego x day/night, video-bootstrap 95% CIs; CPU only)
-python tools/per_class_analysis.py --split test --tag best
-```
+   Most of the AUC that memory adds to short-window models comes from knowing *when* in the clip a frame is, not *what* happens:
+   the position-matched AUC, which is blind to that cue, rises by much less.
+
+4. **A stricter evaluation protocol.** All scores are online (causal) and unsmoothed, "unknown" videos are kept, and AUCs are compared
+   only at the same first scored frame (t >= 4 as MOVAD, t >= 15 as Simple-TAD). We also report the **position-matched AUC**
+   (`pm_auc`): only pairs of frames with the same index in their videos are compared, so a model that only counts frames scores
+   exactly 0.5. On DoTA a frame-index-only predictor already reaches about 0.75-0.78 AUC, and 0.55 on DADA-2000, so plain AUC can
+   reward this shortcut.
+
+5. **An architecture-controlled comparison with a CNN** *(in progress)*. R(2+1)D-18, trained with exactly the same data, heads,
+   losses, augmentation and schedule (only the trunk is swapped, made causal in time), isolates the effect of the transformer from
+   the effect of the recipe.
 
 ## Results
-Final report: `outputs/r2plus1d_scratch/reports/final_report.md`. Test AUC 0.8179 [0.808, 0.828] and
-AP 0.7640 on the Simple-TAD frame set, with the best checkpoint at epoch 4 (val AUC 0.8279).
-Published-number provenance: `reports/comparison_sources.md`.
-Overrides without editing the YAML: `--set train.epochs=10 data.num_frames=16 output_dir=outputs/exp16`.
-A run refuses to start in a non-empty output dir unless `--resume` (or `--overwrite`) is given.
 
-## TIME-VAD from scratch (Colab A100, 2026-12-14)
-Final report: `outputs/time_vad_scratch/reports/final_report.md`. Pipeline: `colab/timevad_pipeline.sh` (encoder →
-10-crop features → official TIME-VAD head → validation selection → test + official `evaluate_dota.py`).
+Frame-level ROC AUC (%), online, no smoothing. DoTA: 1,402 test videos. DADA-2000: 1,023 test videos, frames >= 45, zero-shot
+(trained on DoTA only, never on DADA); **duplicates between DADA-2000 and DoTA have not been checked**.
 
-| DoTA test, correct per-video GT | AUC all frames | AUC t>=15 |
-|---|---|---|
-| Encoder alone (R(2+1)D-18 + 768-d, 10-crop) | 0.8506 | 0.8307 |
-| TIME-VAD head, largest-K (Table III ablation) | 0.7560 | 0.7246 |
-| TIME-VAD head, least-K (paper design, selected on val) | 0.6828 | 0.6326 |
+### DoTA test
 
-The official `evaluate_dota.py` scores almost every video against the first video's labels: it gives 0.506 / 0.249
-for the two heads above. Figures: `python tools/timevad_report_plots.py`.
+| Model | Pretraining | Input | Params | AUC t>=4 | pm_auc | AUC t>=15 |
+|---|---|---|---|---|---|---|
+| MOVAD (paper) | Something-Something v2 | 640x480 | - | 82.17 | - | - |
+| Simple-TAD, R(2+1)D (paper) | see paper | 224 | - | - | - | 81.5 |
+| Simple-TAD, VideoMAE-S (paper) | Kinetics-400 | 224 | - | - | - | 83.7 |
+| Simple-TAD, DAPT-S (paper) | driving-domain (DAPT) | 224 | - | - | - | 86.4 |
+| Simple-TAD, DAPT-B / L (paper) | driving-domain (DAPT) | 224 | - | - | - | 87.9 / 88.4 |
+| R(2+1)D-18, own earlier recipe | none | 112 | 31.3M | 82.91 | 79.00 | 81.79 |
+| MOVAD-scratch (`2_lstm_16`) | none | 112 | 14.3M | 81.61 | 77.81 | 80.77 |
+| **Conv-Swin, DoTA only** (run B) | none | 112 | 14.6M | 85.96 | 83.11 | 85.11 |
+| **Conv-Swin, DoTA + CAP** (run A) | none | 112 | 14.6M | **87.13** | **84.14** | **86.29** |
 
-## Data source and protocol (details in `outputs/r2plus1d_scratch/reports/`)
-- Official frames on Google Drive return 404 and 0/184 YouTube sources remain (`dataset_blocker.md`).
-  The Kaggle mirror `uom200399g/dota-dataset` was used and validated (`dataset_validation.md`):
-  4,677/4,677 official videos, annotation JSONs byte-identical, every labeled frame present and decodable.
-- Splits: official train (3,275) -> 2,947 train / 328 validation videos (seeded, video-level);
-  official test (`val_split.txt`, 1,402 videos) used **only** for the final evaluation.
-- Ground truth: per-frame `labels[t].accident_id > 0` (as Simple-TAD).
-- Window for frame t: frames [t-7..t] at 10 FPS; frame 0 repeated for t < 7.
-- Primary metric: frame-level AUC-ROC on Simple-TAD's frame set (test frames t >= 15, 121,717 frames,
-  identical to `frame_level_anno_val.csv`); also reported on all frames and on t >= 7.
-- Threshold for precision/recall/F1/confusion: F1-optimal on validation, applied unchanged to test.
-- DoTA clips come from ~180 YouTube source videos. In the official split, 1,399/1,402 test clips share a source
-  video with training clips. This is a benchmark property, not leakage introduced here; clip-level overlap is 0.
+### DADA-2000, zero-shot
+
+| Model | Pretraining | AUC | pm_auc | ego | non-ego |
+|---|---|---|---|---|---|
+| Simple-TAD, MOVAD (paper) | SSv2 | 75.2 | - | - | - |
+| Simple-TAD, R(2+1)D (paper) | see paper | 78.4 | - | - | - |
+| Simple-TAD, VideoMAE-S (paper) | Kinetics-400 | 83.7 | - | - | - |
+| Simple-TAD, DAPT-S (paper) | driving-domain (DAPT) | 84.3 | - | 91.2 | 78.7 |
+| Frame index only | - | 55.42 | 50.0 | - | - |
+| R(2+1)D-18, own earlier recipe | none | 79.29 | 76.24 | - | - |
+| MOVAD-scratch (`2_lstm_16`) | none | 76.89 | 73.82 | - | - |
+| **Conv-Swin, DoTA only** (run B) | none | 83.13 | 79.97 | 90.11 | 77.44 |
+| **Conv-Swin, DoTA + CAP** (run A) | none | **84.47** | **81.17** | 90.43 | 79.74 |
+
+### Memory on top of the encoder
+
+| Encoder | Memory | Val AUC / pm_auc | DoTA test AUC / pm_auc | DADA AUC / pm_auc |
+|---|---|---|---|---|
+| 4-frame Conv-Swin | none | 80.91 / 78.27 | 79.64 / 76.52 | 76.65 / 73.69 |
+| 4-frame Conv-Swin | LSTM (`2_lstm_16`) | 82.44 / 78.95 | 81.61 / 77.81 | 76.89 / 73.82 |
+| Conv-Swin, run A | none | 88.20 / 85.70 | 87.13 / 84.14 | 84.47 / 81.17 |
+| Conv-Swin, run A | SG-SlotSSM | 88.09 / 85.81 | 87.05 / 84.21 | 84.46 / 81.36 |
+| Conv-Swin, run B | none | 86.91 / 84.34 | 85.96 / 83.11 | 83.13 / 79.97 |
+| Conv-Swin, run B | SG-SlotSSM | 86.96 / 84.40 | 86.07 / 83.19 | 81.74 / 79.85 |
+
+The memory is chosen on validation `pm_auc` (frozen encoder, memory trained on its features; a joint and a two-stage variant were
+worse on validation). It sees the last 64 frames (6.4 s) and restarts at every clip, so it cannot learn the position in the video.
+
+## Caveats
+
+- **Comparison with Simple-TAD is across papers.** Their input is 224 px; their paper does not state whether scores are online or
+  smoothed, nor which DADA-2000 split is used. Our numbers come from one training seed each.
+- **Duplicates between DADA-2000 and DoTA were not checked.** DADA numbers are reported as zero-shot under that caveat.
+- **CAP-DATA** was added for run A only; run B (DoTA only) is the like-for-like comparison with DoTA-only models.
+- The individual effect of each auxiliary loss has **not** been ablated yet; contribution 2 describes the recipe, not a per-loss gain.
+- The CNN of contribution 5 is still training; until it finishes, the gap to R(2+1)D-18 mixes architecture and recipe.
+
+## Reproducing
+
+```bash
+python -m oneshot.train --config oneshot/configs/dota_cap.yaml          # run A (DoTA + CAP)
+python -m oneshot.train --config oneshot/configs/dota.yaml              # run B (DoTA only)
+python -m oneshot.train --config oneshot/configs/dota_cap.yaml --eval test
+python -m oneshot.eval_dada --run outputs/oneshot/dota_cap              # DADA-2000, zero-shot
+python -m oneshot.mem_train extract --config oneshot/configs/mem_base.yaml   # memory on run A: features, then
+python -m oneshot.mem_train stage1  --config oneshot/configs/mem_s1.yaml     # SG-SlotSSM on the frozen encoder
+python -m oneshot.eval_mem --run outputs/oneshot/mem/s1_small_L64 --split test|dada
+python -m oneshot.train --config oneshot/configs/r2p1d_cap.yaml         # R(2+1)D-18 with run A's recipe
+```
