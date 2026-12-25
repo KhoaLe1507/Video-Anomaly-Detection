@@ -9,11 +9,20 @@ An index file <cache>/index.json holds per-video labels, subset and metadata.
 Resumable: a video is skipped if its .npy exists with the expected shape.
 Usage: python tools/build_cache.py --frames data/DoTA/dota/frames --anno data/DoTA/dataset \
           --out data/DoTA/cache_128 --size 128 --workers 30
+       or, without extracting the dataset: --zip data/DoTA/raw/dota-dataset.zip instead of --frames
 """
-import argparse, json, os, time
+import argparse, io, json, os, shutil, time, zipfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
+
+
+ZIP = None
+
+
+def open_zip(path):
+    global ZIP
+    ZIP = zipfile.ZipFile(path) if path else None
 
 
 def load_video_anno(anno_dir, vid):
@@ -34,12 +43,14 @@ def process(args):
                 return vid, "skip", 0
         except Exception:
             pass
+    if shutil.disk_usage(out_dir).free < 5e9:
+        raise RuntimeError("less than 5 GB of free disk space: stopped")
     buf = np.empty((n, size, size, 3), np.uint8)
     bad = 0
     for t in range(n):
         p = os.path.join(frames_dir, vid, "images", f"{t:06d}.jpg")
         try:
-            with Image.open(p) as im:
+            with Image.open(p if ZIP is None else io.BytesIO(ZIP.read(f"dota/frames/{vid}/images/{t:06d}.jpg"))) as im:
                 im.draft("RGB", (size * 2, size * 2))  # fast JPEG DCT downscale, then high-quality resize
                 buf[t] = np.asarray(im.convert("RGB").resize((size, size), Image.BICUBIC))
         except Exception:
@@ -53,6 +64,7 @@ def process(args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--frames", default="data/DoTA/dota/frames")
+    ap.add_argument("--zip", help="read the frames from this archive")
     ap.add_argument("--anno", default="data/DoTA/dataset")
     ap.add_argument("--out", default="data/DoTA/cache_128")
     ap.add_argument("--size", type=int, default=128)
@@ -68,12 +80,12 @@ def main():
                       "anomaly_class": m["anomaly_class"], "ego": an.get("ego_involve"), "night": an.get("night")}
     jobs = [(v, index[v]["num_frames"], a.frames, a.out, a.size) for v in sorted(index)]
     nbad = 0; done = 0
-    with ProcessPoolExecutor(a.workers) as ex:
+    with ProcessPoolExecutor(a.workers, initializer=open_zip, initargs=(a.zip,)) as ex:
         for i, (vid, st, bad) in enumerate(ex.map(process, jobs, chunksize=4)):
             nbad += bad; done += st == "done"
             if i % 500 == 0:
                 print(f"{i}/{len(jobs)} videos, {time.time()-t0:.0f}s", flush=True)
-    json.dump({"size": a.size, "source_frames": os.path.abspath(a.frames), "label_source": "annotations/*.json labels[].accident_id>0",
+    json.dump({"size": a.size, "source_frames": os.path.abspath(a.zip or a.frames), "label_source": "annotations/*.json labels[].accident_id>0",
                "videos": index}, open(os.path.join(a.out, "index.json"), "w"))
     print(f"cache complete: {len(jobs)} videos ({done} built), {sum(v['num_frames'] for v in index.values())} frames, "
           f"bad frames {nbad}, {time.time()-t0:.0f}s")

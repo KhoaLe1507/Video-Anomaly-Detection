@@ -9,6 +9,7 @@ access, so the parts are streamed once: only the RGB frames of the clips in Simp
 Index t in the cache = frame file t+1 (DADA counts from 1). Windows at 10 FPS need a stride of 3 frames.
 
   python tools/build_dada_cache.py --root data/DADA2000 --workers 8
+  python tools/build_dada_cache.py --root data/DADA2000 --workers 8 --no-jpeg --test-only      (the local cache: 1,023 test clips, 13 GB)
   python tools/build_dada_cache.py --root <dir> --local-archive head.bin --allow-partial      (test on a small piece)
 Resumable: finished videos are skipped, but the stream starts from the beginning again.
 """
@@ -20,6 +21,7 @@ import pandas as pd
 from PIL import Image
 
 REPO = "https://huggingface.co/%sdatasets/JeffreyChou/MM-AU/"
+REV = "540cb1277cb70e91a7022abe852decb3ee9adb0a"    # the version of the dataset that all caches were built from
 EGO = set(range(1, 19)) | {61, 62}            # Simple-TAD, dada.py: ego_categories
 SIZE = 128
 
@@ -44,7 +46,7 @@ def read_anno(root):
 
 
 def list_parts():
-    u = REPO % "api/" + "tree/main/DADA-2000_chunks"
+    u = REPO % "api/" + f"tree/{REV}/DADA-2000_chunks"
     files = sorted(json.load(urllib.request.urlopen(u, timeout=60)), key=lambda f: f["path"])
     files = [f for f in files if ".part_" in f["path"]]
     assert len(files) == 58, f"expected 58 parts, got {len(files)}"
@@ -52,7 +54,7 @@ def list_parts():
 
 
 def fetch(f, dst):
-    url = REPO % "" + "resolve/main/" + f["path"]
+    url = REPO % "" + f"resolve/{REV}/" + f["path"]
     for k in range(8):
         subprocess.run(["curl", "-sSfL", "-C", "-", "--retry", "5", "--retry-all-errors", "-o", dst, url])
         if os.path.exists(dst) and os.path.getsize(dst) == f["size"]:
@@ -281,12 +283,14 @@ def main():
     ap.add_argument("--root", default="data/DADA2000"); ap.add_argument("--tmp", default=None)
     ap.add_argument("--workers", type=int, default=os.cpu_count()); ap.add_argument("--ahead", type=int, default=4)
     ap.add_argument("--shards", help="folder on Drive for finished clips; also restored from"); ap.add_argument("--shard-size", type=int, default=100)
-    ap.add_argument("--no-jpeg", action="store_true"); ap.add_argument("--local-archive"); ap.add_argument("--allow-partial", action="store_true")
+    ap.add_argument("--no-jpeg", action="store_true"); ap.add_argument("--test-only", action="store_true", help="only the 1,023 test clips"); ap.add_argument("--local-archive"); ap.add_argument("--allow-partial", action="store_true")
     a = ap.parse_args()
     cache, jpg, tmp = os.path.join(a.root, "cache_128"), None if a.no_jpeg else os.path.join(a.root, "frames_256"), a.tmp or os.path.join(a.root, "tmp")
     for d in filter(None, (cache, jpg, tmp)):
         os.makedirs(d, exist_ok=True)
     meta = read_anno(a.root); t0 = time.time()
+    if a.test_only:
+        meta = {k: m for k, m in meta.items() if m["subset"] == "test"}
     stream(a, meta, cache, jpg, tmp)
     rep = write_index(a, meta, cache)
     shutil.rmtree(tmp, ignore_errors=True)

@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
-from build_dada_cache import REPO, fetch
+from build_dada_cache import REPO, REV, fetch
 
 SIZE = 128
 WANTED = lambda i: 6000 <= i < 9000 or i >= 12000
@@ -35,7 +35,7 @@ def stream(out, group):
     if os.path.exists(done_f):
         return print(group, "already complete")
     os.makedirs(d, exist_ok=True); os.makedirs(tmp, exist_ok=True)
-    parts = sorted((f for f in json.load(urllib.request.urlopen(REPO % "api/" + f"tree/main/CAP-DATA_chunks/{group}", timeout=60)) if ".part_" in f["path"]),
+    parts = sorted((f for f in json.load(urllib.request.urlopen(REPO % "api/" + f"tree/{REV}/CAP-DATA_chunks/{group}", timeout=60)) if ".part_" in f["path"]),
                    key=lambda f: f["path"])
     q, err, t0 = queue.Queue(1), [], time.time()
 

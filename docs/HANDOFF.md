@@ -110,6 +110,8 @@ Mốc 1 điểm do Claude đề xuất. Nếu sát mốc thì chạy thêm seed.
 **Không làm lại:** GRU 16/32/64 bước hoặc feature rộng hơn trên encoder đóng băng; train Conv-Swin 4 frame 112 lâu hơn; lag; memory ghi-giữ-nhả; `2_lstm` với `pad_start: true`.
 
 ## 5. Không có trên git, cần chuẩn bị trên server
+**Tải lại và dựng lại DoTA, DADA-2000, CAP-DATA (kèm cách lọc trùng): `docs/DATA.md`.**
+
 | Thứ | Lấy ở đâu |
 |---|---|
 | Frame DoTA, annotation, `cache_128` (khoảng 22 GB) | Các lệnh trong `docs/SETUP.md`; `cache_128.tar` có trên Google Drive `VAD/data/` |

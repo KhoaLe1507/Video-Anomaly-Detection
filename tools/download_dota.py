@@ -56,7 +56,7 @@ def check_disk(root, need_bytes):
         sys.exit(2)
 
 
-def download(root, max_rounds=30):
+def download(root, max_rounds=30, extract_too=True):
     raw = os.path.join(root, "raw"); os.makedirs(raw, exist_ok=True)
     zpath = os.path.join(raw, KAGGLE_DATASET.split("/")[1] + ".zip")
     done = zpath + ".done"
@@ -64,7 +64,7 @@ def download(root, max_rounds=30):
         log.info(f"download already complete: {zpath}"); return zpath
     from kaggle.api.kaggle_api_extended import KaggleApi      # only here: importing kaggle already needs a token
     have = os.path.getsize(zpath) if os.path.exists(zpath) else 0
-    check_disk(root, max(0, EXPECTED_ZIP_BYTES - have) + EXPECTED_ZIP_BYTES + 5e9)  # zip remainder + extraction
+    check_disk(root, max(0, EXPECTED_ZIP_BYTES - have) + (EXPECTED_ZIP_BYTES if extract_too else 0) + 5e9)  # zip remainder + extraction
     api = KaggleApi(); api.authenticate()
     for rnd in range(max_rounds):
         try:
@@ -126,7 +126,7 @@ def main():
         log.warning("Official Drive link responded 200 -- prefer it; this script currently implements the Kaggle mirror path")
     else:
         log.info("official Google Drive release unavailable (404); using Kaggle mirror")
-    zpath = download(a.root)
+    zpath = download(a.root, extract_too=a.stage in ("all", "extract"))
     if a.stage in ("all", "verify"): verify_zip(zpath)
     if a.stage in ("all", "extract"): extract(zpath, a.root)
 
