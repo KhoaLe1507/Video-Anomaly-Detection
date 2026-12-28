@@ -1,0 +1,19 @@
+{
+ "auc_movad": 0.8814,
+ "pm_auc": 0.85736,
+ "auc_all": 0.88458,
+ "auc_t15": 0.87448,
+ "auc_movad_ego": 0.91427,
+ "auc_movad_nonego": 0.82803,
+ "ap_movad": 0.8284,
+ "loss": 0.43696,
+ "videos": 328,
+ "frames_movad": 32626,
+ "late_long": 0.78305,
+ "after_end": 0.88054,
+ "frame_auc_movad": 0.88195,
+ "frame_pm_auc": 0.85704,
+ "epoch": 2,
+ "L": 64,
+ "dir": "outputs/oneshot/mem/s1_small_L64"
+}

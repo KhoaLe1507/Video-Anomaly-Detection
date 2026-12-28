@@ -1,0 +1,51 @@
+encoder: outputs/oneshot/dota_cap/checkpoints/best.pth
+encoder_snapshot: outputs/oneshot/mem/encoder_A.pth
+feats_dir: data/oneshot_mem/feats_A2
+data:
+  cache_dir: data/DoTA/cache_128
+  official_dir: data/DoTA/dataset
+  split_dir: outputs/time_vad_scratch/splits
+  cap_dir: data/CAP
+  crop_scale:
+  - 0.6
+  - 1.0
+  crop_ratio:
+  - 0.75
+  - 1.3333
+  hflip: 0.5
+  color: 0.4
+  blur: 0.2
+  num_workers: 12
+memory:
+  kind: slots_orig
+  dim: 256
+  num_slots: 32
+  slot_dim: 256
+  blocks: 2
+  top_k: 4
+  heads: 4
+  d_state: 64
+  eps_random: 0.05
+  latent: 256
+  dropout: 0.3
+clip:
+  len: 128
+  accident: 0.5
+  after: 0.25
+  after_frames: 60
+  late: 16
+output_dir: outputs/oneshot/mem/s1_small_L128
+augment:
+  flip: 0.5
+  token_drop: 0.1
+train:
+  seed: 42
+  epochs: 30
+  clips_per_epoch: 4000
+  batch: 32
+  lr: 0.0005
+  weight_decay: 0.05
+  warmup_epochs: 1
+  clip_grad: 1.0
+  ema: 0.999
+  eval_every: 1

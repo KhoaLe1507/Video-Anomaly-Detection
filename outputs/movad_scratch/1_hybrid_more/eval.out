@@ -1,0 +1,44 @@
+start 2026-12-21 16:16:45
+{
+ "auc_movad": 0.80908,
+ "pm_auc": 0.7827,
+ "auc_all": 0.81758,
+ "auc_t15": 0.80717,
+ "auc_movad_ego": 0.87497,
+ "auc_movad_nonego": 0.70519,
+ "ap_movad": 0.73437,
+ "loss": 0.53983,
+ "videos": 328,
+ "frames_movad": 32626,
+ "epoch": 19
+}
+{
+ "auc_movad": 0.79643,
+ "pm_auc": 0.76524,
+ "auc_all": 0.80552,
+ "auc_t15": 0.79156,
+ "auc_movad_ego": 0.85357,
+ "auc_movad_nonego": 0.71603,
+ "ap_movad": 0.70711,
+ "loss": 0.55736,
+ "videos": 1402,
+ "frames_movad": 137139,
+ "epoch": 19
+}
+1023 test videos on cuda
+position_only: auc 55.42  ap 43.66  pm_auc 50.00  auc_ego 58.33  auc_nonego 53.27  auc_day 54.95  auc_night 59.22  auc_without_1s_edges 58.50  auc_all_frames 58.20  positive_rate 37.37
+== 1_hybrid_more (movad, epoch 20)
+  1/1023 videos, 1s
+  101/1023 videos, 32s
+  201/1023 videos, 68s
+  301/1023 videos, 104s
+  401/1023 videos, 145s
+  501/1023 videos, 184s
+  601/1023 videos, 223s
+  701/1023 videos, 256s
+  801/1023 videos, 297s
+  901/1023 videos, 332s
+  1001/1023 videos, 368s
+1_hybrid_more: auc 76.65  ap 68.77  pm_auc 73.69  auc_ego 87.07  auc_nonego 67.82  auc_day 76.17  auc_night 80.80  auc_without_1s_edges 81.91  auc_all_frames 75.47  positive_rate 37.37
+CROSS EVAL DONE
+EVAL_DONE 2026-12-21 16:27:17

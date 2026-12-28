@@ -1,0 +1,48 @@
+{
+ "auc_movad": 0.8713,
+ "pm_auc": 0.84144,
+ "auc_all": 0.8753,
+ "auc_t15": 0.86292,
+ "auc_movad_ego": 0.89915,
+ "auc_movad_nonego": 0.83214,
+ "ap_movad": 0.81145,
+ "loss": 0.45284,
+ "videos": 1402,
+ "frames_movad": 137139,
+ "epoch": 37
+}
+{
+ "model": {
+  "auc": 0.8447345777438756,
+  "ap": 0.7950302526686448,
+  "pm_auc": 0.8116817235464303,
+  "auc_ego": 0.9042748864201545,
+  "auc_nonego": 0.7974266177334175,
+  "auc_day": 0.8417972350694092,
+  "auc_night": 0.8698561420080569,
+  "auc_without_1s_edges": 0.8968761845119735,
+  "auc_all_frames": 0.8290562127206736,
+  "videos": 1023,
+  "frames": 230786,
+  "positive_rate": 0.3736968446959521,
+  "run": "outputs/oneshot/dota_cap",
+  "epoch": 38,
+  "seconds": 934
+ },
+ "position_only": {
+  "auc": 0.5542222682275842,
+  "ap": 0.43664550626663423,
+  "pm_auc": 0.5,
+  "auc_ego": 0.5832777697445324,
+  "auc_nonego": 0.5327237131686688,
+  "auc_day": 0.5494665513100816,
+  "auc_night": 0.5922093399368449,
+  "auc_without_1s_edges": 0.5850204002302952,
+  "auc_all_frames": 0.5820443705018059,
+  "videos": 1023,
+  "frames": 230786,
+  "positive_rate": 0.3736968446959521
+ },
+ "note": "zero-shot; DADA/DoTA duplicates not checked"
+}
+EVAL_DONE

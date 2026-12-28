@@ -1,0 +1,34 @@
+{
+ "model": {
+  "auc": 0.8313266839028598,
+  "ap": 0.7755174499426881,
+  "pm_auc": 0.799693742020083,
+  "auc_ego": 0.9011067947971078,
+  "auc_nonego": 0.7743997301123567,
+  "auc_day": 0.827771420943586,
+  "auc_night": 0.8620696206901509,
+  "auc_without_1s_edges": 0.8824419097397528,
+  "auc_all_frames": 0.8155324787518115,
+  "videos": 1023,
+  "frames": 230786,
+  "positive_rate": 0.3736968446959521,
+  "run": "outputs/oneshot/dota",
+  "epoch": 33,
+  "seconds": 934
+ },
+ "position_only": {
+  "auc": 0.5542222682275842,
+  "ap": 0.43664550626663423,
+  "pm_auc": 0.5,
+  "auc_ego": 0.5832777697445324,
+  "auc_nonego": 0.5327237131686688,
+  "auc_day": 0.5494665513100816,
+  "auc_night": 0.5922093399368449,
+  "auc_without_1s_edges": 0.5850204002302952,
+  "auc_all_frames": 0.5820443705018059,
+  "videos": 1023,
+  "frames": 230786,
+  "positive_rate": 0.3736968446959521
+ },
+ "note": "zero-shot; DADA/DoTA duplicates not checked"
+}

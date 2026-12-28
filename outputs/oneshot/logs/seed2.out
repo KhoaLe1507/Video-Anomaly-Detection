@@ -1,0 +1,12 @@
+[seed2] start | 2026-12-21 15:30:38
+2026-12-21 15:30:40,857 INFO commit e14820ca5aea4d1b47a7a2d0c9f4909f3c6ac2fe | params 14,572,566 | init random | train 2947 DoTA + 3033 CAP videos, 0 too short | 500 updates/epoch | resume False | loss {'event': 1.0, 'rank': 0.5, 'place': 0.1, 'ego': 0.1, 'recon': 0.5, 'recon_share': 0.5, 'mask': 0.75}
+2026-12-21 15:30:51,275 INFO ep 0 1/500 event 0.696 rank 0.699 place 5.283 ego 0.688 recon 1.200 gn 0.84 6 win/s mem 10.55
+2026-12-21 15:32:00,771 INFO ep 0 50/500 event 0.691 rank 0.685 place 5.193 ego 0.697 recon 0.936 gn 0.73 46 win/s mem 10.66
+2026-12-21 15:33:11,726 INFO ep 0 100/500 event 0.696 rank 0.687 place 4.912 ego 0.643 recon 0.853 gn 0.86 45 win/s mem 10.66
+2026-12-21 15:34:22,682 INFO ep 0 150/500 event 0.692 rank 0.682 place 4.885 ego 0.669 recon 0.847 gn 1.26 45 win/s mem 10.66
+2026-12-21 15:35:33,654 INFO ep 0 200/500 event 0.670 rank 0.579 place 4.396 ego 0.659 recon 0.815 gn 2.95 45 win/s mem 10.66
+2026-12-21 15:36:44,618 INFO ep 0 250/500 event 0.665 rank 0.542 place 4.705 ego 0.610 recon 0.905 gn 3.08 45 win/s mem 10.66
+[seed2] stopped by user request | 2026-12-21 15:37:33
+[seed2] start | 2026-12-24 15:49:49
+2026-12-24 15:49:51,804 INFO commit b88ecc9157303fc56e2379c7854b4e61099a620f | params 14,572,566 | init random | train 2947 DoTA + 3033 CAP videos, 0 too short | 500 updates/epoch | resume False | loss {'event': 1.0, 'rank': 0.5, 'place': 0.1, 'ego': 0.1, 'recon': 0.5, 'recon_share': 0.5, 'mask': 0.75}
+2026-12-24 15:50:02,634 INFO ep 0 1/500 event 0.696 rank 0.699 place 5.283 ego 0.688 recon 1.200 gn 0.84 6 win/s mem 10.55

@@ -1,0 +1,65 @@
+output_dir: outputs/movad_scratch/1_hybrid_more
+data:
+  cache_dir: data/DoTA/cache_128
+  official_dir: data/DoTA/dataset
+  split_dir: outputs/time_vad_scratch/splits
+  seq_len: 4
+  pad_start: true
+  input_size: 112
+  crop_scale:
+  - 0.5
+  - 1.0
+  crop_ratio:
+  - 0.75
+  - 1.3333
+  hflip: 0.5
+  color_jitter: 0.2
+  num_workers: 10
+model:
+  stages:
+  - conv
+  - conv
+  - swin
+  - swin
+  dims:
+  - 64
+  - 128
+  - 256
+  - 512
+  depths:
+  - 2
+  - 2
+  - 6
+  - 2
+  heads:
+  - 2
+  - 4
+  - 8
+  - 16
+  nf: 4
+  stem_stride: 2
+  window: 7
+  drop_path: 0.1
+  grad_checkpoint: false
+  reduce_dim: 64
+  latent: 256
+  lstm_cells: 0
+  dropout: 0.3
+train:
+  seed: 43
+  init: /content/drive/MyDrive/VAD/outputs/movad_scratch/1_hybrid/checkpoints/best.pth
+  epochs: 30
+  warmup_epochs: 1
+  batch_size: 32
+  accumulate: 1
+  lr: 0.0003
+  backbone_lr: null
+  weight_decay: 0.05
+  clip_grad: 1.0
+  balance_age: true
+  checkpoint_metric: auc_movad
+  patience: 8
+  gate:
+  - 21
+  - 1.1
+  log_every: 50

@@ -1,0 +1,25 @@
+[arm1] GPU 0 free | 2026-12-21 10:43:19
+[arm1] extract | 2026-12-21 10:43:19
+[arm1] stage 1 outputs/oneshot/mem/s1_small_L64 | 2026-12-21 11:12:11
+[arm1] stage 1 outputs/oneshot/mem/s1_small_L128 | 2026-12-21 11:57:18
+{
+ "auc_movad": 0.88085,
+ "pm_auc": 0.85813,
+ "auc_all": 0.88431,
+ "auc_t15": 0.87405,
+ "auc_movad_ego": 0.91219,
+ "auc_movad_nonego": 0.82945,
+ "ap_movad": 0.82755,
+ "loss": 0.43606,
+ "videos": 328,
+ "frames_movad": 32626,
+ "late_long": 0.78101,
+ "after_end": 0.8805,
+ "frame_auc_movad": 0.88195,
+ "frame_pm_auc": 0.85704,
+ "epoch": 10,
+ "L": 64,
+ "dir": "outputs/oneshot/mem/s1_small_L64"
+}
+[arm1] stage 2 (lpft) start 1 | 2026-12-21 12:49:00
+[arm1] stopped by user decision (option 1) | 2026-12-21 13:26:12

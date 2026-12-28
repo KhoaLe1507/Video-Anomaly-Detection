@@ -1,0 +1,26 @@
+{
+ "model": {
+  "auc_movad": 0.86067,
+  "pm_auc": 0.83191,
+  "auc_all": 0.86701,
+  "auc_t15": 0.84885,
+  "auc_movad_ego": 0.89373,
+  "auc_movad_nonego": 0.81317,
+  "ap_movad": 0.79426,
+  "loss": 0.50195,
+  "videos": 1402,
+  "frames_movad": 137139,
+  "late_long": 0.79343,
+  "after_end": 0.84953,
+  "frame_auc_movad": 0.85961,
+  "frame_pm_auc": 0.83113
+ },
+ "run": "outputs/oneshot/mem/s1_B_L64",
+ "memory_epoch": 3,
+ "L": 64,
+ "encoder": "outputs/oneshot/mem/encoder_B.pth",
+ "encoder_epoch": 33,
+ "online": true,
+ "smoothing": false,
+ "seconds": 672
+}

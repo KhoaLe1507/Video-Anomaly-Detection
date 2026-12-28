@@ -1,0 +1,53 @@
+{
+ "model": {
+  "auc": 0.8174011447875734,
+  "ap": 0.7537038945212228,
+  "pm_auc": 0.7985368715810582,
+  "auc_ego": 0.8931778381872166,
+  "auc_nonego": 0.7550227855972066,
+  "auc_day": 0.8130092108581404,
+  "auc_night": 0.8538962238451056,
+  "auc_without_1s_edges": 0.8685343503582117,
+  "auc_all_frames": 0.8054851800012441,
+  "videos": 1023,
+  "frames": 230786,
+  "positive_rate": 0.3736968446959521
+ },
+ "encoder_alone": {
+  "auc": 0.8313267173140584,
+  "ap": 0.7755177827106386,
+  "pm_auc": 0.7996958774395677,
+  "auc_ego": 0.9011081221065601,
+  "auc_nonego": 0.7744000527960511,
+  "auc_day": 0.8277717778705851,
+  "auc_night": 0.8620671367953107,
+  "auc_without_1s_edges": 0.8824389654396355,
+  "auc_all_frames": 0.8155332698608619,
+  "videos": 1023,
+  "frames": 230786,
+  "positive_rate": 0.3736968446959521
+ },
+ "position_only": {
+  "auc": 0.5542222682275842,
+  "ap": 0.43664550626663423,
+  "pm_auc": 0.5,
+  "auc_ego": 0.5832777697445324,
+  "auc_nonego": 0.5327237131686688,
+  "auc_day": 0.5494665513100816,
+  "auc_night": 0.5922093399368449,
+  "auc_without_1s_edges": 0.5850204002302952,
+  "auc_all_frames": 0.5820443705018059,
+  "videos": 1023,
+  "frames": 230786,
+  "positive_rate": 0.3736968446959521
+ },
+ "note": "zero-shot; DADA/DoTA duplicates not checked",
+ "run": "outputs/oneshot/mem/s1_B_L64",
+ "memory_epoch": 3,
+ "L": 64,
+ "encoder": "outputs/oneshot/mem/encoder_B.pth",
+ "encoder_epoch": 33,
+ "online": true,
+ "smoothing": false,
+ "seconds": 1228
+}

@@ -1,0 +1,61 @@
+output_dir: outputs/oneshot/r2p1d_cap
+data:
+  cache_dir: data/DoTA/cache_128
+  official_dir: data/DoTA/dataset
+  split_dir: outputs/time_vad_scratch/splits
+  cap_dir: data/CAP
+  crop_scale:
+  - 0.6
+  - 1.0
+  crop_ratio:
+  - 0.75
+  - 1.3333
+  hflip: 0.5
+  color: 0.4
+  blur: 0.2
+  erase: 0.25
+  speed: 1.25
+  shake: 0.0
+  num_workers: 12
+model:
+  frames: 16
+  size: 112
+  dims:
+  - 64
+  - 128
+  - 256
+  - 512
+  depths:
+  - 2
+  - 2
+  - 2
+  - 2
+  heads:
+  - 8
+  - 16
+  drop_path_rate: 0.2
+  dropout: 0.3
+  grad_checkpoint: false
+  arch: r2plus1d
+loss:
+  event: 1.0
+  rank: 0.5
+  place: 0.1
+  ego: 0.1
+  recon: 0.5
+  recon_share: 0.5
+  mask: 0.75
+train:
+  seed: 42
+  epochs: 80
+  warmup_epochs: 2
+  videos_per_epoch: 16000
+  batch_videos: 32
+  lr: 0.0005
+  weight_decay: 0.05
+  clip_grad: 1.0
+  ema: 0.999
+  patience: 0
+  checkpoint_metric: auc_movad
+  log_every: 50
+  accumulate: 2

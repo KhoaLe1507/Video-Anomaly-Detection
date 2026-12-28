@@ -1,0 +1,6 @@
+2026-12-21 10:07:55,404 INFO commit e14820ca5aea4d1b47a7a2d0c9f4909f3c6ac2fe | encoder outputs/oneshot/mem/encoder_A.pth (run A epoch 38) | trained encoder params 8,084,131 | memory {'kind': 'slots_orig', 'dim': 256, 'num_slots': 32, 'slot_dim': 256, 'blocks': 2, 'top_k': 4, 'heads': 4, 'd_state': 64, 'eps_random': 0.05, 'latent': 256, 'dropout': 0.3} 2,471,861 params, init zero output | L 64 | 5980 videos | resume 0
+2026-12-21 10:08:04,377 INFO ep 0 1/500 event 1.511 frame 0.314 place 2.811 ego 0.114 gn 25.18 8.95 s/update
+2026-12-21 10:10:38,535 INFO ep 0 50/500 event 0.294 frame 0.347 place 3.395 ego 0.478 gn 2.60 3.08 s/update
+2026-12-21 10:13:00,156 INFO ep 0 100/500 event 0.417 frame 0.304 place 3.199 ego 0.250 gn 3.48 2.83 s/update
+2026-12-21 10:15:12,083 INFO ep 0 150/500 event 0.288 frame 0.272 place 3.888 ego 0.236 gn 1.28 2.64 s/update
+2026-12-21 10:17:10,454 INFO ep 0 200/500 event 0.404 frame 0.285 place 2.850 ego 0.199 gn 3.27 2.37 s/update

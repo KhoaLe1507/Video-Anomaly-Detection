@@ -1,0 +1,20 @@
+2026-12-21 12:49:03,090 INFO commit e14820ca5aea4d1b47a7a2d0c9f4909f3c6ac2fe | encoder outputs/oneshot/mem/encoder_A.pth (run A epoch 38) | trained encoder params 8,084,131 | memory {'kind': 'slots_orig', 'dim': 256, 'num_slots': 32, 'slot_dim': 256, 'blocks': 2, 'top_k': 4, 'heads': 4, 'd_state': 64, 'eps_random': 0.05, 'latent': 256, 'dropout': 0.3} 2,538,933 params, init outputs/oneshot/mem/s1_choice.json | L 64 | 5980 videos | resume 0
+2026-12-21 12:49:12,384 INFO ep 0 1/500 event 1.371 frame 0.379 place 2.967 ego 0.133 gn 26.37 9.29 s/update
+2026-12-21 12:51:47,046 INFO ep 0 50/500 event 0.309 frame 0.336 place 3.298 ego 0.425 gn 2.56 3.09 s/update
+2026-12-21 12:54:09,229 INFO ep 0 100/500 event 0.512 frame 0.372 place 3.187 ego 0.167 gn 2.58 2.84 s/update
+2026-12-21 12:56:21,778 INFO ep 0 150/500 event 0.285 frame 0.267 place 3.890 ego 0.227 gn 0.98 2.65 s/update
+2026-12-21 12:58:20,687 INFO ep 0 200/500 event 0.386 frame 0.289 place 2.887 ego 0.197 gn 2.16 2.38 s/update
+2026-12-21 13:00:20,188 INFO ep 0 250/500 event 0.576 frame 0.286 place 3.467 ego 0.049 gn 4.18 2.39 s/update
+2026-12-21 13:02:13,930 INFO ep 0 300/500 event 0.275 frame 0.338 place 3.112 ego 0.078 gn 3.10 2.27 s/update
+2026-12-21 13:04:11,106 INFO ep 0 350/500 event 0.283 frame 0.240 place 2.373 ego 0.074 gn 1.52 2.34 s/update
+2026-12-21 13:06:04,631 INFO ep 0 400/500 event 0.479 frame 0.177 place 3.602 ego 0.135 gn 6.49 2.27 s/update
+2026-12-21 13:07:56,319 INFO ep 0 450/500 event 0.953 frame 0.415 place 3.431 ego 0.570 gn 7.72 2.23 s/update
+2026-12-21 13:09:48,739 INFO ep 0 500/500 event 0.583 frame 0.447 place 4.187 ego 0.045 gn 2.70 2.25 s/update
+2026-12-21 13:12:50,903 INFO === epoch 0: val auc_movad 0.8814 pm_auc 0.8554 auc_t15 0.8738 auc_movad_ego 0.9154 auc_movad_nonego 0.8263 late_long 0.7881 after_end 0.8758 frame_auc_movad 0.8816 frame_pm_auc 0.8548 | best pm 0.8554 | 0.40 h
+2026-12-21 13:14:39,142 INFO ep 1 50/500 event 0.525 frame 0.371 place 3.451 ego 0.313 gn 3.95 2.16 s/update
+2026-12-21 13:16:26,626 INFO ep 1 100/500 event 0.385 frame 0.337 place 3.461 ego 0.320 gn 2.84 2.15 s/update
+2026-12-21 13:18:12,921 INFO ep 1 150/500 event 0.688 frame 0.540 place 3.487 ego 0.133 gn 4.03 2.13 s/update
+2026-12-21 13:19:59,601 INFO ep 1 200/500 event 0.208 frame 0.207 place 3.624 ego 0.049 gn 0.93 2.13 s/update
+2026-12-21 13:21:44,006 INFO ep 1 250/500 event 0.303 frame 0.387 place 3.335 ego 0.228 gn 2.43 2.09 s/update
+2026-12-21 13:23:27,979 INFO ep 1 300/500 event 0.224 frame 0.299 place 3.127 ego 0.263 gn 1.32 2.08 s/update
+2026-12-21 13:25:13,126 INFO ep 1 350/500 event 0.468 frame 0.426 place 3.000 ego 0.144 gn 2.39 2.10 s/update

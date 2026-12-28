@@ -1,0 +1,13 @@
+{
+ "auc_movad": 0.84227,
+ "pm_auc": 0.79131,
+ "auc_all": 0.8493,
+ "auc_t15": 0.83466,
+ "auc_movad_ego": 0.89904,
+ "auc_movad_nonego": 0.75241,
+ "ap_movad": 0.77335,
+ "loss": 0.54487,
+ "videos": 328,
+ "frames_movad": 32626,
+ "epoch": 7
+}

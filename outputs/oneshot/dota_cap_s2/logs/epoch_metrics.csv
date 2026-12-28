@@ -1,0 +1,1 @@
+epoch,train_auc_dota,train_auc_cap,train_event,train_rank,train_place,train_ego,train_recon,val_auc_movad,val_pm_auc,val_auc_all,val_auc_t15,val_auc_movad_ego,val_auc_movad_nonego,val_ap_movad,val_loss,is_best,elapsed_h

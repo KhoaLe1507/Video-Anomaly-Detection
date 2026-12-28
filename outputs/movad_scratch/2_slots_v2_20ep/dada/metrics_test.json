@@ -1,0 +1,35 @@
+{
+ "position_only": {
+  "auc": 0.5542222682275842,
+  "ap": 0.43664550626663423,
+  "pm_auc": 0.5,
+  "auc_ego": 0.5832777697445324,
+  "auc_nonego": 0.5327237131686688,
+  "auc_day": 0.5494665513100816,
+  "auc_night": 0.5922093399368449,
+  "auc_without_1s_edges": 0.5850204002302952,
+  "auc_all_frames": 0.5820443705018059,
+  "videos": 1023,
+  "frames": 230786,
+  "positive_rate": 0.3736968446959521,
+  "seconds": 1
+ },
+ "2_slots_v2_20ep": {
+  "auc": 0.7936484116785333,
+  "ap": 0.7205791934587564,
+  "pm_auc": 0.761785331603884,
+  "auc_ego": 0.8966138318381442,
+  "auc_nonego": 0.7025045786718557,
+  "auc_day": 0.7888004071282027,
+  "auc_night": 0.8367235756012743,
+  "auc_without_1s_edges": 0.8470512949106628,
+  "auc_all_frames": 0.7799475472045743,
+  "videos": 1023,
+  "frames": 230786,
+  "positive_rate": 0.3736968446959521,
+  "ckpt": "outputs/movad_scratch/2_slots_v2_20ep/checkpoints/best.pth",
+  "kind": "movad",
+  "epoch": 14,
+  "seconds": 395
+ }
+}

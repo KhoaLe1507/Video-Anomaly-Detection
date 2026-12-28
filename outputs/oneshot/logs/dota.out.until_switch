@@ -1,0 +1,79 @@
+2026-12-20 18:51:14,557 INFO commit e14820ca5aea4d1b47a7a2d0c9f4909f3c6ac2fe | params 14,572,566 | init random | train 2947 DoTA + 0 CAP videos, 0 too short | 500 updates/epoch | resume False | loss {'event': 1.0, 'rank': 0.5, 'place': 0.1, 'ego': 0.1, 'recon': 0.5, 'recon_share': 0.5, 'mask': 0.75}
+2026-12-20 18:51:24,713 INFO ep 0 1/500 event 0.695 rank 0.697 place 5.279 ego 0.693 recon 1.200 gn 1.02 6 win/s mem 10.56
+2026-12-20 18:52:34,282 INFO ep 0 50/500 event 0.692 rank 0.691 place 5.158 ego 0.687 recon 0.963 gn 0.80 46 win/s mem 10.67
+2026-12-20 18:53:45,273 INFO ep 0 100/500 event 0.694 rank 0.678 place 4.860 ego 0.693 recon 0.906 gn 0.69 45 win/s mem 10.67
+2026-12-20 18:54:56,394 INFO ep 0 150/500 event 0.670 rank 0.657 place 4.674 ego 0.679 recon 0.857 gn 1.14 45 win/s mem 10.67
+2026-12-20 18:56:07,385 INFO ep 0 200/500 event 0.677 rank 0.634 place 4.470 ego 0.739 recon 0.830 gn 2.71 45 win/s mem 10.67
+2026-12-20 18:57:18,405 INFO ep 0 250/500 event 0.669 rank 0.531 place 4.559 ego 0.602 recon 0.892 gn 3.24 45 win/s mem 10.67
+2026-12-20 18:58:29,431 INFO ep 0 300/500 event 0.659 rank 0.573 place 4.342 ego 0.598 recon 0.880 gn 2.94 45 win/s mem 10.67
+2026-12-20 18:59:40,455 INFO ep 0 350/500 event 0.654 rank 0.588 place 4.517 ego 0.639 recon 0.860 gn 2.07 45 win/s mem 10.67
+2026-12-20 19:00:51,484 INFO ep 0 400/500 event 0.682 rank 0.611 place 4.175 ego 0.698 recon 0.817 gn 2.25 45 win/s mem 10.67
+2026-12-20 19:02:02,513 INFO ep 0 450/500 event 0.622 rank 0.528 place 4.382 ego 0.563 recon 0.753 gn 3.40 45 win/s mem 10.67
+2026-12-20 19:03:13,530 INFO ep 0 500/500 event 0.667 rank 0.592 place 4.575 ego 0.627 recon 0.833 gn 2.46 45 win/s mem 10.67
+2026-12-20 19:05:38,775 INFO === epoch 0: train AUC DoTA 0.6369 CAP nan | val auc_movad 0.7516 pm_auc 0.7369 auc_all 0.7585 auc_t15 0.7524 auc_movad_ego 0.8273 auc_movad_nonego 0.6461 ap_movad 0.6400 loss 0.5894 | best 0.7516@0 | 0.24 h
+2026-12-20 19:06:50,602 INFO ep 1 50/500 event 0.534 rank 0.391 place 4.354 ego 0.663 recon 0.720 gn 2.82 45 win/s mem 10.67
+2026-12-20 19:08:01,621 INFO ep 1 100/500 event 0.647 rank 0.616 place 4.288 ego 0.561 recon 0.690 gn 3.95 45 win/s mem 10.67
+2026-12-20 19:09:12,634 INFO ep 1 150/500 event 0.562 rank 0.390 place 4.389 ego 0.547 recon 0.712 gn 2.97 45 win/s mem 10.67
+2026-12-20 19:10:23,644 INFO ep 1 200/500 event 0.662 rank 0.582 place 4.495 ego 0.690 recon 0.812 gn 7.51 45 win/s mem 10.67
+2026-12-20 19:11:34,652 INFO ep 1 250/500 event 0.680 rank 0.544 place 4.331 ego 0.703 recon 0.749 gn 2.46 45 win/s mem 10.67
+2026-12-20 19:12:45,654 INFO ep 1 300/500 event 0.659 rank 0.531 place 3.863 ego 0.514 recon 0.717 gn 2.34 45 win/s mem 10.67
+2026-12-20 19:13:56,663 INFO ep 1 350/500 event 0.636 rank 0.504 place 4.644 ego 0.639 recon 0.655 gn 2.08 45 win/s mem 10.67
+2026-12-20 19:15:07,676 INFO ep 1 400/500 event 0.621 rank 0.495 place 4.453 ego 0.583 recon 0.720 gn 2.21 45 win/s mem 10.67
+2026-12-20 19:16:18,688 INFO ep 1 450/500 event 0.604 rank 0.512 place 4.171 ego 0.634 recon 0.715 gn 1.44 45 win/s mem 10.67
+2026-12-20 19:17:29,697 INFO ep 1 500/500 event 0.708 rank 0.545 place 4.245 ego 0.532 recon 0.703 gn 2.71 45 win/s mem 10.67
+2026-12-20 19:19:25,321 INFO === epoch 1: train AUC DoTA 0.6946 CAP nan | val auc_movad 0.7634 pm_auc 0.7464 auc_all 0.7710 auc_t15 0.7620 auc_movad_ego 0.8442 auc_movad_nonego 0.6516 ap_movad 0.6667 loss 0.5774 | best 0.7634@1 | 0.47 h
+2026-12-20 19:20:37,187 INFO ep 2 50/500 event 0.609 rank 0.474 place 3.972 ego 0.510 recon 0.675 gn 2.13 45 win/s mem 10.67
+2026-12-20 19:21:48,279 INFO ep 2 100/500 event 0.623 rank 0.505 place 4.198 ego 0.574 recon 0.657 gn 1.40 45 win/s mem 10.67
+2026-12-20 19:22:59,324 INFO ep 2 150/500 event 0.702 rank 0.537 place 4.344 ego 0.473 recon 0.635 gn 2.30 45 win/s mem 10.67
+2026-12-20 19:24:10,355 INFO ep 2 200/500 event 0.656 rank 0.558 place 3.884 ego 0.417 recon 0.687 gn 2.25 45 win/s mem 10.67
+2026-12-20 19:25:21,377 INFO ep 2 250/500 event 0.615 rank 0.519 place 4.254 ego 0.534 recon 0.703 gn 2.58 45 win/s mem 10.67
+2026-12-20 19:26:32,388 INFO ep 2 300/500 event 0.570 rank 0.425 place 4.114 ego 0.486 recon 0.694 gn 5.75 45 win/s mem 10.67
+2026-12-20 19:27:43,413 INFO ep 2 350/500 event 0.639 rank 0.484 place 4.307 ego 0.633 recon 0.678 gn 2.85 45 win/s mem 10.67
+2026-12-20 19:28:55,149 INFO ep 2 400/500 event 0.579 rank 0.411 place 4.355 ego 0.552 recon 0.691 gn 2.18 45 win/s mem 10.67
+2026-12-20 19:30:06,164 INFO ep 2 450/500 event 0.622 rank 0.494 place 4.114 ego 0.450 recon 0.655 gn 1.55 45 win/s mem 10.67
+2026-12-20 19:31:17,168 INFO ep 2 500/500 event 0.591 rank 0.448 place 4.086 ego 0.687 recon 0.658 gn 1.84 45 win/s mem 10.67
+2026-12-20 19:33:12,468 INFO === epoch 2: train AUC DoTA 0.7136 CAP nan | val auc_movad 0.7750 pm_auc 0.7525 auc_all 0.7823 auc_t15 0.7717 auc_movad_ego 0.8537 auc_movad_nonego 0.6639 ap_movad 0.6848 loss 0.5643 | best 0.7750@2 | 0.70 h
+2026-12-20 19:34:24,052 INFO ep 3 50/500 event 0.632 rank 0.544 place 4.137 ego 0.495 recon 0.611 gn 2.88 45 win/s mem 10.67
+2026-12-20 19:35:35,030 INFO ep 3 100/500 event 0.630 rank 0.506 place 4.045 ego 0.662 recon 0.683 gn 1.62 45 win/s mem 10.67
+2026-12-20 19:36:46,006 INFO ep 3 150/500 event 0.595 rank 0.446 place 4.362 ego 0.454 recon 0.682 gn 2.38 45 win/s mem 10.67
+2026-12-20 19:37:56,979 INFO ep 3 200/500 event 0.619 rank 0.502 place 3.905 ego 0.533 recon 0.638 gn 1.83 45 win/s mem 10.67
+2026-12-20 19:39:07,948 INFO ep 3 250/500 event 0.715 rank 0.543 place 4.001 ego 0.655 recon 0.639 gn 3.69 45 win/s mem 10.67
+2026-12-20 19:40:18,926 INFO ep 3 300/500 event 0.554 rank 0.426 place 4.201 ego 0.527 recon 0.629 gn 1.61 45 win/s mem 10.67
+2026-12-20 19:41:29,913 INFO ep 3 350/500 event 0.548 rank 0.397 place 4.251 ego 0.436 recon 0.661 gn 2.35 45 win/s mem 10.67
+2026-12-20 19:42:40,896 INFO ep 3 400/500 event 0.571 rank 0.454 place 4.151 ego 0.570 recon 0.616 gn 1.42 45 win/s mem 10.67
+2026-12-20 19:43:51,877 INFO ep 3 450/500 event 0.792 rank 0.561 place 4.288 ego 0.663 recon 0.679 gn 4.26 45 win/s mem 10.67
+2026-12-20 19:45:02,842 INFO ep 3 500/500 event 0.591 rank 0.470 place 4.556 ego 0.492 recon 0.649 gn 1.87 45 win/s mem 10.67
+2026-12-20 19:46:58,189 INFO === epoch 3: train AUC DoTA 0.7318 CAP nan | val auc_movad 0.7875 pm_auc 0.7593 auc_all 0.7950 auc_t15 0.7819 auc_movad_ego 0.8644 auc_movad_nonego 0.6793 ap_movad 0.7026 loss 0.5510 | best 0.7875@3 | 0.93 h
+2026-12-20 19:48:10,232 INFO ep 4 50/500 event 0.605 rank 0.536 place 4.127 ego 0.457 recon 0.553 gn 3.09 44 win/s mem 10.67
+2026-12-20 19:49:21,202 INFO ep 4 100/500 event 0.552 rank 0.456 place 4.333 ego 0.593 recon 0.630 gn 1.46 45 win/s mem 10.67
+2026-12-20 19:50:32,162 INFO ep 4 150/500 event 0.602 rank 0.517 place 4.048 ego 0.458 recon 0.650 gn 2.29 45 win/s mem 10.67
+2026-12-20 19:51:43,121 INFO ep 4 200/500 event 0.669 rank 0.595 place 3.985 ego 0.469 recon 0.650 gn 2.81 45 win/s mem 10.67
+2026-12-20 19:52:54,071 INFO ep 4 250/500 event 0.540 rank 0.394 place 3.924 ego 0.379 recon 0.669 gn 1.76 45 win/s mem 10.67
+2026-12-20 19:54:05,028 INFO ep 4 300/500 event 0.573 rank 0.445 place 3.835 ego 0.488 recon 0.607 gn 2.96 45 win/s mem 10.67
+2026-12-20 19:55:16,000 INFO ep 4 350/500 event 0.631 rank 0.502 place 4.034 ego 0.473 recon 0.644 gn 1.79 45 win/s mem 10.67
+2026-12-20 19:56:27,006 INFO ep 4 400/500 event 0.559 rank 0.381 place 3.936 ego 0.451 recon 0.686 gn 1.69 45 win/s mem 10.67
+2026-12-20 19:57:37,967 INFO ep 4 450/500 event 0.614 rank 0.518 place 3.897 ego 0.458 recon 0.606 gn 2.85 45 win/s mem 10.67
+2026-12-20 19:58:48,916 INFO ep 4 500/500 event 0.561 rank 0.409 place 4.055 ego 0.507 recon 0.645 gn 1.84 45 win/s mem 10.67
+2026-12-20 20:00:44,247 INFO === epoch 4: train AUC DoTA 0.7440 CAP nan | val auc_movad 0.7980 pm_auc 0.7688 auc_all 0.8051 auc_t15 0.7922 auc_movad_ego 0.8714 auc_movad_nonego 0.6943 ap_movad 0.7178 loss 0.5408 | best 0.7980@4 | 1.16 h
+2026-12-20 20:01:55,714 INFO ep 5 50/500 event 0.598 rank 0.621 place 3.676 ego 0.692 recon 0.646 gn 2.38 45 win/s mem 10.67
+2026-12-20 20:03:06,670 INFO ep 5 100/500 event 0.670 rank 0.529 place 3.743 ego 0.537 recon 0.689 gn 2.11 45 win/s mem 10.67
+2026-12-20 20:04:17,635 INFO ep 5 150/500 event 0.612 rank 0.443 place 3.940 ego 0.460 recon 0.647 gn 2.13 45 win/s mem 10.67
+2026-12-20 20:05:28,594 INFO ep 5 200/500 event 0.698 rank 0.538 place 4.283 ego 0.475 recon 0.622 gn 2.68 45 win/s mem 10.67
+2026-12-20 20:06:39,558 INFO ep 5 250/500 event 0.644 rank 0.502 place 4.567 ego 0.553 recon 0.663 gn 2.81 45 win/s mem 10.67
+2026-12-20 20:07:50,524 INFO ep 5 300/500 event 0.620 rank 0.442 place 3.972 ego 0.757 recon 0.649 gn 2.80 45 win/s mem 10.67
+2026-12-20 20:09:01,498 INFO ep 5 350/500 event 0.499 rank 0.397 place 3.930 ego 0.529 recon 0.615 gn 1.83 45 win/s mem 10.67
+2026-12-20 20:10:12,482 INFO ep 5 400/500 event 0.558 rank 0.452 place 4.010 ego 0.447 recon 0.635 gn 2.18 45 win/s mem 10.67
+2026-12-20 20:11:23,455 INFO ep 5 450/500 event 0.606 rank 0.400 place 4.298 ego 0.494 recon 0.603 gn 1.50 45 win/s mem 10.67
+2026-12-20 20:12:34,410 INFO ep 5 500/500 event 0.555 rank 0.401 place 4.118 ego 0.475 recon 0.677 gn 1.60 45 win/s mem 10.67
+2026-12-20 20:14:29,607 INFO === epoch 5: train AUC DoTA 0.7538 CAP nan | val auc_movad 0.8051 pm_auc 0.7767 auc_all 0.8118 auc_t15 0.7996 auc_movad_ego 0.8767 auc_movad_nonego 0.7052 ap_movad 0.7276 loss 0.5336 | best 0.8051@5 | 1.39 h
+2026-12-20 20:15:41,134 INFO ep 6 50/500 event 0.531 rank 0.375 place 4.104 ego 0.622 recon 0.639 gn 1.95 45 win/s mem 10.67
+2026-12-20 20:16:52,098 INFO ep 6 100/500 event 0.592 rank 0.382 place 3.883 ego 0.483 recon 0.605 gn 1.88 45 win/s mem 10.67
+2026-12-20 20:18:03,077 INFO ep 6 150/500 event 0.540 rank 0.438 place 3.778 ego 0.512 recon 0.642 gn 1.90 45 win/s mem 10.67
+2026-12-20 20:19:14,064 INFO ep 6 200/500 event 0.612 rank 0.433 place 3.840 ego 0.422 recon 0.541 gn 2.28 45 win/s mem 10.67
+2026-12-20 20:20:25,040 INFO ep 6 250/500 event 0.519 rank 0.279 place 3.959 ego 0.463 recon 0.680 gn 2.32 45 win/s mem 10.67
+2026-12-20 20:21:36,008 INFO ep 6 300/500 event 0.575 rank 0.436 place 3.436 ego 0.619 recon 0.630 gn 2.03 45 win/s mem 10.67
+2026-12-20 20:22:46,981 INFO ep 6 350/500 event 0.543 rank 0.394 place 3.812 ego 0.486 recon 0.664 gn 1.72 45 win/s mem 10.67
+2026-12-20 20:23:57,952 INFO ep 6 400/500 event 0.641 rank 0.440 place 3.754 ego 0.495 recon 0.655 gn 2.12 45 win/s mem 10.67
+2026-12-20 20:25:08,918 INFO ep 6 450/500 event 0.502 rank 0.358 place 4.050 ego 0.632 recon 0.566 gn 2.48 45 win/s mem 10.67
+2026-12-20 20:26:19,874 INFO ep 6 500/500 event 0.594 rank 0.468 place 4.209 ego 0.464 recon 0.610 gn 2.07 45 win/s mem 10.67
+2026-12-20 20:28:15,190 INFO === epoch 6: train AUC DoTA 0.7649 CAP nan | val auc_movad 0.8139 pm_auc 0.7851 auc_all 0.8204 auc_t15 0.8079 auc_movad_ego 0.8835 auc_movad_nonego 0.7166 ap_movad 0.7412 loss 0.5231 | best 0.8139@6 | 1.62 h

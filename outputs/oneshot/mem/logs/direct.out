@@ -1,0 +1,156 @@
+2026-12-21 10:43:22,426 INFO commit e14820ca5aea4d1b47a7a2d0c9f4909f3c6ac2fe | encoder outputs/oneshot/mem/encoder_A.pth (run A epoch 38) | trained encoder params 8,084,131 | memory {'kind': 'slots_orig', 'dim': 256, 'num_slots': 32, 'slot_dim': 256, 'blocks': 2, 'top_k': 4, 'heads': 4, 'd_state': 64, 'eps_random': 0.05, 'latent': 256, 'dropout': 0.3} 2,538,933 params, init zero output | L 64 | 5980 videos | resume 0
+2026-12-21 10:43:31,297 INFO ep 0 1/500 event 1.641 frame 0.379 place 2.967 ego 0.133 gn 27.10 8.87 s/update
+2026-12-21 10:46:05,580 INFO ep 0 50/500 event 0.317 frame 0.332 place 3.299 ego 0.427 gn 3.81 3.09 s/update
+2026-12-21 10:48:27,428 INFO ep 0 100/500 event 0.510 frame 0.376 place 3.188 ego 0.160 gn 3.31 2.84 s/update
+2026-12-21 10:50:39,641 INFO ep 0 150/500 event 0.290 frame 0.269 place 3.889 ego 0.226 gn 0.95 2.64 s/update
+2026-12-21 10:52:38,243 INFO ep 0 200/500 event 0.391 frame 0.285 place 2.887 ego 0.195 gn 2.49 2.37 s/update
+2026-12-21 10:54:37,622 INFO ep 0 250/500 event 0.602 frame 0.290 place 3.471 ego 0.050 gn 4.60 2.39 s/update
+2026-12-21 10:56:31,023 INFO ep 0 300/500 event 0.300 frame 0.333 place 3.115 ego 0.079 gn 3.41 2.27 s/update
+2026-12-21 10:58:27,898 INFO ep 0 350/500 event 0.286 frame 0.239 place 2.381 ego 0.078 gn 1.67 2.34 s/update
+2026-12-21 11:00:21,216 INFO ep 0 400/500 event 0.513 frame 0.178 place 3.606 ego 0.115 gn 6.58 2.27 s/update
+2026-12-21 11:02:12,573 INFO ep 0 450/500 event 0.937 frame 0.429 place 3.427 ego 0.562 gn 7.91 2.23 s/update
+2026-12-21 11:04:04,625 INFO ep 0 500/500 event 0.600 frame 0.444 place 4.189 ego 0.042 gn 2.69 2.24 s/update
+2026-12-21 11:07:07,862 INFO === epoch 0: val auc_movad 0.8813 pm_auc 0.8546 auc_t15 0.8734 auc_movad_ego 0.9157 auc_movad_nonego 0.8256 late_long 0.7896 after_end 0.8749 frame_auc_movad 0.8813 frame_pm_auc 0.8546 | best pm 0.8546 | 0.40 h
+2026-12-21 11:08:55,211 INFO ep 1 50/500 event 0.512 frame 0.372 place 3.452 ego 0.298 gn 3.74 2.15 s/update
+2026-12-21 11:10:42,636 INFO ep 1 100/500 event 0.384 frame 0.335 place 3.464 ego 0.344 gn 2.81 2.15 s/update
+2026-12-21 11:12:28,840 INFO ep 1 150/500 event 0.684 frame 0.536 place 3.481 ego 0.124 gn 3.93 2.12 s/update
+2026-12-21 11:14:15,320 INFO ep 1 200/500 event 0.210 frame 0.209 place 3.624 ego 0.050 gn 0.96 2.13 s/update
+2026-12-21 11:15:59,682 INFO ep 1 250/500 event 0.289 frame 0.392 place 3.330 ego 0.219 gn 2.23 2.09 s/update
+2026-12-21 11:17:43,608 INFO ep 1 300/500 event 0.216 frame 0.288 place 3.146 ego 0.250 gn 1.33 2.08 s/update
+2026-12-21 11:19:28,669 INFO ep 1 350/500 event 0.466 frame 0.431 place 3.006 ego 0.151 gn 2.24 2.10 s/update
+2026-12-21 11:21:18,358 INFO ep 1 400/500 event 0.426 frame 0.393 place 3.429 ego 0.202 gn 2.27 2.19 s/update
+2026-12-21 11:23:04,823 INFO ep 1 450/500 event 0.276 frame 0.279 place 4.072 ego 0.390 gn 1.72 2.13 s/update
+2026-12-21 11:24:48,645 INFO ep 1 500/500 event 0.634 frame 0.434 place 2.867 ego 0.170 gn 3.96 2.08 s/update
+2026-12-21 11:27:30,613 INFO === epoch 1: val auc_movad 0.8822 pm_auc 0.8562 auc_t15 0.8738 auc_movad_ego 0.9161 auc_movad_nonego 0.8275 late_long 0.7944 after_end 0.8734 frame_auc_movad 0.8822 frame_pm_auc 0.8562 | best pm 0.8562 | 0.74 h
+2026-12-21 11:29:16,490 INFO ep 2 50/500 event 0.479 frame 0.455 place 3.545 ego 0.073 gn 2.65 2.12 s/update
+2026-12-21 11:31:03,703 INFO ep 2 100/500 event 0.425 frame 0.471 place 3.228 ego 0.256 gn 1.19 2.14 s/update
+2026-12-21 11:32:49,870 INFO ep 2 150/500 event 0.397 frame 0.402 place 3.416 ego 0.074 gn 2.80 2.12 s/update
+2026-12-21 11:34:35,212 INFO ep 2 200/500 event 0.435 frame 0.552 place 2.511 ego 0.230 gn 5.51 2.11 s/update
+2026-12-21 11:36:21,593 INFO ep 2 250/500 event 0.293 frame 0.289 place 3.797 ego 0.074 gn 1.20 2.13 s/update
+2026-12-21 11:38:07,332 INFO ep 2 300/500 event 0.671 frame 0.394 place 3.190 ego 0.029 gn 4.60 2.11 s/update
+2026-12-21 11:39:55,376 INFO ep 2 350/500 event 0.351 frame 0.367 place 3.685 ego 0.163 gn 1.91 2.16 s/update
+2026-12-21 11:41:38,885 INFO ep 2 400/500 event 0.313 frame 0.313 place 3.016 ego 0.281 gn 1.69 2.07 s/update
+2026-12-21 11:43:24,165 INFO ep 2 450/500 event 0.245 frame 0.247 place 3.264 ego 0.123 gn 1.26 2.11 s/update
+2026-12-21 11:45:09,680 INFO ep 2 500/500 event 0.245 frame 0.289 place 2.736 ego 0.137 gn 1.01 2.11 s/update
+2026-12-21 11:47:50,791 INFO === epoch 2: val auc_movad 0.8815 pm_auc 0.8542 auc_t15 0.8725 auc_movad_ego 0.9153 auc_movad_nonego 0.8266 late_long 0.7953 after_end 0.8693 frame_auc_movad 0.8815 frame_pm_auc 0.8542 | best pm 0.8562 | 1.07 h
+2026-12-21 11:49:37,051 INFO ep 3 50/500 event 0.822 frame 0.415 place 3.927 ego 0.535 gn 8.16 2.13 s/update
+2026-12-21 11:51:22,790 INFO ep 3 100/500 event 0.294 frame 0.287 place 3.347 ego 0.168 gn 1.86 2.11 s/update
+2026-12-21 11:53:08,410 INFO ep 3 150/500 event 0.349 frame 0.286 place 3.817 ego 0.295 gn 2.68 2.11 s/update
+2026-12-21 11:54:52,360 INFO ep 3 200/500 event 0.424 frame 0.340 place 3.162 ego 0.132 gn 1.92 2.08 s/update
+2026-12-21 11:56:38,125 INFO ep 3 250/500 event 0.343 frame 0.299 place 3.644 ego 0.075 gn 1.89 2.12 s/update
+2026-12-21 11:58:21,444 INFO ep 3 300/500 event 0.264 frame 0.302 place 3.228 ego 0.517 gn 1.63 2.07 s/update
+2026-12-21 12:00:07,625 INFO ep 3 350/500 event 0.399 frame 0.361 place 3.073 ego 0.215 gn 1.45 2.12 s/update
+2026-12-21 12:01:53,066 INFO ep 3 400/500 event 0.384 frame 0.216 place 3.158 ego 0.055 gn 2.37 2.11 s/update
+2026-12-21 12:03:36,934 INFO ep 3 450/500 event 0.577 frame 0.381 place 3.136 ego 0.120 gn 3.05 2.08 s/update
+2026-12-21 12:05:23,241 INFO ep 3 500/500 event 0.333 frame 0.500 place 2.700 ego 0.187 gn 2.60 2.13 s/update
+2026-12-21 12:08:04,758 INFO === epoch 3: val auc_movad 0.8821 pm_auc 0.8545 auc_t15 0.8725 auc_movad_ego 0.9151 auc_movad_nonego 0.8286 late_long 0.7957 after_end 0.8697 frame_auc_movad 0.8821 frame_pm_auc 0.8545 | best pm 0.8562 | 1.41 h
+2026-12-21 12:09:51,185 INFO ep 4 50/500 event 0.178 frame 0.179 place 3.261 ego 0.090 gn 1.41 2.13 s/update
+2026-12-21 12:11:36,058 INFO ep 4 100/500 event 0.425 frame 0.309 place 3.813 ego 0.241 gn 2.05 2.10 s/update
+2026-12-21 12:13:21,629 INFO ep 4 150/500 event 0.436 frame 0.354 place 2.590 ego 0.064 gn 2.19 2.11 s/update
+2026-12-21 12:15:06,344 INFO ep 4 200/500 event 0.219 frame 0.222 place 3.603 ego 0.181 gn 1.84 2.09 s/update
+2026-12-21 12:16:53,124 INFO ep 4 250/500 event 0.370 frame 0.416 place 3.877 ego 0.358 gn 2.92 2.14 s/update
+2026-12-21 12:18:38,866 INFO ep 4 300/500 event 1.107 frame 0.604 place 3.658 ego 0.111 gn 8.11 2.11 s/update
+2026-12-21 12:20:22,168 INFO ep 4 350/500 event 0.354 frame 0.220 place 3.725 ego 0.100 gn 3.20 2.07 s/update
+2026-12-21 12:22:07,494 INFO ep 4 400/500 event 0.259 frame 0.222 place 2.886 ego 0.052 gn 1.50 2.11 s/update
+2026-12-21 12:23:52,135 INFO ep 4 450/500 event 0.208 frame 0.362 place 3.178 ego 0.046 gn 1.55 2.09 s/update
+2026-12-21 12:25:36,620 INFO ep 4 500/500 event 0.325 frame 0.286 place 3.611 ego 0.165 gn 1.47 2.09 s/update
+2026-12-21 12:28:17,770 INFO === epoch 4: val auc_movad 0.8823 pm_auc 0.8556 auc_t15 0.8729 auc_movad_ego 0.9146 auc_movad_nonego 0.8298 late_long 0.7939 after_end 0.8728 frame_auc_movad 0.8823 frame_pm_auc 0.8556 | best pm 0.8562 | 1.75 h
+2026-12-21 12:30:04,536 INFO ep 5 50/500 event 0.432 frame 0.347 place 2.328 ego 0.376 gn 2.09 2.14 s/update
+2026-12-21 12:31:49,207 INFO ep 5 100/500 event 0.201 frame 0.208 place 3.802 ego 0.019 gn 1.56 2.09 s/update
+2026-12-21 12:33:35,149 INFO ep 5 150/500 event 1.568 frame 0.359 place 3.413 ego 0.275 gn 23.20 2.12 s/update
+2026-12-21 12:35:20,934 INFO ep 5 200/500 event 0.522 frame 0.390 place 4.667 ego 0.444 gn 3.78 2.12 s/update
+2026-12-21 12:37:04,935 INFO ep 5 250/500 event 0.368 frame 0.320 place 2.692 ego 0.040 gn 2.09 2.08 s/update
+2026-12-21 12:38:50,638 INFO ep 5 300/500 event 0.245 frame 0.253 place 3.440 ego 0.050 gn 1.09 2.11 s/update
+2026-12-21 12:40:35,330 INFO ep 5 350/500 event 0.448 frame 0.447 place 3.713 ego 0.191 gn 1.56 2.09 s/update
+2026-12-21 12:42:19,950 INFO ep 5 400/500 event 0.550 frame 0.497 place 2.988 ego 0.133 gn 2.31 2.09 s/update
+2026-12-21 12:44:05,278 INFO ep 5 450/500 event 0.250 frame 0.239 place 3.270 ego 0.082 gn 1.08 2.11 s/update
+2026-12-21 12:45:50,765 INFO ep 5 500/500 event 0.400 frame 0.388 place 2.950 ego 0.239 gn 1.87 2.11 s/update
+2026-12-21 12:48:29,795 INFO === epoch 5: val auc_movad 0.8824 pm_auc 0.8551 auc_t15 0.8729 auc_movad_ego 0.9145 auc_movad_nonego 0.8302 late_long 0.7947 after_end 0.8718 frame_auc_movad 0.8824 frame_pm_auc 0.8551 | best pm 0.8562 | 2.09 h
+2026-12-21 12:50:16,515 INFO ep 6 50/500 event 0.396 frame 0.336 place 3.207 ego 0.153 gn 3.15 2.13 s/update
+2026-12-21 12:52:00,331 INFO ep 6 100/500 event 0.506 frame 0.364 place 3.303 ego 0.391 gn 2.38 2.08 s/update
+2026-12-21 12:53:44,624 INFO ep 6 150/500 event 0.615 frame 0.499 place 3.330 ego 0.204 gn 4.92 2.09 s/update
+2026-12-21 12:55:29,908 INFO ep 6 200/500 event 0.481 frame 0.377 place 3.738 ego 0.470 gn 2.97 2.11 s/update
+2026-12-21 12:57:15,218 INFO ep 6 250/500 event 0.940 frame 0.451 place 3.687 ego 0.670 gn 7.80 2.11 s/update
+2026-12-21 12:59:00,372 INFO ep 6 300/500 event 0.239 frame 0.229 place 3.427 ego 0.711 gn 1.66 2.10 s/update
+2026-12-21 13:00:45,815 INFO ep 6 350/500 event 0.513 frame 0.464 place 2.626 ego 0.277 gn 2.86 2.11 s/update
+2026-12-21 13:02:30,401 INFO ep 6 400/500 event 0.517 frame 0.297 place 3.583 ego 0.052 gn 3.58 2.09 s/update
+2026-12-21 13:04:14,663 INFO ep 6 450/500 event 0.570 frame 0.458 place 4.817 ego 0.039 gn 3.63 2.09 s/update
+2026-12-21 13:05:59,568 INFO ep 6 500/500 event 0.197 frame 0.219 place 3.753 ego 0.060 gn 1.33 2.10 s/update
+2026-12-21 13:08:39,483 INFO === epoch 6: val auc_movad 0.8810 pm_auc 0.8532 auc_t15 0.8712 auc_movad_ego 0.9142 auc_movad_nonego 0.8270 late_long 0.7933 after_end 0.8692 frame_auc_movad 0.8810 frame_pm_auc 0.8532 | best pm 0.8562 | 2.42 h
+2026-12-21 13:10:23,477 INFO ep 7 50/500 event 0.571 frame 0.348 place 3.663 ego 0.161 gn 3.12 2.08 s/update
+2026-12-21 13:12:06,781 INFO ep 7 100/500 event 0.313 frame 0.248 place 3.279 ego 0.046 gn 1.25 2.07 s/update
+2026-12-21 13:13:53,551 INFO ep 7 150/500 event 0.551 frame 0.258 place 3.661 ego 0.055 gn 4.31 2.14 s/update
+2026-12-21 13:15:37,057 INFO ep 7 200/500 event 0.778 frame 0.447 place 3.768 ego 0.289 gn 6.84 2.07 s/update
+2026-12-21 13:17:22,360 INFO ep 7 250/500 event 0.311 frame 0.289 place 4.034 ego 0.215 gn 1.43 2.11 s/update
+2026-12-21 13:19:08,133 INFO ep 7 300/500 event 0.434 frame 0.428 place 3.216 ego 0.245 gn 4.61 2.12 s/update
+2026-12-21 13:20:53,037 INFO ep 7 350/500 event 0.274 frame 0.269 place 3.868 ego 0.136 gn 2.17 2.10 s/update
+2026-12-21 13:22:36,703 INFO ep 7 400/500 event 0.716 frame 0.616 place 2.716 ego 0.221 gn 4.19 2.07 s/update
+2026-12-21 13:24:20,350 INFO ep 7 450/500 event 0.507 frame 0.434 place 3.199 ego 0.114 gn 4.27 2.07 s/update
+2026-12-21 13:26:04,485 INFO ep 7 500/500 event 0.567 frame 0.406 place 2.359 ego 0.332 gn 3.08 2.08 s/update
+2026-12-21 13:28:43,083 INFO === epoch 7: val auc_movad 0.8810 pm_auc 0.8531 auc_t15 0.8711 auc_movad_ego 0.9144 auc_movad_nonego 0.8271 late_long 0.7935 after_end 0.8690 frame_auc_movad 0.8810 frame_pm_auc 0.8531 | best pm 0.8562 | 2.76 h
+2026-12-21 13:30:29,391 INFO ep 8 50/500 event 0.468 frame 0.337 place 3.972 ego 0.078 gn 4.43 2.13 s/update
+2026-12-21 13:32:16,114 INFO ep 8 100/500 event 0.327 frame 0.336 place 2.647 ego 0.063 gn 1.91 2.13 s/update
+2026-12-21 13:34:02,068 INFO ep 8 150/500 event 0.362 frame 0.402 place 2.571 ego 0.197 gn 2.08 2.12 s/update
+2026-12-21 13:35:48,508 INFO ep 8 200/500 event 0.392 frame 0.376 place 2.887 ego 0.204 gn 1.77 2.13 s/update
+2026-12-21 13:37:34,797 INFO ep 8 250/500 event 0.566 frame 0.364 place 2.715 ego 0.269 gn 3.05 2.13 s/update
+2026-12-21 13:39:19,043 INFO ep 8 300/500 event 0.305 frame 0.222 place 3.541 ego 0.202 gn 1.44 2.08 s/update
+2026-12-21 13:41:03,885 INFO ep 8 350/500 event 0.375 frame 0.340 place 3.299 ego 0.064 gn 1.74 2.10 s/update
+2026-12-21 13:42:49,745 INFO ep 8 400/500 event 0.387 frame 0.338 place 3.471 ego 0.333 gn 2.99 2.12 s/update
+2026-12-21 13:44:36,084 INFO ep 8 450/500 event 0.435 frame 0.350 place 3.778 ego 0.103 gn 1.51 2.13 s/update
+2026-12-21 13:46:22,016 INFO ep 8 500/500 event 0.401 frame 0.375 place 3.303 ego 0.064 gn 2.01 2.12 s/update
+2026-12-21 13:49:01,140 INFO === epoch 8: val auc_movad 0.8806 pm_auc 0.8529 auc_t15 0.8705 auc_movad_ego 0.9139 auc_movad_nonego 0.8266 late_long 0.7937 after_end 0.8681 frame_auc_movad 0.8806 frame_pm_auc 0.8529 | best pm 0.8562 | 3.09 h
+2026-12-21 13:50:46,479 INFO ep 9 50/500 event 0.226 frame 0.203 place 3.172 ego 0.045 gn 1.55 2.11 s/update
+2026-12-21 13:52:31,730 INFO ep 9 100/500 event 0.418 frame 0.397 place 3.873 ego 0.339 gn 1.86 2.11 s/update
+2026-12-21 13:54:15,942 INFO ep 9 150/500 event 0.346 frame 0.255 place 3.356 ego 0.189 gn 2.93 2.08 s/update
+2026-12-21 13:56:01,863 INFO ep 9 200/500 event 0.352 frame 0.354 place 3.677 ego 0.077 gn 1.44 2.12 s/update
+2026-12-21 13:57:47,899 INFO ep 9 250/500 event 0.246 frame 0.287 place 3.237 ego 0.189 gn 1.04 2.12 s/update
+2026-12-21 13:59:32,327 INFO ep 9 300/500 event 0.317 frame 0.277 place 3.091 ego 0.127 gn 1.81 2.09 s/update
+2026-12-21 14:01:16,923 INFO ep 9 350/500 event 0.551 frame 0.460 place 3.744 ego 0.118 gn 3.11 2.09 s/update
+2026-12-21 14:03:03,204 INFO ep 9 400/500 event 0.320 frame 0.315 place 3.536 ego 1.951 gn 2.17 2.13 s/update
+2026-12-21 14:04:47,896 INFO ep 9 450/500 event 0.326 frame 0.236 place 4.355 ego 0.140 gn 2.05 2.09 s/update
+2026-12-21 14:06:33,025 INFO ep 9 500/500 event 2.253 frame 0.463 place 3.957 ego 0.100 gn 21.89 2.10 s/update
+2026-12-21 14:09:12,035 INFO === epoch 9: val auc_movad 0.8807 pm_auc 0.8526 auc_t15 0.8705 auc_movad_ego 0.9144 auc_movad_nonego 0.8260 late_long 0.7953 after_end 0.8672 frame_auc_movad 0.8807 frame_pm_auc 0.8526 | best pm 0.8562 | 3.43 h
+2026-12-21 14:10:55,880 INFO ep 10 50/500 event 0.357 frame 0.284 place 4.132 ego 0.285 gn 1.24 2.08 s/update
+2026-12-21 14:12:40,687 INFO ep 10 100/500 event 0.392 frame 0.304 place 3.358 ego 1.289 gn 3.14 2.10 s/update
+2026-12-21 14:14:25,122 INFO ep 10 150/500 event 0.310 frame 0.326 place 2.632 ego 0.131 gn 1.52 2.09 s/update
+2026-12-21 14:16:11,770 INFO ep 10 200/500 event 0.290 frame 0.507 place 2.552 ego 1.053 gn 2.04 2.13 s/update
+2026-12-21 14:17:56,768 INFO ep 10 250/500 event 1.542 frame 0.401 place 3.662 ego 0.378 gn 16.09 2.10 s/update
+2026-12-21 14:19:40,388 INFO ep 10 300/500 event 1.021 frame 0.297 place 3.648 ego 0.087 gn 9.91 2.07 s/update
+2026-12-21 14:21:25,934 INFO ep 10 350/500 event 0.299 frame 0.284 place 3.150 ego 0.496 gn 2.13 2.11 s/update
+2026-12-21 14:23:10,527 INFO ep 10 400/500 event 0.377 frame 0.315 place 3.812 ego 0.320 gn 1.50 2.09 s/update
+2026-12-21 14:24:55,879 INFO ep 10 450/500 event 0.399 frame 0.306 place 4.253 ego 0.051 gn 2.59 2.11 s/update
+2026-12-21 14:26:40,482 INFO ep 10 500/500 event 0.325 frame 0.415 place 3.029 ego 0.102 gn 1.21 2.09 s/update
+2026-12-21 14:29:19,207 INFO === epoch 10: val auc_movad 0.8807 pm_auc 0.8528 auc_t15 0.8705 auc_movad_ego 0.9142 auc_movad_nonego 0.8261 late_long 0.7949 after_end 0.8678 frame_auc_movad 0.8807 frame_pm_auc 0.8528 | best pm 0.8562 | 3.77 h
+2026-12-21 14:31:04,095 INFO ep 11 50/500 event 0.298 frame 0.247 place 3.236 ego 0.153 gn 1.49 2.10 s/update
+2026-12-21 14:32:49,129 INFO ep 11 100/500 event 0.228 frame 0.242 place 4.242 ego 0.498 gn 1.51 2.10 s/update
+2026-12-21 14:34:34,237 INFO ep 11 150/500 event 0.253 frame 0.285 place 2.858 ego 0.187 gn 1.67 2.10 s/update
+2026-12-21 14:36:17,775 INFO ep 11 200/500 event 0.542 frame 0.294 place 3.361 ego 0.212 gn 3.80 2.07 s/update
+2026-12-21 14:38:02,818 INFO ep 11 250/500 event 0.613 frame 0.293 place 4.137 ego 0.113 gn 5.11 2.10 s/update
+2026-12-21 14:39:48,703 INFO ep 11 300/500 event 0.516 frame 0.439 place 3.520 ego 0.614 gn 3.96 2.12 s/update
+2026-12-21 14:41:32,684 INFO ep 11 350/500 event 0.265 frame 0.265 place 3.055 ego 0.406 gn 1.48 2.08 s/update
+2026-12-21 14:43:18,901 INFO ep 11 400/500 event 0.310 frame 0.421 place 2.788 ego 0.309 gn 1.79 2.12 s/update
+2026-12-21 14:45:02,850 INFO ep 11 450/500 event 0.387 frame 0.358 place 4.023 ego 0.151 gn 1.87 2.08 s/update
+2026-12-21 14:46:49,772 INFO ep 11 500/500 event 0.382 frame 0.381 place 3.158 ego 0.090 gn 1.70 2.14 s/update
+2026-12-21 14:49:29,207 INFO === epoch 11: val auc_movad 0.8806 pm_auc 0.8527 auc_t15 0.8704 auc_movad_ego 0.9143 auc_movad_nonego 0.8259 late_long 0.7951 after_end 0.8676 frame_auc_movad 0.8806 frame_pm_auc 0.8527 | best pm 0.8562 | 4.10 h
+2026-12-21 14:51:13,472 INFO ep 12 50/500 event 0.279 frame 0.236 place 2.567 ego 0.271 gn 1.39 2.09 s/update
+2026-12-21 14:52:56,986 INFO ep 12 100/500 event 0.429 frame 0.297 place 3.879 ego 0.143 gn 2.83 2.07 s/update
+2026-12-21 14:54:42,839 INFO ep 12 150/500 event 0.306 frame 0.388 place 3.347 ego 0.283 gn 1.05 2.12 s/update
+2026-12-21 14:56:29,598 INFO ep 12 200/500 event 0.680 frame 0.394 place 3.098 ego 0.223 gn 5.42 2.13 s/update
+2026-12-21 14:58:15,227 INFO ep 12 250/500 event 0.374 frame 0.336 place 2.553 ego 0.367 gn 1.44 2.11 s/update
+2026-12-21 15:00:02,156 INFO ep 12 300/500 event 0.482 frame 0.316 place 4.002 ego 0.080 gn 2.43 2.14 s/update
+2026-12-21 15:01:46,133 INFO ep 12 350/500 event 0.495 frame 0.390 place 3.896 ego 0.174 gn 2.53 2.08 s/update
+2026-12-21 15:03:30,808 INFO ep 12 400/500 event 0.323 frame 0.309 place 3.008 ego 0.051 gn 1.32 2.09 s/update
+2026-12-21 15:05:13,907 INFO ep 12 450/500 event 0.521 frame 0.251 place 3.898 ego 0.133 gn 4.61 2.06 s/update
+2026-12-21 15:06:58,668 INFO ep 12 500/500 event 1.332 frame 0.501 place 2.932 ego 0.474 gn 10.98 2.10 s/update
+2026-12-21 15:09:37,403 INFO === epoch 12: val auc_movad 0.8805 pm_auc 0.8525 auc_t15 0.8703 auc_movad_ego 0.9142 auc_movad_nonego 0.8257 late_long 0.7951 after_end 0.8673 frame_auc_movad 0.8805 frame_pm_auc 0.8525 | best pm 0.8562 | 4.44 h
+2026-12-21 15:11:23,577 INFO ep 13 50/500 event 0.413 frame 0.287 place 2.570 ego 0.178 gn 2.32 2.12 s/update
+2026-12-21 15:13:07,325 INFO ep 13 100/500 event 0.465 frame 0.428 place 3.263 ego 0.444 gn 3.39 2.07 s/update
+2026-12-21 15:14:51,954 INFO ep 13 150/500 event 0.337 frame 0.254 place 3.352 ego 0.137 gn 1.85 2.09 s/update
+2026-12-21 15:16:37,743 INFO ep 13 200/500 event 0.336 frame 0.408 place 3.584 ego 0.236 gn 2.37 2.12 s/update
+2026-12-21 15:18:23,599 INFO ep 13 250/500 event 0.289 frame 0.262 place 3.215 ego 0.237 gn 1.11 2.12 s/update
+2026-12-21 15:20:09,683 INFO ep 13 300/500 event 0.518 frame 0.385 place 2.868 ego 0.588 gn 2.18 2.12 s/update
+2026-12-21 15:21:54,689 INFO ep 13 350/500 event 0.457 frame 0.393 place 2.966 ego 0.333 gn 1.95 2.10 s/update
+2026-12-21 15:23:38,740 INFO ep 13 400/500 event 0.595 frame 0.454 place 3.494 ego 0.080 gn 4.18 2.08 s/update
+2026-12-21 15:25:22,105 INFO ep 13 450/500 event 0.282 frame 0.329 place 2.449 ego 0.035 gn 2.76 2.07 s/update
+2026-12-21 15:27:05,835 INFO ep 13 500/500 event 0.399 frame 0.379 place 4.106 ego 0.595 gn 2.17 2.07 s/update
+2026-12-21 15:29:44,633 INFO === epoch 13: val auc_movad 0.8804 pm_auc 0.8525 auc_t15 0.8702 auc_movad_ego 0.9141 auc_movad_nonego 0.8257 late_long 0.7948 after_end 0.8673 frame_auc_movad 0.8804 frame_pm_auc 0.8525 | best pm 0.8562 | 4.77 h

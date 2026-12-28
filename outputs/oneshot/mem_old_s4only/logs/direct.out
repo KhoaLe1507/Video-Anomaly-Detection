@@ -1,0 +1,45 @@
+2026-12-21 09:42:13,132 INFO commit e14820ca5aea4d1b47a7a2d0c9f4909f3c6ac2fe | encoder outputs/oneshot/mem/encoder_A.pth (run A epoch 38) | trained encoder params 8,084,131 | memory {'kind': 'slots_orig', 'dim': 256, 'num_slots': 32, 'slot_dim': 256, 'blocks': 2, 'top_k': 4, 'heads': 4, 'd_state': 64, 'eps_random': 0.05, 'latent': 256, 'dropout': 0.3} 2,471,861 params, init zero output | L 64 | 5980 videos | resume 0
+2026-12-21 09:42:21,814 INFO ep 0 1/500 event 1.511 frame 0.314 place 2.811 ego 0.114 gn 25.18 8.68 s/update
+2026-12-21 09:44:55,907 INFO ep 0 50/500 event 0.294 frame 0.347 place 3.395 ego 0.478 gn 2.61 3.08 s/update
+2026-12-21 09:47:17,573 INFO ep 0 100/500 event 0.417 frame 0.304 place 3.199 ego 0.250 gn 3.63 2.83 s/update
+2026-12-21 09:49:29,606 INFO ep 0 150/500 event 0.289 frame 0.272 place 3.888 ego 0.236 gn 1.29 2.64 s/update
+2026-12-21 09:51:27,995 INFO ep 0 200/500 event 0.403 frame 0.286 place 2.850 ego 0.199 gn 3.02 2.37 s/update
+2026-12-21 09:53:27,115 INFO ep 0 250/500 event 0.926 frame 0.321 place 3.448 ego 0.054 gn 7.03 2.38 s/update
+2026-12-21 09:55:20,328 INFO ep 0 300/500 event 0.331 frame 0.348 place 3.132 ego 0.120 gn 3.41 2.26 s/update
+2026-12-21 09:57:17,016 INFO ep 0 350/500 event 0.301 frame 0.252 place 2.452 ego 0.066 gn 1.34 2.33 s/update
+2026-12-21 09:59:10,145 INFO ep 0 400/500 event 0.610 frame 0.204 place 3.708 ego 0.270 gn 7.36 2.26 s/update
+2026-12-21 10:01:01,244 INFO ep 0 450/500 event 1.025 frame 0.437 place 3.541 ego 0.751 gn 8.44 2.22 s/update
+2026-12-21 10:02:53,141 INFO ep 0 500/500 event 0.501 frame 0.402 place 4.233 ego 0.040 gn 2.14 2.24 s/update
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/huynhvien/projects/VideoAnomaly/oneshot/mem_train.py", line 435, in <module>
+    main()
+  File "/home/huynhvien/projects/VideoAnomaly/oneshot/mem_train.py", line 431, in main
+    return stage2(cfg, device, a.resume, a.bench)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/huynhvien/projects/VideoAnomaly/oneshot/mem_train.py", line 394, in stage2
+    df, df0 = score(ema.m, val)
+              ^^^^^^^^^^^^^^^^^
+  File "/home/huynhvien/ml/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/huynhvien/projects/VideoAnomaly/oneshot/mem_train.py", line 318, in score
+    d = slide(n_["mem"], f["grid"], f["summ"], L)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/huynhvien/ml/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/huynhvien/projects/VideoAnomaly/oneshot/memory.py", line 134, in slide
+    for c in torch.arange(L, m, device=summ.device).split(batch):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: upper bound and lower bound inconsistent with step sign
+2026-12-21 10:04:15,755 INFO commit e14820ca5aea4d1b47a7a2d0c9f4909f3c6ac2fe | encoder outputs/oneshot/mem/encoder_A.pth (run A epoch 38) | trained encoder params 8,084,131 | memory {'kind': 'slots_orig', 'dim': 256, 'num_slots': 32, 'slot_dim': 256, 'blocks': 2, 'top_k': 4, 'heads': 4, 'd_state': 64, 'eps_random': 0.05, 'latent': 256, 'dropout': 0.3} 2,471,861 params, init zero output | L 64 | 5980 videos | resume 0
+2026-12-21 10:04:24,357 INFO ep 0 1/500 event 1.511 frame 0.314 place 2.811 ego 0.114 gn 25.18 8.60 s/update
+2026-12-21 10:06:58,193 INFO ep 0 50/500 event 0.294 frame 0.347 place 3.395 ego 0.478 gn 2.62 3.08 s/update
+2026-12-21 10:07:55,404 INFO commit e14820ca5aea4d1b47a7a2d0c9f4909f3c6ac2fe | encoder outputs/oneshot/mem/encoder_A.pth (run A epoch 38) | trained encoder params 8,084,131 | memory {'kind': 'slots_orig', 'dim': 256, 'num_slots': 32, 'slot_dim': 256, 'blocks': 2, 'top_k': 4, 'heads': 4, 'd_state': 64, 'eps_random': 0.05, 'latent': 256, 'dropout': 0.3} 2,471,861 params, init zero output | L 64 | 5980 videos | resume 0
+2026-12-21 10:08:04,377 INFO ep 0 1/500 event 1.511 frame 0.314 place 2.811 ego 0.114 gn 25.18 8.95 s/update
+2026-12-21 10:10:38,535 INFO ep 0 50/500 event 0.294 frame 0.347 place 3.395 ego 0.478 gn 2.60 3.08 s/update
+2026-12-21 10:13:00,156 INFO ep 0 100/500 event 0.417 frame 0.304 place 3.199 ego 0.250 gn 3.48 2.83 s/update
+2026-12-21 10:15:12,083 INFO ep 0 150/500 event 0.288 frame 0.272 place 3.888 ego 0.236 gn 1.28 2.64 s/update
+2026-12-21 10:17:10,454 INFO ep 0 200/500 event 0.404 frame 0.285 place 2.850 ego 0.199 gn 3.27 2.37 s/update

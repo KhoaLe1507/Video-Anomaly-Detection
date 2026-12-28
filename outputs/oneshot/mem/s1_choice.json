@@ -1,0 +1,9 @@
+{
+ "dir": "outputs/oneshot/mem/s1_small_L64",
+ "L": 64,
+ "pm_auc": 0.85813,
+ "candidates": {
+  "outputs/oneshot/mem/s1_small_L64": 0.85813,
+  "outputs/oneshot/mem/s1_small_L128": 0.85711
+ }
+}

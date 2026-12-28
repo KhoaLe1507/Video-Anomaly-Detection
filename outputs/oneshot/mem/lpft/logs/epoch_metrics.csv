@@ -1,0 +1,2 @@
+epoch,train_event,train_frame,train_place,train_ego,val_auc_movad,val_pm_auc,val_auc_all,val_auc_t15,val_auc_movad_ego,val_auc_movad_nonego,val_ap_movad,val_loss,val_late_long,val_after_end,val_frame_auc_movad,val_frame_pm_auc,is_best,elapsed_h
+0,0.40175,0.34686,3.35376,0.23447,0.8814,0.85536,0.88515,0.87383,0.91542,0.82627,0.82914,0.44694,0.78807,0.87576,0.88159,0.85484,True,0.397
