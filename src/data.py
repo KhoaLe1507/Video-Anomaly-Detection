@@ -9,6 +9,8 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import Dataset
 
+from .jpeg_cache import open_video
+
 MEAN = torch.tensor([0.43216, 0.394666, 0.37645]).view(3, 1, 1, 1)   # normalization constants only
 STD = torch.tensor([0.22803, 0.22145, 0.216989]).view(3, 1, 1, 1)
 
@@ -58,7 +60,7 @@ class DoTAWindows(Dataset):
     def _video(self, i):
         m = self._mm.get(i)
         if m is None:
-            m = np.load(os.path.join(self.cache_dir, self.videos[i] + ".npy"), mmap_mode="r")
+            m = open_video(self.cache_dir, self.videos[i])
             self._mm[i] = m
         return m
 

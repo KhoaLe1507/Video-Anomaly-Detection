@@ -46,7 +46,7 @@ def main():
     os.makedirs(os.path.join(out, "predictions"), exist_ok=True)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ck = torch.load(os.path.join(a.run, "checkpoints", "best.pth"), map_location="cpu", weights_only=False)
-    assert ck.get("origin") == "oneshot", "a checkpoint of oneshot/train.py"
+    assert ck.get("origin") in ("oneshot", "oneshot-control-kinetics400"), "a checkpoint of oneshot/train.py"
     model = make_model(ck["config"]["model"]); model.load_state_dict(ck["model"]); model.to(dev).eval()
     index = load_index(a.cache)
     videos = sorted(v for v in index if index[v]["subset"] == "test")[:a.limit]

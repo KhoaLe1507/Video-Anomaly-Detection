@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # R(2+1)D-18 at 224 px from random weights. Never scores the test split.
 #   bash scripts/r2plus1d_224.sh cache      # resize the DoTA frames to 256x256 (about 94 GB, resumable)
+#   bash scripts/r2plus1d_224.sh cache_jpeg # the same frames as JPEG, straight from the zip (about 14 GB, resumable)
 #   bash scripts/r2plus1d_224.sh bench      # speed and memory, a few minutes; read it before training
 #   bash scripts/r2plus1d_224.sh train      # train, or continue an interrupted run; use tmux
 #   bash scripts/r2plus1d_224.sh compare    # validation: 112 px baseline against this run
@@ -19,6 +20,9 @@ case ${1:-} in
     echo "cache so far ${have} GiB, free ${free} GiB"
     [ $((have + free)) -ge 100 ] || { echo "not enough disk space: about 88 GiB plus a margin is needed"; exit 1; }
     python tools/build_cache.py --out $CACHE --size 256 --workers "$(nproc)"
+    python tools/check_cache.py $CACHE ;;
+  cache_jpeg)
+    python tools/build_jpeg_cache.py --out $CACHE --size 256 --workers "$(nproc)"
     python tools/check_cache.py $CACHE ;;
   bench)
     need_cache; N=$(gpus)
@@ -41,5 +45,5 @@ P
   compare)
     python tools/compare_runs.py outputs/r2plus1d_scratch/predictions/validation/validation_predictions_best.csv.gz \
       $OUT/predictions/validation/validation_predictions_best.csv.gz ;;
-  *) sed -n 2,8p "$0"; exit 1 ;;
+  *) sed -n 2,9p "$0"; exit 1 ;;
 esac

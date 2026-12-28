@@ -1,0 +1,5 @@
+# CONTROL, not a model of the project: r2p1d_cap.yaml with the trunk started from Kinetics-400 (oneshot/kinetics.py). Same data, heads, losses,
+# augmentation, schedule and seed; compare with outputs/oneshot/r2p1d_cap (random init). Allowed by the user on 2026-12-24 for this purpose only.
+base: r2p1d_cap.yaml
+output_dir: outputs/oneshot/control_r2p1d_k400
+control_init: kinetics400

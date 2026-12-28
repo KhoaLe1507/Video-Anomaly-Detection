@@ -1,0 +1,6 @@
+# The control with a learning rate suited to fine-tuning, so that pre-training is not judged at the rate tuned for random weights. Choose between
+# this and control_r2p1d_k400 on validation only.
+base: control_r2p1d_k400.yaml
+output_dir: outputs/oneshot/control_r2p1d_k400_lr1e-4
+train:
+  lr: 0.0001

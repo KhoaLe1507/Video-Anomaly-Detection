@@ -89,10 +89,16 @@ def main(argv=None):
         model = build(cfg)[0].to(device)
     else:
         model = make_model(M).to(device)
+    control = cfg.get("control_init")                                # pre-trained control (kinetics.py): never a from-scratch model
+    if control:
+        from .kinetics import load_kinetics
+        assert control == "kinetics400" and M.get("arch") == "r2plus1d" and "control" in os.path.basename(out)
+        load_kinetics(model)                                         # always: --resume and --eval then load their checkpoint over it
+    origin = f"{ORIGIN}-control-{control}" if control else ORIGIN
 
     def load(p):
         ck = torch.load(p, map_location="cpu", weights_only=False)
-        assert ck.get("origin") == ORIGIN, "only checkpoints trained by this folder may be loaded (from-scratch constraint)"
+        assert ck.get("origin") == origin, "only checkpoints trained by this folder may be loaded (from-scratch constraint)"
         return ck
 
     def score(m, split):
@@ -181,7 +187,7 @@ def main(argv=None):
         model.load_state_dict(ck["raw"]); ema.m.load_state_dict(ck["model"]); ema.n = ck["ema_n"]; opt.load_state_dict(ck["optimizer"])
         ep0, gs, best_m, best_ep, spent = ck["epoch"], ck["global_step"], ck["best"], ck["best_epoch"], ck["elapsed_s"]
     init = (f"frozen {cfg['zoom']['base']} + zoom branch (random), {sum(p.numel() for p in model.parameters() if p.requires_grad):,} trained"
-            if cfg.get("zoom") else "random")
+            if cfg.get("zoom") else f"CONTROL: trunk {control}, heads random" if control else "random")
     log.info(f"commit {env['git_commit']} | params {env['params']:,} | init {init} | train {len(splits['train'])} DoTA + {len(recs) - len(splits['train'])} CAP videos, "
              f"{ds.dropped} too short | {T['videos_per_epoch'] // T['batch_videos']} updates/epoch | resume {resume} | loss {L}")
     slog = CSVLog(os.path.join(out, "logs", "train_steps.csv"), ["global_step", "epoch", *TERMS, "grad_norm", "lr", "windows_per_s", "peak_mem_gib"])
@@ -223,7 +229,7 @@ def main(argv=None):
         is_best = m[T["checkpoint_metric"]] > best_m
         if is_best:
             best_m, best_ep = m[T["checkpoint_metric"]], ep
-        ck = {"origin": ORIGIN, "model": ema.m.state_dict(), "raw": model.state_dict(), "ema_n": ema.n, "optimizer": opt.state_dict(), "epoch": ep + 1, "global_step": gs, "best": best_m,
+        ck = {"origin": origin, "model": ema.m.state_dict(), "raw": model.state_dict(), "ema_n": ema.n, "optimizer": opt.state_dict(), "epoch": ep + 1, "global_step": gs, "best": best_m,
               "best_epoch": best_ep, "elapsed_s": spent + time.time() - t0, "config": cfg, "git_commit": env["git_commit"]}
         if is_best:
             atomic_torch_save({k: ck[k] for k in ("origin", "model", "epoch", "config")}, best)

@@ -1,0 +1,8 @@
+# Server version made before the pull (2_lstm_60.yaml is the one from git): based on 2_lstm_16, with grad_checkpoint.
+# 2_lstm_16 with longer pieces: does the LSTM help more when gradients run through 60 frames? Everything is trained jointly.
+base: 2_lstm_16.yaml
+output_dir: outputs/movad_scratch/2_lstm_ck_60
+data:
+  seq_len: 60
+train:
+  batch_size: 4                                   # 4 x 60 = 240 windows (2_lstm_16: 256)

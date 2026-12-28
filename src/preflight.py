@@ -57,7 +57,6 @@ def checks(cfg, out):
     vds = DoTAWindows(index, splits["val"], D["cache_dir"], D["num_frames"], D["frame_stride"], D["input_size"])
     x0, y0, k0 = vds[0]
     v, t = vds.videos[vds.vidx[0]], int(vds.t[0])
-    raw = np.load(os.path.join(D["cache_dir"], v + ".npy"), mmap_mode="r")
     res["dataloader"] = {"train_windows": len(ds), "val_windows": len(vds), "videos": {k: len(s) for k, s in splits.items()},
                          "sample_shape": list(x0.shape), "dtype": str(x0.dtype), "target_matches_official_label": int(y0) == index[v]["labels"][t],
                          "first_window_indices(t=0)": vds.frame_indices(0).tolist(), "window_indices(t=20)": vds.frame_indices(20).tolist(),

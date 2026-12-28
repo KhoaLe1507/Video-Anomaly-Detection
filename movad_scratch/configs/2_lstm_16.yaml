@@ -1,0 +1,12 @@
+# Step 2 as reported in docs/HANDOFF.md (val 82.44 / pm 78.95): 16-frame pieces, no copies of frame 0, starts from 1_hybrid_more.
+base: 2_lstm.yaml
+output_dir: outputs/movad_scratch/2_lstm_16
+data:
+  seq_len: 16
+  pad_start: false
+model:
+  grad_checkpoint: true                           # same result, less memory: 9 GiB; without it 16 GB GPUs run out
+train:
+  init: outputs/movad_scratch/1_hybrid_more/checkpoints/best.pth
+  batch_size: 16                                  # 16 x 16 = 256 windows
+  patience: 3
