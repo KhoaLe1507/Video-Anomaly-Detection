@@ -165,5 +165,5 @@ Ghi ngày 2026-12-30. Tỉ lệ giữ như bản cũ: 128 → 112 thành 256 →
 
 - `.jpgs` là JPEG q95 cho từng video (`src/jpeg_cache.py`), nhỏ hơn `.npy` nhiều lần. Code đọc được cả hai loại.
 - Trên server: `./oneshot/run_224.sh cache` làm cả DoTA và CAP. DADA chỉ cần khi chấm zero-shot.
-- Trên Colab: `cache_256` của DoTA (4 file tar) nằm ở Drive `VAD/data/`; `colab/setup_data224.sh` kiểm tra chúng rồi tạo thêm `cap_256.tar` và `dada_256.tar` (máy CPU).
+- Trên Colab: `cache_256` của DoTA (4 file tar) nằm ở Drive `VAD/data/`; `colab/setup_data224.sh` kiểm tra chúng rồi tạo thêm 5 file `cap_256.<nhóm>.tar` và `dada_256.tar` (máy CPU).
 - Kiểm tra: `python tools/check_cache.py data/DoTA/cache_256` và `python tools/build_cap_cache.py check --out data/CAP --size 256`. `data_manifest.py check` chỉ dùng cho bản 128.

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Runs ON a Colab CPU VM:  python colab/run_in_kernel.py colab/setup_data224.sh data224.log   (releases the VM itself; run again to continue)
+# Runs ON a Colab CPU VM:  python colab/run_in_kernel.py colab/setup_data224.sh data224.log   (releases the VM itself), or as a cell of the Colab page; run again to continue
 # All data of the 224 px runs on Drive VAD/data (docs/DATA.md, section 7): checks the DoTA shards cache_256.*of4.tar, then makes
-#   cap_256.tar        the 3,033 filtered CAP-DATA clips (streams 267 GB, nothing kept)
+#   cap_256.<group>.tar + cap_256.ok   the 3,033 filtered CAP-DATA clips (streams 267 GB, nothing kept). Each of the 5 groups is saved as soon as it is
+#                      done, so a lost VM costs only the groups in progress
 #   dada_256.tar       the 1,023 DADA-2000 test clips (streams 124 GB)
 # No token needed. Log: VAD/data/logs/data224.log
 set -euo pipefail
@@ -16,16 +17,33 @@ SKIP_DOTA_CACHE=1 bash colab/bootstrap.sh                            # official 
 python tools/verify_224.py dota $D > dota_check.log 2>&1 & DOTA=$!   # many small reads on Drive: beside the downloads
 echo "free: Drive $(left /content/drive/MyDrive) GiB, VM $(left /content) GiB, vCPU $(nproc)"
 echo "== CAP-DATA"
-if [ -f $D/cap_256.tar ]; then echo "already on Drive"; else
-  [ "$(left /content)" -ge 50 ] && [ "$(left /content/drive/MyDrive)" -ge 20 ] || { echo "NOT ENOUGH SPACE: 50 GiB on the VM, 20 GiB on Drive"; exit 1; }
-  mkdir -p data/CAP/logs; python tools/data_manifest.py restore-cap
-  pids=(); for g in 1-10 11 12-42 43 44-62; do
-    { python tools/build_cap_cache.py stream --out data/CAP --group $g --size 256 || python tools/build_cap_cache.py stream --out data/CAP --group $g --size 256; } > data/CAP/logs/${g}_256.log 2>&1 & pids+=($!)
+group() {                                                            # one CAP group: from Drive if it was finished before, else streamed and saved
+  local g=$1 t=$D/cap_256.$1.tar k
+  if [ -f "$t" ]; then tar -xf "$t" -C data/CAP && echo "$g: restored from Drive"; return; fi
+  for k in 1 2 3; do python tools/build_cap_cache.py stream --out data/CAP --group "$g" --size 256 && break; [ $k = 3 ] && return 1; sleep 20; done
+  python - "$g" > "data/CAP/list_$g.txt" <<'E2' || return 1
+import glob, json, sys
+print(f"done_{sys.argv[1]}_256")
+for f in sorted(glob.glob("data/CAP/frames_256/*.json")):
+    try:
+        g = json.load(open(f))["group"]
+    except ValueError:                                               # another group is writing this file now
+        continue
+    if g == sys.argv[1]:
+        print(f[9:]); print(f[9:-5] + ".jpgs")
+E2
+  tar -cf "$t.part" -C data/CAP -T "data/CAP/list_$g.txt" && mv -f "$t.part" "$t" && echo "$g: saved on Drive, $(wc -l < "data/CAP/list_$g.txt") files"
+}
+if [ -f $D/cap_256.ok ]; then echo "already on Drive"; else
+  [ "$(left /content)" -ge 60 ] && [ "$(left /content/drive/MyDrive)" -ge 30 ] || { echo "NOT ENOUGH SPACE: 60 GiB on the VM, 30 GiB on Drive"; exit 1; }
+  mkdir -p data/CAP/logs data/CAP/frames_256; python tools/data_manifest.py restore-cap
+  pids=(); for g in 1-10 11 12-42 43 44-62; do group $g > data/CAP/logs/${g}_256.log 2>&1 & pids+=($!); done
+  while [ -n "$(jobs -rp | grep -Fx "$(printf '%s\n' "${pids[@]}")" || true)" ]; do
+    sleep "${TICK:-120}"; echo "$(date +%H:%M) | clips $(ls data/CAP/frames_256 | grep -c jpgs$ || true)/3033 | $(tail -qn 1 data/CAP/logs/*_256.log | tr '\n' '|')"
   done
-  for p in "${pids[@]}"; do wait "$p" || echo "a group failed twice"; done
-  tail -qn 1 data/CAP/logs/*_256.log
+  for p in "${pids[@]}"; do wait "$p" || { echo "A CAP GROUP FAILED: run the same cell again, finished groups are kept"; tail -n 3 data/CAP/logs/*_256.log; exit 1; }; done
   python tools/build_cap_cache.py check --out data/CAP --size 256
-  save cap_256.tar data/CAP frames_256
+  date > $D/cap_256.ok; ls -l $D/cap_256.*
 fi
 echo "== DADA-2000 test"
 if [ -f $D/dada_256.tar ]; then echo "already on Drive"; else
