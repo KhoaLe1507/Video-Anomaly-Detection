@@ -22,7 +22,7 @@ from PIL import Image
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 from build_dada_cache import REPO, REV, fetch
-from src.jpeg_cache import encode, open_video, write_video
+from src.jpeg_cache import encode, npy_sha256, open_video, write_video
 
 SIZE = 128                                                           # match, sequences and index always use this size
 WANTED = lambda i: 6000 <= i < 9000 or i >= 12000
@@ -36,6 +36,10 @@ def small(b, size=SIZE):
     return a if size == SIZE else encode(a)
 
 
+def both(b, size):
+    return small(b, size), small(b)
+
+
 def check(out, size):
     V, bad = json.load(open(os.path.join(out, "index.json")))["videos"], []
     for v, m in V.items():
@@ -45,7 +49,14 @@ def check(out, size):
             ok = False
         if not ok:
             bad.append(v)
-    print(f"CAP {size} px: {len(V)} clips used, {len(bad)} missing or damaged {bad[:5]}"); return bool(bad)
+    print(f"CAP {size} px: {len(V)} clips used, {len(bad)} missing or damaged {bad[:5]}")
+    if size != SIZE:                                                 # the 128 px version of the same downloaded frames against the clips of the 112 px runs
+        import data_manifest
+        want = {l.split("/")[-1][:-4]: l.split()[0] for l in data_manifest.unpack("cap.sha256.gz").splitlines() if l.endswith(".npy")}
+        got = {v: json.load(open(os.path.join(out, f"frames_{size}", v + ".json"))).get("sha128") for v in V if v not in bad}
+        diff = [v for v, h in got.items() if h != want.get(v)]
+        print(f"CAP: source frames of {len(got) - len(diff)}/{len(V)} clips identical to the 128 px clips, different {diff[:5]}")
+    return bool(bad)
 
 
 def stream(out, group, size=SIZE):
@@ -90,8 +101,8 @@ def stream(out, group, size=SIZE):
                 if size == SIZE:
                     p = os.path.join(d, cur + ".npy"); np.save(p + ".tmp.npy", np.stack([fr[i].result() for i in ok])); os.replace(p + ".tmp.npy", p)
                 else:
-                    write_video(os.path.join(d, cur + ".jpgs"), [fr[i].result() for i in ok])
-                json.dump({"group": group, "frames": ok, "bad": len(k) - len(ok)}, open(os.path.join(d, cur + ".json"), "w"))
+                    write_video(os.path.join(d, cur + ".jpgs"), [fr[i].result()[0] for i in ok]); sha = {"sha128": npy_sha256(np.stack([fr[i].result()[1] for i in ok]))}
+                json.dump({"group": group, "frames": ok, "bad": len(k) - len(ok)} | ({} if size == SIZE else sha), open(os.path.join(d, cur + ".json"), "w"))
 
     with ThreadPoolExecutor(4) as ex, tarfile.open(fileobj=gz.stdout, mode="r|", bufsize=1 << 20) as tf:
         for m in tf:
@@ -102,7 +113,7 @@ def stream(out, group, size=SIZE):
                 continue
             if v != cur:
                 flush(); cur, fr = v, {}; n += 1
-            fr[int(re.findall(r"\d+", m.name.rsplit("/", 1)[-1])[-1])] = ex.submit(small, tf.extractfile(m).read(), size)
+            fr[int(re.findall(r"\d+", m.name.rsplit("/", 1)[-1])[-1])] = ex.submit(small if size == SIZE else both, tf.extractfile(m).read(), size)
         flush()
     if err or gz.wait():
         raise RuntimeError(f"{group}: {err or 'gzip failed'}")

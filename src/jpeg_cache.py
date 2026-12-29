@@ -3,7 +3,7 @@
 Layout: int64 n | int64 offsets[n + 1] | JPEG bytes. About 15% of the size of the uint8 .npy cache.
 JpegVideo behaves like the memory-mapped .npy array for reading: .shape, len(), v[i], v[[i, j]], v[a:b].
 """
-import io, os
+import hashlib, io, os
 import numpy as np
 from PIL import Image
 
@@ -13,6 +13,12 @@ QUALITY = 95
 def encode(img):
     b = io.BytesIO(); Image.fromarray(img).save(b, "JPEG", quality=QUALITY, subsampling=0)
     return b.getvalue()
+
+
+def npy_sha256(a):
+    """Checksum of the .npy file that would hold this array: comparable with data_manifest/."""
+    b = io.BytesIO(); np.save(b, a)
+    return hashlib.sha256(b.getvalue()).hexdigest()
 
 
 def write_video(path, jpegs):

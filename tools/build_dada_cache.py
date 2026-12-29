@@ -22,7 +22,7 @@ import pandas as pd
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from src.jpeg_cache import encode, open_video, write_video
+from src.jpeg_cache import encode, npy_sha256, open_video, write_video
 
 REPO = "https://huggingface.co/%sdatasets/JeffreyChou/MM-AU/"
 REV = "540cb1277cb70e91a7022abe852decb3ee9adb0a"    # the version of the dataset that all caches were built from
@@ -118,6 +118,7 @@ def convert(key, src, cache, jpg, size=SIZE):
     files = sorted(os.listdir(src), key=lambda f: int(os.path.splitext(f)[0]))
     ts = [int(os.path.splitext(f)[0]) for f in files]
     buf, bad, hw = np.empty((len(files), size, size, 3), np.uint8), [], None
+    ref = np.empty((len(files), SIZE, SIZE, 3), np.uint8) if size != SIZE else buf      # the 128 px version, for the comparison with data_manifest/
     if jpg:
         os.makedirs(os.path.join(jpg, key), exist_ok=True)
     for i, f in enumerate(files):
@@ -125,17 +126,19 @@ def convert(key, src, cache, jpg, size=SIZE):
             with Image.open(os.path.join(src, f)) as im:
                 im = im.convert("RGB"); hw = im.size[::-1]
                 buf[i] = np.asarray(im.resize((size, size), Image.BICUBIC))
+                if size != SIZE:
+                    ref[i] = np.asarray(im.resize((SIZE, SIZE), Image.BICUBIC))
                 if jpg:
                     k = 256 / min(im.size)
                     im.resize((round(im.width * k), round(im.height * k)), Image.BICUBIC).save(os.path.join(jpg, key, f"{ts[i]:04d}.jpg"), quality=92)
         except Exception:
-            bad.append(ts[i]); buf[i] = buf[i - 1] if i else 0          # repeat the previous frame, as for DoTA
+            bad.append(ts[i]); buf[i] = buf[i - 1] if i else 0; ref[i] = ref[i - 1] if i else 0          # repeat the previous frame, as for DoTA
     if size == SIZE:
         out = os.path.join(cache, key + ".npy")
         np.save(out + ".tmp.npy", buf); os.replace(out + ".tmp.npy", out)
     else:
         write_video(os.path.join(cache, key + ".jpgs"), [encode(f) for f in buf])
-    json.dump({"files": ts, "bad": bad, "hw": hw}, open(os.path.join(cache, key + ".json"), "w"))
+    json.dump({"files": ts, "bad": bad, "hw": hw} | ({} if size == SIZE else {"sha128": npy_sha256(ref)}), open(os.path.join(cache, key + ".json"), "w"))
     shutil.rmtree(src)
     return key, len(ts), len(bad)
 

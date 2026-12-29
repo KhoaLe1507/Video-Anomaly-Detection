@@ -11,20 +11,9 @@ trap 'rc=$?; echo "DATA224 rc=$rc"; cp data224.log $D/logs/data224.log || true; 
 left() { df --output=avail --block-size=1G "$1" | tail -1 | tr -d ' '; }
 save() { tar -cf "$D/$1.part" -C "$2" "$3" && mv -f "$D/$1.part" "$D/$1"; ls -l "$D/$1"; cp data224.log $D/logs/data224.log || true; }
 echo "== DoTA"; ls -l $D/cache_256.*of4.tar || true
-cat > dota_check.py <<'E2'
-import glob, json, sys, tarfile                                      # headers only: names and sizes, no frame is read
-size, index = {}, None
-for f in sorted(glob.glob(sys.argv[1] + "/cache_256.*of4.tar")):
-    with tarfile.open(f) as t:
-        for m in t:
-            size[m.name.split("/")[-1]] = m.size
-            if m.name.endswith("index.json"):
-                index = json.load(t.extractfile(m))["videos"]
-assert index, "index.json not found"
-bad = [v for v, m in index.items() if size.get(v + ".npy") != m["num_frames"] * 256 * 256 * 3 + 128]
-print(f"DoTA 256 px: {len(index)} videos, {len(bad)} missing or cut {bad[:5]}"); sys.exit(bool(bad))
-E2
-python dota_check.py $D > dota_check.log 2>&1 & DOTA=$!             # many small reads on Drive: beside the downloads
+pip install -q pillow==12.3.0                                        # the version that made the 128 px caches: needed for identical pixels
+SKIP_DOTA_CACHE=1 bash colab/bootstrap.sh                            # official annotations
+python tools/verify_224.py dota $D > dota_check.log 2>&1 & DOTA=$!   # many small reads on Drive: beside the downloads
 echo "free: Drive $(left /content/drive/MyDrive) GiB, VM $(left /content) GiB, vCPU $(nproc)"
 echo "== CAP-DATA"
 if [ -f $D/cap_256.tar ]; then echo "already on Drive"; else
@@ -46,6 +35,7 @@ if [ -f $D/dada_256.tar ]; then echo "already on Drive"; else
   python tools/build_dada_cache.py --root data/DADA2000 --workers "$(nproc)" --no-jpeg --test-only --size 256
   python tools/check_cache.py data/DADA2000/cache_256
   save dada_256.tar data/DADA2000 cache_256
+  python tools/verify_224.py dada || echo "WARNING: DADA check failed"
 fi
 ok=1; wait $DOTA || ok=0; cat dota_check.log
-[ $ok = 1 ] && echo "DATA224 OK" || echo "DATA224: CAP and DADA done; DoTA shards incomplete or damaged: run colab/setup_cache256.sh"
+[ $ok = 1 ] && echo "DATA224 OK" || echo "DATA224: CAP and DADA done; DoTA shards incomplete or damaged: run colab/setup_cache256.sh if shards are missing"
