@@ -6,6 +6,9 @@ its videos may be used only after `match` and `index`. Parts are downloaded one 
 A sample of 826 videos showed that ids below 6000 and 9000-12000 are almost all DoTA copies: they are skipped while streaming.
   python tools/build_cap_cache.py stream --out data/CAP --group 43        (one process per group: 1-10 11 12-42 43 44-62)
 Output of stream: <out>/frames_128/<type>_<id>.npy (uint8 [T,128,128,3], all original frames, stored and resized exactly as the DoTA cache) + .json (frame numbers).
+Larger frames for training (--size 256): <out>/frames_256/<clip>.jpgs (src/jpeg_cache.py), only the clips that index.json uses.
+  python tools/build_cap_cache.py stream --out data/CAP --group 43 --size 256
+  python tools/build_cap_cache.py check  --out data/CAP --size 256        every clip of index.json is there with one frame per label
   python tools/build_cap_cache.py match  --out data/CAP      nearest DoTA (all splits) and DADA-2000 test clip of every video -> matches.json
   python tools/build_cap_cache.py sequences --out data/CAP   the same for 1 s sequences (finds cropped and partial copies) -> sequences.json
   python tools/build_cap_cache.py index  --out data/CAP      drops duplicates, sets FPS and labels -> index.json (read by oneshot/data.py)
@@ -19,19 +22,36 @@ from PIL import Image
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 from build_dada_cache import REPO, REV, fetch
+from src.jpeg_cache import encode, open_video, write_video
 
-SIZE = 128
+SIZE = 128                                                           # match, sequences and index always use this size
 WANTED = lambda i: 6000 <= i < 9000 or i >= 12000
 
 
-def small(b):
+def small(b, size=SIZE):
+    """uint8 array at 128 px, JPEG bytes at any other size."""
     with Image.open(io.BytesIO(b)) as im:
-        im.draft("RGB", (SIZE * 2, SIZE * 2))
-        return np.asarray(im.convert("RGB").resize((SIZE, SIZE), Image.BICUBIC))
+        im.draft("RGB", (size * 2, size * 2))
+        a = np.asarray(im.convert("RGB").resize((size, size), Image.BICUBIC))
+    return a if size == SIZE else encode(a)
 
 
-def stream(out, group):
-    d, tmp = os.path.join(out, "frames_128"), os.path.join(out, f"tmp_{group}"); done_f = os.path.join(out, f"done_{group}")
+def check(out, size):
+    V, bad = json.load(open(os.path.join(out, "index.json")))["videos"], []
+    for v, m in V.items():
+        try:
+            ok = open_video(os.path.join(out, f"frames_{size}"), v).shape == (len(m["labels"]), size, size, 3)
+        except Exception:
+            ok = False
+        if not ok:
+            bad.append(v)
+    print(f"CAP {size} px: {len(V)} clips used, {len(bad)} missing or damaged {bad[:5]}"); return bool(bad)
+
+
+def stream(out, group, size=SIZE):
+    tag = group if size == SIZE else f"{group}_{size}"
+    d, tmp = os.path.join(out, f"frames_{size}"), os.path.join(out, f"tmp_{tag}"); done_f = os.path.join(out, f"done_{tag}")
+    used = None if size == SIZE else set(json.load(open(os.path.join(out, "index.json")))["videos"])
     if os.path.exists(done_f):
         return print(group, "already complete")
     os.makedirs(d, exist_ok=True); os.makedirs(tmp, exist_ok=True)
@@ -67,7 +87,10 @@ def stream(out, group):
             if ok:
                 if shutil.disk_usage(d).free < 10e9:
                     raise RuntimeError("less than 10 GB of free disk space: stopped")
-                p = os.path.join(d, cur + ".npy"); np.save(p + ".tmp.npy", np.stack([fr[i].result() for i in ok])); os.replace(p + ".tmp.npy", p)
+                if size == SIZE:
+                    p = os.path.join(d, cur + ".npy"); np.save(p + ".tmp.npy", np.stack([fr[i].result() for i in ok])); os.replace(p + ".tmp.npy", p)
+                else:
+                    write_video(os.path.join(d, cur + ".jpgs"), [fr[i].result() for i in ok])
                 json.dump({"group": group, "frames": ok, "bad": len(k) - len(ok)}, open(os.path.join(d, cur + ".json"), "w"))
 
     with ThreadPoolExecutor(4) as ex, tarfile.open(fileobj=gz.stdout, mode="r|", bufsize=1 << 20) as tf:
@@ -75,11 +98,11 @@ def stream(out, group):
             if not m.isfile() or not m.name.lower().endswith((".jpg", ".png")):
                 continue
             s = [x for x in m.name.split("/")[:-1] if x != "images"]; v = "_".join(s[-2:]); i = int(s[-1])
-            if not WANTED(i):
+            if not WANTED(i) or used is not None and v not in used:
                 continue
             if v != cur:
                 flush(); cur, fr = v, {}; n += 1
-            fr[int(re.findall(r"\d+", m.name.rsplit("/", 1)[-1])[-1])] = ex.submit(small, tf.extractfile(m).read())
+            fr[int(re.findall(r"\d+", m.name.rsplit("/", 1)[-1])[-1])] = ex.submit(small, tf.extractfile(m).read(), size)
         flush()
     if err or gz.wait():
         raise RuntimeError(f"{group}: {err or 'gzip failed'}")
@@ -202,7 +225,11 @@ def index(out):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("step", choices=["stream", "match", "sequences", "index"]); ap.add_argument("--out", default="data/CAP"); ap.add_argument("--group")
+    ap = argparse.ArgumentParser(); ap.add_argument("step", choices=["stream", "match", "sequences", "index", "check"]); ap.add_argument("--out", default="data/CAP"); ap.add_argument("--group")
     ap.add_argument("--dota", default="data/DoTA/cache_128"); ap.add_argument("--dada", default="data/DADA2000/cache_128"); ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--size", type=int, default=SIZE, help="stream and check only")
     a = ap.parse_args()
-    stream(a.out, a.group) if a.step == "stream" else index(a.out) if a.step == "index" else {"match": match, "sequences": sequences}[a.step](a.out, a.dota, a.dada, a.workers)
+    if a.step == "check":
+        sys.exit(check(a.out, a.size))
+    assert a.size == SIZE or a.step == "stream", "duplicates are searched at 128 px"
+    stream(a.out, a.group, a.size) if a.step == "stream" else index(a.out) if a.step == "index" else {"match": match, "sequences": sequences}[a.step](a.out, a.dota, a.dada, a.workers)

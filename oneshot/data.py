@@ -10,6 +10,7 @@ import torch
 from torch.utils.data import Dataset
 
 from movad_scratch.data import movad_labels, resize
+from src.jpeg_cache import open_video
 
 DOTA_W, DOTA_H = 1280, 720
 
@@ -34,9 +35,9 @@ def records(index, videos, cache_dir, boxes):
     return [{"path": os.path.join(cache_dir, v + ".npy"), "y": movad_labels(index[v]), "ego": int(bool(index[v]["ego"])), "stride": 1, "boxes": boxes[v], "src": 0} for v in videos]
 
 
-def cap_records(cap_dir):
+def cap_records(cap_dir, frames="frames_128"):
     """<cap_dir>/index.json, written by tools/build_cap_cache.py filter. Labels are given for every stored frame; stride 3 = 30 FPS."""
-    return [{"path": os.path.join(cap_dir, "frames_128", v + ".npy"), "y": np.array(m["labels"], np.int64), "ego": m["ego"], "stride": m["stride"], "boxes": {}, "src": 1}
+    return [{"path": os.path.join(cap_dir, frames, v + ".npy"), "y": np.array(m["labels"], np.int64), "ego": m["ego"], "stride": m["stride"], "boxes": {}, "src": 1}
             for v, m in json.load(open(os.path.join(cap_dir, "index.json")))["videos"].items()]
 
 
@@ -98,7 +99,7 @@ class Pairs(Dataset):
 
     def __getitem__(self, k):
         r = self.recs[self.items[k]]
-        arr, T, back = np.load(r["path"], mmap_mode="r"), self.F, self._back(r)
+        arr, T, back = open_video(*os.path.split(r["path"][:-4])), self.F, self._back(r)      # .npy, or .jpgs of the 256 px caches
         fr = [self._end(r, want, back[0]) - back for want in (1, 0)]
         seen = [r["boxes"][t] for f in fr for t in f if t in r["boxes"]]
         seen = np.concatenate(seen) if seen else np.zeros((0, 4))
@@ -116,7 +117,7 @@ class Pairs(Dataset):
                 d = np.round((i >= 0)[:, None] * np.exp(-i.clip(0) / 3)[:, None] * np.random.uniform(-0.05, 0.05, (T, 2)) * [W, H]).astype(int)
                 c = np.stack([arr[q][np.clip(np.arange(y0, y1) + v, 0, H - 1)][:, np.clip(np.arange(x0, x1) + u, 0, W - 1)] for q, (u, v) in zip(f, d)])
             else:
-                c = arr[f[0]:f[-1] + 1][f - f[0]][:, y0:y1, x0:x1].copy()
+                c = arr[f][:, y0:y1, x0:x1].copy()
             if hole:
                 hx, hy, hw, hh = hole
                 c[:, max(0, int(hy * H) - y0):max(0, int((hy + hh) * H) - y0), max(0, int(hx * W) - x0):max(0, int((hx + hw) * W) - x0)] = 110
@@ -144,7 +145,7 @@ class Whole(Dataset):
         return len(self.videos)
 
     def __getitem__(self, i):
-        return resize(np.load(os.path.join(self.dir, self.videos[i] + ".npy"), mmap_mode="r")[::self.stride], self.size).permute(1, 0, 2, 3).contiguous(), i
+        return resize(open_video(self.dir, self.videos[i])[::self.stride], self.size).permute(1, 0, 2, 3).contiguous(), i
 
 
 def color(x, strength, blur=0.0):

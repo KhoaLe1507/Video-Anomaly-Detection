@@ -1,0 +1,11 @@
+# Run A at 224 px, random init. Everything as run A (dota_cap.yaml) except the input size, the 256 px cache (128 -> 112 becomes 256 -> 224) and
+# train.accumulate: 32 videos per update as run A, in 4 parts of 8, because one window needs 4x the memory. BatchNorm then sees 16 windows, not 64.
+base: dota_cap.yaml
+output_dir: outputs/oneshot/dota_cap_224
+data:
+  cache_dir: data/DoTA/cache_256
+  cap_frames: frames_256
+model:
+  size: 224
+train:
+  accumulate: 4

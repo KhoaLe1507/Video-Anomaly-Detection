@@ -19,6 +19,7 @@ from torch.utils.data import Dataset
 from movad_scratch.data import resize
 from src.cross_eval import STRIDE, metrics, position_scores
 from src.data import load_index
+from src.jpeg_cache import open_video
 from .model import make_model
 from .train import score_videos
 
@@ -33,13 +34,13 @@ class Streams(Dataset):
 
     def __getitem__(self, i):
         v, o = self.items[i]
-        a = np.load(os.path.join(self.cache, v + ".npy"), mmap_mode="r")[o::STRIDE]
+        a = open_video(self.cache, v)[o::STRIDE]
         return resize(a, self.size).permute(1, 0, 2, 3).contiguous(), i
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", required=True); ap.add_argument("--out"); ap.add_argument("--cache", default="data/DADA2000/cache_128")
+    ap.add_argument("--run", required=True); ap.add_argument("--out"); ap.add_argument("--cache", help="default: cache_128, or cache_256 for models above 128 px")
     ap.add_argument("--dota", default="data/DoTA/dataset"); ap.add_argument("--limit", type=int, help="first N videos (pipeline test)")
     a = ap.parse_args()
     out = a.out or os.path.join(a.run, "dada")
@@ -48,6 +49,7 @@ def main():
     ck = torch.load(os.path.join(a.run, "checkpoints", "best.pth"), map_location="cpu", weights_only=False)
     assert ck.get("origin") in ("oneshot", "oneshot-control-kinetics400"), "a checkpoint of oneshot/train.py"
     model = make_model(ck["config"]["model"]); model.load_state_dict(ck["model"]); model.to(dev).eval()
+    a.cache = a.cache or f"data/DADA2000/cache_{128 if model.size <= 128 else 256}"
     index = load_index(a.cache)
     videos = sorted(v for v in index if index[v]["subset"] == "test")[:a.limit]
     tag = "test" + (f"_first{a.limit}" if a.limit else "")

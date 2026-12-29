@@ -1,145 +1,120 @@
-# Bàn giao ngữ cảnh (tính đến 2026-12-19)
+# Bàn giao ngữ cảnh (cập nhật 2026-12-30, theo commit `35c6165`)
 
-Nhánh làm việc: `colab-setup` (không phải `main`). Quy tắc làm việc: `CLAUDE.md`.
+Nhánh làm việc: `colab-setup` (không phải `main`). Quy tắc làm việc: `CLAUDE.md`. Bản nháp bài báo và bảng kết quả đầy đủ: `README.md`. Dữ liệu: `docs/DATA.md`.
 
 ## 1. Mục tiêu
-Bài báo về phát hiện tai nạn giao thông từ camera hành trình, câu hỏi chính: **có cần pretrain video quy mô lớn không?** Người dùng muốn ghép encoder train from scratch của mình với memory kiểu VAD-JEPA (SG-SlotSSM), **mục tiêu 86-88 AUC** trên DoTA, ngang Simple-TAD. Đây là mục tiêu, chưa có kết quả nào chứng minh.
+Bài báo về phát hiện tai nạn giao thông online từ camera hành trình. Câu hỏi chính: **có cần pretrain video quy mô lớn không?**
+Mốc đặt ra là 86-88 AUC trên DoTA, ngang Simple-TAD. **Run A đã vào khoảng này** (86.29 ở t>=15, 87.13 ở t>=4), khởi tạo ngẫu nhiên, ảnh 112 px.
 
 ## 2. Kết quả hiện có
+Online, không làm mượt, mỗi model một seed. DADA-2000 là zero-shot, **chưa kiểm tra trùng** với DoTA.
 
-| Model | Tham số | DoTA test t>=4 | pm_auc | DoTA test t>=15 | DADA-2000 (zero-shot) |
+| Model (từ đầu, 112 px) | Tham số | DoTA test t>=4 | pm_auc | DoTA test t>=15 | DADA AUC / pm |
 |---|---|---|---|---|---|
-| R(2+1)D-18, cửa sổ 8 frame, không memory | 31.30M | **82.91** | 79.00 | **81.79** | **79.29** (pm 76.24) |
-| `2_lstm_16`: Conv-Swin 4 frame + LSTM 2 tầng, 16 bước | 14.25M | 81.61 | 77.81 | 80.77 | 76.89 (pm 73.82) |
+| **Run A**: Conv-Swin 16 frame, DoTA + CAP (`oneshot/dota_cap`) | 14.57M | **87.13** | **84.14** | **86.29** | **84.47 / 81.17** |
+| **Run B**: như A, chỉ DoTA (`oneshot/dota`) | 14.57M | 85.96 | 83.11 | 85.11 | 83.13 / 79.97 |
+| Conv-Swin 4 frame + LSTM (`2_lstm_v2_20ep`) | 16.81M | 84.36 | 78.98 | 82.85 | 79.73 / 76.30 |
+| Conv-Swin 4 frame + SG-SlotSSM (`2_slots_v2_20ep`) | 15.82M | 83.87 | 78.89 | 82.56 | 79.36 / 76.18 |
+| R(2+1)D-18, 8 frame, công thức cũ | 31.30M | 82.91 | 79.00 | 81.79 | 79.29 / 76.24 |
+| `2_lstm_16` | 14.25M | 81.61 | 77.81 | 80.77 | 76.89 / 73.82 |
 
-- Trên 1,376 video chung với MOVAD (640x480, 82.17): `2_lstm_16` đạt 81.49, chênh -0.7, khoảng tin cậy [-1.5, +0.1]; R(2+1)D đạt 82.82.
-- `1_hybrid_more` (Conv-Swin, không memory), **chỉ có val**: 80.91 / pm 78.27 / t>=15 80.72. Thêm LSTM (`2_lstm_16`) trên val: 82.44 / pm 78.95 / t>=15 81.97.
-- R(2+1)D trên val: 83.74 / pm 80.0 / t>=15 83.1.
-- Simple-TAD công bố (t>=15): DAPT-S 86.4, B 87.9, L 88.4.
-- Test đã dùng cho hai model ở bảng trên. Không chỉnh thêm theo test.
+- Simple-TAD công bố (t>=15, 224 px): VideoMAE-S 83.7, DAPT-S 86.4, DAPT-B 87.9, DAPT-L 88.4. DADA: VideoMAE-S 83.7, DAPT-S 84.3.
+- Run A ở t>=15 có khoảng tin cậy 95% [85.4, 87.1] (bootstrap theo video, 300 lần): nói "ngang DAPT-S" được, chưa vượt DAPT-B/L.
+- Thêm CAP (A so với B, t>=15): +1.18, khoảng tin cậy [+0.8, +1.6]. Khoảng này chưa tính dao động giữa các seed.
+- Nhãn `accident_id` của Simple-TAD và nhãn MOVAD cho cùng 86.29 ở t>=15.
+- Val của run A: 88.20 / pm 85.70 / t>=15 87.48 (epoch 37). Run B: 86.91 / 84.34 (epoch 32). Sau đỉnh cả hai overfit nhẹ, và được dừng ở epoch 60 và 63.
+- Test đã dùng cho các model trong bảng. **Không chỉnh thêm theo test.**
 
-**Đừng dùng số 0.8395 của `2_lstm`**: nó được thổi lên vì LSTM nhận ra lúc video bắt đầu qua các bản sao của frame 0. Bỏ mẹo đó còn 0.790. Đã sửa bằng `pad_start: false`.
+## 3. Run A gồm những gì
+- `oneshot/model.py`: 2 tầng conv + 2 tầng Video Swin có attention causal. Vào 16 frame ở 10 FPS, ra 8 điểm online; điểm k chỉ thấy frame 0..2k+1.
+- Loss một giai đoạn (`oneshot/losses.py`): nhãn frame, xếp hạng trong cùng video, vị trí tai nạn (học từ box DoTA, lúc test không cần box), ego, tái tạo patch bị che.
+- 80 epoch theo lịch, EMA, 16.000 cặp cửa sổ mỗi epoch, khoảng 0.23 giờ/epoch trên một RTX 5060 Ti. Chọn checkpoint theo val `auc_movad`.
+- Dữ liệu: 2.947 video DoTA train + 3.033 clip CAP-DATA. CAP đã lọc trùng với toàn bộ DoTA và DADA test (`docs/DATA.md` mục 5).
+- **Chưa ablate** từng loss, nên chưa biết phần nào đem lại lợi ích.
 
-## 3. Đã học được gì về memory
-Chi tiết: `docs/memory_gain/REPORT.md`.
-- Ở VAD-JEPA, LSTM với chuỗi dài (VCL 64) có lợi ích thật: pm +4.1 so với encoder-only.
-- SG-SlotSSM top-k 4 hơn LSTM cùng độ dài +1.49 AUC nhưng chỉ +0.27 pm_auc (khoảng tin cậy chứa 0). Phần hơn **chủ yếu do vị trí thời gian**.
-- Trên feature R(2+1)D đóng băng của mình, memory thêm tối đa khoảng **+1 pm_auc**, dù 16 hay 64 bước, feature hẹp hay rộng. Vậy "LSTM ít bước quá" không phải nguyên nhân chính.
-- Suy luận, chưa chứng minh: encoder giám sát đã bỏ bớt thông tin về cảnh, hoặc thông tin cần thiết đã nằm trong cửa sổ ngắn.
-- Memory vật thể "ghi-giữ-nhả" đã **thất bại** theo tiêu chí đặt trước (`outputs/time_vad_scratch/reports/proposed_method_whr.md`). So sánh với quá khứ (lag) cũng không có lợi ích thật (`lag_probe.md`).
+## 4. Việc đang dở
+Trạng thái dưới đây lấy từ log trên git. **Chưa rõ các run này còn chạy trên server hay không**: hỏi người dùng hoặc kiểm tra `tmux ls`, `nvidia-smi` và log trước khi khởi động, để không chạy trùng.
 
-## 4. Việc tiếp theo: Conv-Swin + SG-SlotSSM, chạy trên server (người dùng chốt 2026-12-20)
-Memory là bản tự viết bằng PyTorch theo ý tưởng của VAD-JEPA (`movad_scratch/slots.py`), nhỏ hơn bản gốc: 16 slot x 256, 2 tầng, top-k 4.
-Encoder và memory train chung trên chuỗi 60 frame, gradient đi qua cả chuỗi. Đã qua test CPU, **chưa chạy trên GPU**.
+| Run | Trả lời câu hỏi | Trạng thái trong log | Lệnh |
+|---|---|---|---|
+| `r2p1d_cap`: R(2+1)D-18 (33.26M), công thức của run A | Transformer hay công thức train tạo ra kết quả? | Xong epoch 0-15 trên 80. Dừng ngày 21/12, khởi động lại 24/12 15:49, sau đó không có log | `./oneshot/run_r2p1d.sh 0` |
+| `control_r2p1d_k400`, `control_r2p1d_k400_lr1e-4`: như trên, thân mạng từ Kinetics-400 | Pretrain thêm được bao nhiêu? | Có code, chưa có kết quả trên git | `./oneshot/run_control.sh <gpu> [tên]` |
+| `dota_cap_s2`: run A, seed 43, dừng ở epoch 50 | Dao động giữa các seed? | Chưa xong epoch nào | `./oneshot/run_seed2.sh 1` |
 
-| Config | Khác gì | Trả lời |
+**R(2+1)D đang cao hơn Conv-Swin ở cùng epoch (val):**
+
+| Epoch | Run A: AUC / pm | `r2p1d_cap`: AUC / pm |
 |---|---|---|
-| `2_slots_v2` (chạy đầu tiên) | slot đọc tầng 3 + tầng 4 của Swin, cộng phần thay đổi giữa hai nửa cửa sổ | Thiết kế đạt bao nhiêu? |
-| `2_lstm_v2` | LSTM đọc đúng các token đó | Có phải nhờ slot? |
-| `2_slots_v2_s4` | slot chỉ đọc tầng 4 | Có phải nhờ tầng 3 còn giữ vùng ảnh? |
+| 8 | 83.56 / 80.20 | 85.69 / 82.74 |
+| 12 | 85.63 / 82.60 | 86.60 / 83.99 |
+| 15 | 86.28 / 83.22 | **87.25 / 84.76** |
+| đỉnh | **88.20 / 85.70** (epoch 37) | chưa biết |
 
-Cả ba giữ lớp phân loại theo frame của `1_hybrid_more`; memory chỉ cộng thêm vào logit, bắt đầu từ 0. Log mỗi epoch in kèm `frame classifier alone`.
+Nó có thể ngang hoặc vượt run A, nên **chưa được viết là kết quả tốt nhờ transformer**. Luận điểm "không cần pretrain, công thức train là chính" không phụ thuộc vào việc này.
 
-Cần có: `data/DoTA/cache_128` và `outputs/movad_scratch/1_hybrid_more/checkpoints/best.pth` (Drive `VAD/outputs/movad_scratch/1_hybrid_more/checkpoints/`).
-```bash
-python -m movad_scratch.tests.test_all
-CUDA_VISIBLE_DEVICES=0 python -m movad_scratch.train --config movad_scratch/configs/2_slots_v2.yaml --bench     # tốc độ, VRAM
-CUDA_VISIBLE_DEVICES=0 bash movad_scratch/run.sh 2_slots_v2      # trong tmux; chạy lại cùng lệnh để train tiếp
-CUDA_VISIBLE_DEVICES=1 bash movad_scratch/run.sh 2_lstm_v2
-```
-Thiếu VRAM: thêm `train.batch_size=2 train.accumulate=2` (dùng cho cả ba bản).
-Mốc trên val (t>=4 / pm / t>=15): encoder 80.91 / 78.27 / 80.72; LSTM 16 bước 82.44 / 78.95 / 81.97. Không chấm test.
+Thứ tự đề xuất (của Claude, chưa được duyệt): `r2p1d_cap`, rồi control Kinetics, rồi seed 43, sau đó mới ablation các loss. Ước tính theo tốc độ đã đo, mỗi run một GPU:
+- `r2p1d_cap`: 0.38 giờ/epoch, còn khoảng 24 giờ nếu chạy đủ 80 epoch.
+- Control Kinetics: khoảng 30 giờ mỗi bản nếu đủ 80 epoch (giả định cùng tốc độ).
+- Seed 43: khoảng 12 giờ.
 
-### Kết quả R(2+1)D 224 (xong 2026-12-19, chỉ val, 1 seed)
-Epoch 10: AUC t>=15 **83.96** (112 px: 82.80), pm 81.53 (80.13); mức tăng pm +1.45, khoảng tin cậy 90% [+0.2, +2.7]. Đạt cả hai mốc nên giữ 224.
-Trung bình epoch 8-12: 83.5 so với 82.2. Checkpoint ở Drive `VAD/outputs/r2plus1d_224/checkpoints`. Dừng ở epoch 13 vì hết CU. Chưa chấm test.
+Lưu ý khi chạy:
+- Chạy tiếp cần `checkpoints/last.pth` trên server; không có thì script train lại từ đầu.
+- `docs/DATA.md` (25/12) ghi trước khi tạm xóa `data/`. Kiểm tra bằng `python tools/data_manifest.py check`; thiếu thì dựng lại theo file đó.
+- Control Kinetics là ngoại lệ duy nhất được dùng trọng số pretrained, người dùng cho phép ngày 24/12, chỉ để đối chứng. Chọn giữa hai learning rate trên val.
+- Xong thì chấm test một lần cho model cuối: `python -m oneshot.train --config <config> --eval test`, rồi `python -m oneshot.eval_dada --run <thư mục run>`.
 
-## 4b. Đã xong: cách chạy R(2+1)D 224
-**Train R(2+1)D-18 ở 224x224 TỪ ĐẦU, chỉ encoder, không memory.** Người dùng đã đồng ý train và chọn **chạy trên Colab**: `colab/setup_cache256.sh` (máy CPU) rồi `colab/train224.sh` (A100), khởi động bằng `colab/run_in_kernel.py`. Trước khi chạy ở nơi khác, hỏi người dùng để không chạy trùng. Các bước dưới đây là **phương án dự phòng trên server**. Trạng thái: code xong, **chưa có cache, chưa chạy trên GPU, chưa train**.
+## 4b. Run A và R(2+1)D ở 224 px (người dùng yêu cầu 2026-12-30, chạy trên Colab)
+Trạng thái: code đã test trên CPU, **chưa train**. Khởi tạo ngẫu nhiên, giữ nguyên công thức của bản 112; chỉ đổi cỡ ảnh, cache và số lần tích lũy gradient (vẫn 32 video mỗi lần cập nhật).
 
-**Câu hỏi của thí nghiệm:** chỉ tăng ảnh từ 112 lên 224 thì encoder có mạnh lên rõ không?
+| | Config | Colab (GPU 40 GB) | RTX 5060 Ti 16 GB |
+|---|---|---|---|
+| Run A 224 | `oneshot/configs/dota_cap_224.yaml` | `colab/oneshot224_a.sh`, tích lũy 2 | `./oneshot/run_224.sh a <gpu>`, tích lũy 4 |
+| R(2+1)D 224 | `oneshot/configs/r2p1d_cap_224.yaml` | `colab/oneshot224_r2p1d.sh`, tích lũy 4 | `./oneshot/run_224.sh r2p1d <gpu>`, tích lũy 8 |
 
-### Các bước
-1. **Kiểm tra máy:** `nvidia-smi`, `nproc`, `free -g`, `df -h`, `python -c "import torch; print(torch.__version__, torch.cuda.device_count())"`. Cài theo `requirements.txt` nếu thiếu.
-2. **Dữ liệu:** cần `data/DoTA/dota/frames` và `data/DoTA/dataset` (annotation). Tìm trên máy trước, vì bản 112 từng train ở máy Linux này. Nếu không có thì tải theo `docs/SETUP.md` bước 1 (khoảng 55 GB, cần token Kaggle).
-   - Ổ đĩa: khoảng 59 GB zip + 60 GB frame + 94 GB cache, tức 215 GB lúc cao nhất. Xóa zip sau khi giải nén thì còn khoảng 155 GB. Hỏi người dùng trước khi xóa gì.
-   - Nên để cache trên SSD/NVMe: lúc train đọc ngẫu nhiên khoảng 100 MB/s trở lên.
-3. **Tạo cache** (chạy lại được nếu bị ngắt, có kiểm tra đủ video ở cuối):
-   ```bash
-   bash scripts/r2plus1d_224.sh cache
-   ```
-4. **Đo tốc độ và VRAM**, vài phút:
-   ```bash
-   bash scripts/r2plus1d_224.sh bench
-   ```
-   Báo kết quả cho người dùng. Ước tính là khoảng 1.2 giờ/epoch. Nếu trên khoảng 1.6 giờ/epoch, hết VRAM, hoặc chờ dữ liệu trên 10% thì xử lý hoặc hỏi lại trước khi train.
-5. **Train trong tmux**, bị ngắt thì chạy lại đúng lệnh này:
-   ```bash
-   tmux new -s r224 'bash scripts/r2plus1d_224.sh train'
-   ```
-   Kiểm tra log sau 1-2 phút. Ước tính khoảng 13 giờ nếu dừng sau 11 epoch, 18 giờ nếu 15 epoch; tối đa 24 giờ.
-6. **So sánh trên val**, rồi báo người dùng và dừng lại chờ quyết định:
-   ```bash
-   bash scripts/r2plus1d_224.sh compare
-   ```
-   Sau đó commit log, báo cáo và dự đoán val (không commit checkpoint hay cache).
+- Khác biệt kèm theo: BatchNorm tính trên ít cửa sổ hơn bản 112 (trên Colab là một nửa, ở cả hai model).
+- Dữ liệu: `docs/DATA.md` mục 7. Trên Colab chạy `colab/setup_data224.sh` (máy CPU) trước.
+- Chỉ chấm val. Mốc so: run A 112 đạt 88.20 / pm 85.70 / t>=15 87.48.
 
-### Chi tiết
-- Config `configs/r2plus1d_224.yaml` giữ nguyên công thức của bản 112; chỉ đổi ảnh 224, batch 16 x 4 lần tích lũy (batch tổng vẫn 128) và **không chấm test** (`eval.test: false`). Khác biệt kèm theo: BatchNorm tính trên 16 clip thay vì 64. Nếu chỉ có 1 GPU, script tự đổi sang tích lũy 8 lần.
-- Ước lượng trên 2x RTX 5060 Ti: bản 112 mất 0.30 giờ/epoch, nên 224 khoảng 1.2 giờ/epoch. Giới hạn 24 giờ và early stopping 6 epoch giữ nguyên. Bản 112 đạt đỉnh ở epoch 4 rồi overfit.
-- Vì sao 224: Simple-TAD cũng dùng 224; 384 (VAD-JEPA) tốn khoảng 12 lần so với 112, 640x480 (MOVAD) khoảng 24 lần.
-- Vì sao train từ đầu, không train tiếp từ checkpoint 112: một lần chạy, kết quả dễ giải thích.
+## 5. Đã học được gì
+**Memory** (bảng đầy đủ trong `README.md`):
+- Trên encoder 16 frame, SG-SlotSSM không thêm gì. Run A test: 87.05 / pm 84.21, không memory là 87.13 / 84.14. Run B trên DADA còn giảm 1.4 AUC.
+- Các biến thể khác trên run A cũng không có lợi trên val: chuỗi 128, LSTM, train chung (`mem/direct`), hai giai đoạn (`mem/lpft`, dừng sớm).
+- Trên encoder 4 frame, slot không hơn LSTM (83.87 so với 84.36 trên test).
+- Phần lớn AUC mà memory thêm cho model cửa sổ ngắn đến từ vị trí thời gian. Phân tích VAD-JEPA: `docs/memory_gain/REPORT.md`.
 
-- Xử lý ảnh: cache ép cả khung 1280x720 về 256x256; train cắt ngẫu nhiên 50-100% diện tích, val dùng cả khung. Simple-TAD cũng ép thẳng về 224 khi test, nhưng khi train **không crop** mà thêm viền ngẫu nhiên (khoảng 58% clip). Crop có thể cắt mất chỗ tai nạn (suy luận, chưa đo). Không đổi trong lần chạy này.
+**Zoom vào vùng nghi có tai nạn** (`zoom_A`, run A đóng băng): không có lợi trên val (pm cao nhất 85.73, run A 85.70).
 
-**Mốc so sánh trên val (bản 112, nhãn của `src.train`):** AUC t>=15 82.8; pm_auc t>=4 80.0. `compare` tự tính cả hai bản trên cùng frame. (Số 83.1 ở mục 2 dùng nhãn của MOVAD, đừng so với log train.)
+**Ảnh 224** (R(2+1)D công thức cũ, chỉ val, dừng ở epoch 13): t>=15 83.96 so với 82.80, pm 81.53 so với 80.13. Chưa thử 224 với công thức của run A. Code: `scripts/r2plus1d_224.sh`.
 
-| Kết quả trên val | Làm tiếp |
-|---|---|
-| AUC và pm_auc đều tăng từ 1 điểm trở lên | Giữ 224, ghép LSTM, train chung 60 bước |
-| Tăng ít hơn hoặc không tăng | Về 112: LSTM 60 bước train chung, rồi nghiên cứu feature |
+**Không làm lại:** memory trên run A hoặc run B; zoom kiểu `zoom_A`; GRU/LSTM trên feature R(2+1)D cũ đã đóng băng; so sánh với quá khứ (lag); memory "ghi-giữ-nhả"; train Conv-Swin 4 frame lâu hơn; `2_lstm` với `pad_start: true` (số 0.8395 bị thổi lên do nhận ra đầu video, thực chất 0.790).
 
-Mốc 1 điểm do Claude đề xuất. Nếu sát mốc thì chạy thêm seed.
-
-**Để sau, chưa duyệt:**
-- `2_lstm_16` với `data.seq_len=60` (Conv-Swin, train chung, `pad_start: false`). Bản 32 bước cũ (`2_lstm`) bị lỗi nhận ra đầu video nên không dùng để kết luận.
-- Nghiên cứu feature nào giúp memory: giữ LSTM, đổi thứ encoder học (chỉ nhãn; thêm box; thêm loại tai nạn/ego; thêm dự đoán feature tương lai kiểu JEPA), đo pm_auc có và không có memory.
-- Thay random crop bằng viền ngẫu nhiên kiểu Simple-TAD; trước đó dùng box của DoTA đếm xem crop cắt mất tai nạn bao nhiêu lần (chạy được trên CPU).
-- Cửa sổ 16 frame; giữ tỉ lệ 16:9; SG-SlotSSM (chưa code, phải có LSTM cùng độ dài để đối chứng).
-
-**Không làm lại:** GRU 16/32/64 bước hoặc feature rộng hơn trên encoder đóng băng; train Conv-Swin 4 frame 112 lâu hơn; lag; memory ghi-giữ-nhả; `2_lstm` với `pad_start: true`.
-
-## 5. Không có trên git, cần chuẩn bị trên server
-**Tải lại và dựng lại DoTA, DADA-2000, CAP-DATA (kèm cách lọc trùng): `docs/DATA.md`.**
-
+## 6. Không có trên git
 | Thứ | Lấy ở đâu |
 |---|---|
-| Frame DoTA, annotation, `cache_128` (khoảng 22 GB) | Các lệnh trong `docs/SETUP.md`; `cache_128.tar` có trên Google Drive `VAD/data/` |
-| R(2+1)D 112 `best.pth` (376 MB), không cần cho bản 224 | Laptop: `Downloads/outputs/r2plus1d_scratch/checkpoints/`; đặt vào `outputs/r2plus1d_scratch/checkpoints/` |
-| `1_hybrid_more`, `2_lstm_16` `best.pth` | Chỉ ở Google Drive: `VAD/outputs/movad_scratch/<tên>/checkpoints/`; đặt vào `outputs/movad_scratch/<tên>/checkpoints/` |
-| Encoder TIME-VAD (381 MB mỗi file) | Laptop: `outputs/time_vad_scratch/encoder_*/checkpoints/`; chỉ cần nếu làm tiếp phần đó |
-| DADA-2000 | Drive `VAD/data/` (4 file tar), hoặc `tools/build_dada_cache.py` |
+| DoTA, DADA-2000 test, CAP-DATA | Dựng lại theo `docs/DATA.md` |
+| Checkpoint trong `outputs/oneshot/*/checkpoints/` (run A, run B, `r2p1d_cap`) | Không có trên git hay laptop; tìm trên server đã train. **Nên sao lưu run A** |
+| `1_hybrid_more`, `2_lstm_16` `best.pth` | Google Drive `VAD/outputs/movad_scratch/<tên>/checkpoints/` |
+| R(2+1)D 112 công thức cũ, `best.pth` (376 MB) | Laptop: `Downloads/outputs/r2plus1d_scratch/checkpoints/` |
+| R(2+1)D 224 | Google Drive `VAD/outputs/r2plus1d_224/checkpoints/` |
 | Điểm số VAD-JEPA | `bash docs/memory_gain/scripts/fetch_hf_scores.sh` |
-| Repo tham khảo | https://github.com/Anshler/vad-jepa , https://github.com/tue-mps/simple-tad ; MOVAD và các repo khác: clone vào `third_party/ext_*` (git bỏ qua) |
+| Repo tham khảo | https://github.com/Anshler/vad-jepa , https://github.com/tue-mps/simple-tad ; clone vào `third_party/ext_*` (git bỏ qua) |
 
-Split dùng chung (2,947 train / 328 val / 1,402 test video) đã có ở `outputs/time_vad_scratch/splits/`.
+Split 2.947 train / 328 val / 1.402 test có trong git: `outputs/time_vad_scratch/splits/`.
+Server: Linux, 2x RTX 5060 Ti 16 GB, 32 CPU, Torch 2.14.0+cu130.
 
-Phần cứng đã ghi nhận trước đây là 2x RTX 5060 Ti 16 GB trên máy Linux. Kiểm tra lại bằng `nvidia-smi` và `df -h`. `movad_scratch` chạy trên một GPU; `src.train` hỗ trợ DDP. Bản Torch trong `requirements.txt` dùng CUDA 13.0.
+## 7. Bản đồ code
+- `oneshot/`: **code chính hiện nay.** `train.py` (train, `--bench`, `--eval`), `model.py`, `r2plus1d.py`, `data.py`, `losses.py`, `eval_dada.py`; memory: `mem_train.py`, `memory.py`, `eval_mem.py`; `zoom.py`; `kinetics.py` (chỉ cho control). Test: `tests.py`, `mem_tests.py`, `zoom_tests.py`, `kinetics_tests.py`.
+- `movad_scratch/`: Conv-Swin 4 frame + LSTM hoặc slot. `metrics.py` là thước đo chung.
+- `src/`: R(2+1)D công thức cũ, `cross_eval.py` (DADA), `stream/metrics.py` (`auc`, `pm_auc`, `paired_bootstrap`), `jpeg_cache.py` (cache nén).
+- `tools/`: tải dữ liệu, tạo cache, lọc trùng CAP, `data_manifest.py`.
+- `src/vmae/`, `src/timevad/`, `colab/`: các hướng trước, không cần cho việc hiện tại.
+- `outputs/oneshot/<run>/`: `logs/epoch_metrics.csv`, `reports/test_metrics.json`, `dada/metrics_test.json`, `predictions/`.
+- `outputs/time_vad_scratch/reports/`: tổng quan tài liệu, phân tích lỗi, phân tích TIME-VAD (94.44 đến từ lỗi chỉ số nhãn khi đánh giá).
 
-## 6. Bản đồ code và báo cáo
-- `src/`: R(2+1)D-18 (train, đánh giá, `cross_eval.py` cho DADA). `src/stream/metrics.py`: `auc`, `pm_auc`, `paired_bootstrap`.
-- `movad_scratch/`: Conv-Swin + LSTM, README tiếng Việt, `run.sh` (train rồi chấm val).
-- `src/vmae/`: MAE tự pretrain. `src/timevad/`: tái lập TIME-VAD. `src/stream/`: các đầu temporal đã thử.
-- `colab/`: chạy trên Colab, không cần khi dùng server.
-- `TASK.md`, `TASK2.md`: ràng buộc của hai bài R(2+1)D và VideoMAE.
-- `outputs/r2plus1d_scratch/reports/final_report.md`: báo cáo baseline.
-- `outputs/movad_scratch/2_lstm_16_test/`, `outputs/cross_dada/`: kết quả test và DADA.
-- `outputs/time_vad_scratch/reports/`: `research_plan.md` (4 đóng góp C1-C4), `literature_review.md`, `failure_analysis.md`, `low_accident_frames.md`, `paper_analysis.md` (94.44 của TIME-VAD đến từ lỗi chỉ số nhãn khi đánh giá).
-
-Điều cần nhớ từ phân tích lỗi: khoảng 80% AUC bị mất liên quan đến frame tai nạn bị chấm **quá thấp** (0.3 giây đầu, vật ít chuyển động, vật nhỏ), và tai nạn không liên quan xe quay phim khó hơn rõ rệt.
-
-## 7. Lưu ý khi báo cáo số
-- 1,399/1,402 video test DoTA có chung nguồn YouTube với train (đặc điểm của split chính thức).
-- `causality_audit.md` dòng 35 ghi sai: MOVAD pretrain trên Something-Something v2, không phải Kinetics.
+## 8. Lưu ý khi báo cáo số
+- So với Simple-TAD là so qua bài báo: họ dùng ảnh 224, ta 112. Các điểm chưa rõ về cách họ đánh giá nằm ở mục Caveats của `README.md`.
+- Run A có thêm CAP; so với model chỉ dùng DoTA thì lấy run B.
+- 1.399/1.402 video test DoTA có chung nguồn YouTube với train (đặc điểm của split chính thức).
+- Chỉ dùng số thứ tự frame, không cần ảnh, đã được khoảng 0.75-0.78 AUC trên DoTA: luôn kèm `pm_auc`.
 - MOVAD và VAD-JEPA có vẻ chọn checkpoint trên tập test; mình chọn trên val.
-- Ở ngưỡng chọn trên DoTA (0.437), trên DADA R(2+1)D báo nhầm 27.5% frame bình thường: chưa dùng thực tế được.
+- `causality_audit.md` dòng 35 ghi sai: MOVAD pretrain trên Something-Something v2, không phải Kinetics.

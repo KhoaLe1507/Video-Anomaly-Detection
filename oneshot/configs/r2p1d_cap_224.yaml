@@ -1,0 +1,11 @@
+# R(2+1)D-18 at 224 px, random init. Everything as r2p1d_cap.yaml except the input size, the 256 px cache and train.accumulate: 32 videos per
+# update in 8 parts of 4 (2 parts of 16 at 112 px used 14.6 of 15.5 GiB). BatchNorm then sees 8 windows, not 32.
+base: r2p1d_cap.yaml
+output_dir: outputs/oneshot/r2p1d_cap_224
+data:
+  cache_dir: data/DoTA/cache_256
+  cap_frames: frames_256
+model:
+  size: 224
+train:
+  accumulate: 8

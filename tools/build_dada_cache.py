@@ -10,6 +10,7 @@ Index t in the cache = frame file t+1 (DADA counts from 1). Windows at 10 FPS ne
 
   python tools/build_dada_cache.py --root data/DADA2000 --workers 8
   python tools/build_dada_cache.py --root data/DADA2000 --workers 8 --no-jpeg --test-only      (the local cache: 1,023 test clips, 13 GB)
+  python tools/build_dada_cache.py --root data/DADA2000 --workers 8 --no-jpeg --test-only --size 256      (cache_256/<clip>.jpgs, src/jpeg_cache.py)
   python tools/build_dada_cache.py --root <dir> --local-archive head.bin --allow-partial      (test on a small piece)
 Resumable: finished videos are skipped, but the stream starts from the beginning again.
 """
@@ -19,6 +20,9 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src.jpeg_cache import encode, open_video, write_video
 
 REPO = "https://huggingface.co/%sdatasets/JeffreyChou/MM-AU/"
 REV = "540cb1277cb70e91a7022abe852decb3ee9adb0a"    # the version of the dataset that all caches were built from
@@ -109,25 +113,28 @@ def feed(sink, tmp, ahead, state):
             pass
 
 
-def convert(key, src, cache, jpg):
+def convert(key, src, cache, jpg, size=SIZE):
     """Frames <src>/NNNN.png -> npy (and small JPEGs). Returns (key, file numbers, bad frames)."""
     files = sorted(os.listdir(src), key=lambda f: int(os.path.splitext(f)[0]))
     ts = [int(os.path.splitext(f)[0]) for f in files]
-    buf, bad, hw = np.empty((len(files), SIZE, SIZE, 3), np.uint8), [], None
+    buf, bad, hw = np.empty((len(files), size, size, 3), np.uint8), [], None
     if jpg:
         os.makedirs(os.path.join(jpg, key), exist_ok=True)
     for i, f in enumerate(files):
         try:
             with Image.open(os.path.join(src, f)) as im:
                 im = im.convert("RGB"); hw = im.size[::-1]
-                buf[i] = np.asarray(im.resize((SIZE, SIZE), Image.BICUBIC))
+                buf[i] = np.asarray(im.resize((size, size), Image.BICUBIC))
                 if jpg:
                     k = 256 / min(im.size)
                     im.resize((round(im.width * k), round(im.height * k)), Image.BICUBIC).save(os.path.join(jpg, key, f"{ts[i]:04d}.jpg"), quality=92)
         except Exception:
             bad.append(ts[i]); buf[i] = buf[i - 1] if i else 0          # repeat the previous frame, as for DoTA
-    out = os.path.join(cache, key + ".npy")
-    np.save(out + ".tmp.npy", buf); os.replace(out + ".tmp.npy", out)
+    if size == SIZE:
+        out = os.path.join(cache, key + ".npy")
+        np.save(out + ".tmp.npy", buf); os.replace(out + ".tmp.npy", out)
+    else:
+        write_video(os.path.join(cache, key + ".jpgs"), [encode(f) for f in buf])
     json.dump({"files": ts, "bad": bad, "hw": hw}, open(os.path.join(cache, key + ".json"), "w"))
     shutil.rmtree(src)
     return key, len(ts), len(bad)
@@ -204,7 +211,7 @@ def stream(a, meta, cache, jpg, tmp):
 
     def submit(k):
         slots.acquire()
-        fu = pool.submit(convert, k, os.path.join(tmp, k), cache, jpg)
+        fu = pool.submit(convert, k, os.path.join(tmp, k), cache, jpg, a.size)
         fu.add_done_callback(lambda f: (slots.release(), None if f.exception() else finished.put(f.result()[0]))); jobs.append(fu)
         if len(jobs) % 100 == 0:
             print(f"{len(jobs)} clips found", flush=True)
@@ -256,7 +263,7 @@ def write_index(a, meta, cache):
             gaps.append(k)
         y = ((ts >= m["start_file"]) & (ts <= m["end_file"])).astype(int)
         on = np.flatnonzero(y); s, e = (int(on[0]), int(on[-1]) + 1) if len(on) else (-1, -1)
-        assert np.load(os.path.join(cache, k + ".npy"), mmap_mode="r").shape == (len(ts), SIZE, SIZE, 3), k
+        assert open_video(cache, k).shape == (len(ts), a.size, a.size, 3), k
         videos[k] = {**m, "num_frames": len(ts), "labels": y.tolist(), "anomaly_start": s, "anomaly_end": e, "bad_frames": d["bad"],
                      "source_hw": d["hw"], **({"files": d["files"]} if k in gaps else {})}
     ref = pd.read_csv(os.path.join(a.root, "raw_anno", "DADA2K_my_split", "frame_level_anno_val.csv"))
@@ -267,7 +274,7 @@ def write_index(a, meta, cache):
             same = np.array_equal(ts, g["filename"].str[:4].astype(int)) and np.array_equal(np.array(videos[k]["labels"])[45:], (g["cat"] > 0).astype(int))
             if not same:
                 differ.append(k)
-    json.dump({"size": SIZE, "fps": 30, "source": "JeffreyChou/MM-AU DADA-2000_chunks", "splits": "Simple-TAD D2K.zip", "videos": videos},
+    json.dump({"size": a.size, "fps": 30, "source": "JeffreyChou/MM-AU DADA-2000_chunks", "splits": "Simple-TAD D2K.zip", "videos": videos},
               open(os.path.join(cache, "index.json"), "w"))
     n = {s: sum(v["subset"] == s for v in videos.values()) for s in ("train", "test")}
     rep = {"videos": n, "frames": sum(v["num_frames"] for v in videos.values()), "missing": missing, "numbering_gaps": gaps,
@@ -283,9 +290,10 @@ def main():
     ap.add_argument("--root", default="data/DADA2000"); ap.add_argument("--tmp", default=None)
     ap.add_argument("--workers", type=int, default=os.cpu_count()); ap.add_argument("--ahead", type=int, default=4)
     ap.add_argument("--shards", help="folder on Drive for finished clips; also restored from"); ap.add_argument("--shard-size", type=int, default=100)
-    ap.add_argument("--no-jpeg", action="store_true"); ap.add_argument("--test-only", action="store_true", help="only the 1,023 test clips"); ap.add_argument("--local-archive"); ap.add_argument("--allow-partial", action="store_true")
+    ap.add_argument("--size", type=int, default=SIZE); ap.add_argument("--no-jpeg", action="store_true"); ap.add_argument("--test-only", action="store_true", help="only the 1,023 test clips"); ap.add_argument("--local-archive"); ap.add_argument("--allow-partial", action="store_true")
     a = ap.parse_args()
-    cache, jpg, tmp = os.path.join(a.root, "cache_128"), None if a.no_jpeg else os.path.join(a.root, "frames_256"), a.tmp or os.path.join(a.root, "tmp")
+    assert a.size == SIZE or not a.shards, "--shards works for the 128 px cache only"
+    cache, jpg, tmp = os.path.join(a.root, f"cache_{a.size}"), None if a.no_jpeg else os.path.join(a.root, "frames_256"), a.tmp or os.path.join(a.root, "tmp")
     for d in filter(None, (cache, jpg, tmp)):
         os.makedirs(d, exist_ok=True)
     meta = read_anno(a.root); t0 = time.time()

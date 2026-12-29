@@ -153,3 +153,17 @@ Ngày 2026-12-25, tải lại một mẩu nhỏ từ đúng các nguồn trên r
 **Chưa thử:** tải lại trọn vẹn cả ba bộ, và chạy lại `match` / `sequences` trên GPU.
 Rủi ro còn lại: nguồn bị gỡ, nhất là bản DoTA trên Kaggle. Khi đó mã băm chỉ giúp nhận ra dữ liệu đúng chứ không khôi phục được dữ liệu.
 Muốn chắc chắn thì chép `data/DoTA/cache_128` (22 GB) sang ổ khác hoặc Google Drive trước khi xóa.
+
+## 7. Bản 256 px (để train ở 224)
+Ghi ngày 2026-12-30. Tỉ lệ giữ như bản cũ: 128 → 112 thành 256 → 224. Phép lọc trùng vẫn dùng kết quả ở 128 px; bản 256 chỉ lấy đúng 3.033 clip CAP đã chọn.
+
+| Bộ | Lệnh | Kết quả |
+|---|---|---|
+| DoTA | `python tools/build_jpeg_cache.py --out data/DoTA/cache_256 --size 256` (cần file zip ở mục 4.1) | `data/DoTA/cache_256/*.jpgs` |
+| CAP | `python tools/data_manifest.py restore-cap`, rồi `build_cap_cache.py stream --out data/CAP --group <nhóm> --size 256` cho cả 5 nhóm ở mục 4.3 | `data/CAP/frames_256/*.jpgs` |
+| DADA test | `python tools/build_dada_cache.py --root data/DADA2000 --workers 8 --no-jpeg --test-only --size 256` | `data/DADA2000/cache_256/*.jpgs` |
+
+- `.jpgs` là JPEG q95 cho từng video (`src/jpeg_cache.py`), nhỏ hơn `.npy` nhiều lần. Code đọc được cả hai loại.
+- Trên server: `./oneshot/run_224.sh cache` làm cả DoTA và CAP. DADA chỉ cần khi chấm zero-shot.
+- Trên Colab: `cache_256` của DoTA (4 file tar) nằm ở Drive `VAD/data/`; `colab/setup_data224.sh` kiểm tra chúng rồi tạo thêm `cap_256.tar` và `dada_256.tar` (máy CPU).
+- Kiểm tra: `python tools/check_cache.py data/DoTA/cache_256` và `python tools/build_cap_cache.py check --out data/CAP --size 256`. `data_manifest.py check` chỉ dùng cho bản 128.
