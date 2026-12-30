@@ -235,6 +235,7 @@ def main(argv=None):
         if is_best:
             atomic_torch_save({k: ck[k] for k in ("origin", "model", "epoch", "config")}, best)
         atomic_torch_save(ck, last)
+        atomic_torch_save(ck, os.path.join(out, "checkpoints", f"backup_{ep % 2}.pth"))   # if a lost VM leaves last.pth cut on Drive (tools/pick_checkpoint.py)
         elog.write({"epoch": ep, "train_auc_dota": round(tr[0], 5), "train_auc_cap": round(tr[1], 5), **{f"train_{k}": round(v, 5) for k, v in tot.items()}, **{f"val_{k}": m[k] for k in KEYS},
                     "is_best": is_best, "elapsed_h": round(ck["elapsed_s"] / 3600, 4)})
         log.info(f"=== epoch {ep}: train AUC DoTA {tr[0]:.4f} CAP {tr[1]:.4f} | val " + " ".join(f"{k} {m[k]:.4f}" for k in KEYS) + f" | best {best_m:.4f}@{best_ep} | {ck['elapsed_s'] / 3600:.2f} h")

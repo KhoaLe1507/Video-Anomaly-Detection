@@ -13,6 +13,7 @@ echo "== $(date -u) commit $(git rev-parse --short HEAD) | at most ${MAX_HOURS:=
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 [ "$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -1)" -ge 39000 ] || { echo "a GPU with 40 GB is needed"; exit 1; }
 [ -f $D/data/cap_256.ok ] || { echo "cap_256 is missing or incomplete on Drive: run colab/setup_data224.sh first"; exit 1; }
+python tools/pick_checkpoint.py "$OUT" || exit 1                       # before the long restore: a damaged last.pth is replaced by its backup
 CACHE_SIZE=256 bash colab/bootstrap.sh
 python tools/data_manifest.py restore-cap
 [ -d data/CAP/frames_256 ] || for t in $D/data/cap_256.*.tar; do tar -xf "$t" -C data/CAP; done
@@ -37,6 +38,7 @@ fi
 echo "== training, gradients in $ACC parts"
 for i in 1 2 3; do
   left=$(python -c "print(int($START + $MAX_HOURS * 3600 - $(date +%s)))"); [ "$left" -gt 60 ] || break
+  python tools/pick_checkpoint.py "$OUT" || exit 1
   R=""; [ -f "$OUT/checkpoints/last.pth" ] && R="--resume"
   rc=0; timeout "$left" python -m oneshot.train --config "oneshot/configs/$N.yaml" $R --set data.num_workers=$W train.accumulate=$ACC output_dir="$OUT" || rc=$?
   [ $rc = 0 ] && { echo "== TRAINING FINISHED"; break; }
