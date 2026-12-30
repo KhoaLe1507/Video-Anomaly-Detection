@@ -31,7 +31,7 @@ echo "-- frame cache"
 if [ "${SKIP_DOTA_CACHE:-0}" = 1 ]; then
   echo "DoTA cache skipped (SKIP_DOTA_CACHE=1)"
 elif [ "${CACHE_SIZE:-128}" != 128 ]; then        # sharded cache written by save_cache.sh with SHARDS=n
-  C=cache_$CACHE_SIZE; n=$(ls "$DRIVE/data/$C".*of*.tar 2>/dev/null | sed 's/.*of\([0-9]*\)\.tar/\1/' | sort -u)
+  C=cache_$CACHE_SIZE; n=$({ ls "$DRIVE/data/$C".*of*.tar 2>/dev/null || true; } | sed 's/.*of\([0-9]*\)\.tar/\1/' | sort -u)
   if [ -f "data/DoTA/.${C}_ready" ]; then echo "$C already on local SSD"
   elif [ -n "$n" ] && [ "$(ls "$DRIVE/data/$C".*of"$n".tar | wc -l)" = "$n" ]; then
     mkdir -p data/DoTA && t0=$(date +%s)
