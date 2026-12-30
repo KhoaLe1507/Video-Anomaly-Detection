@@ -33,6 +33,8 @@ Online, không làm mượt, mỗi model một seed. DADA-2000 là zero-shot, **
 - **Chưa ablate** từng loss, nên chưa biết phần nào đem lại lợi ích.
 
 ## 4. Việc đang dở
+**Kế hoạch và thứ tự chạy mới nhất: `docs/ABLATION_PLAN.md` (người dùng chốt 2026-12-30), thay cho "Thứ tự đề xuất" bên dưới. Chưa run nào trong đó được phép chạy: hỏi trước từng run.**
+
 Trạng thái dưới đây lấy từ log trên git. **Chưa rõ các run này còn chạy trên server hay không**: hỏi người dùng hoặc kiểm tra `tmux ls`, `nvidia-smi` và log trước khi khởi động, để không chạy trùng.
 
 | Run | Trả lời câu hỏi | Trạng thái trong log | Lệnh |
@@ -64,7 +66,7 @@ Lưu ý khi chạy:
 - Xong thì chấm test một lần cho model cuối: `python -m oneshot.train --config <config> --eval test`, rồi `python -m oneshot.eval_dada --run <thư mục run>`.
 
 ## 4b. Run A và R(2+1)D ở 224 px (người dùng yêu cầu 2026-12-30, chạy trên Colab)
-Trạng thái: code đã test trên CPU, **chưa train**. Khởi tạo ngẫu nhiên, giữ nguyên công thức của bản 112; chỉ đổi cỡ ảnh, cache và số lần tích lũy gradient (vẫn 32 video mỗi lần cập nhật).
+Trạng thái: **run A 224 đang train trên Colab A100 từ 2026-12-30** (22 phút/epoch, tự dừng sau 10 giờ ở khoảng epoch 26, chạy lại cell để train tiếp); R(2+1)D 224 chưa train. Khởi tạo ngẫu nhiên, giữ nguyên công thức của bản 112; chỉ đổi cỡ ảnh, cache và số lần tích lũy gradient (vẫn 32 video mỗi lần cập nhật).
 
 | | Config | Colab (GPU 40 GB) | RTX 5060 Ti 16 GB |
 |---|---|---|---|
