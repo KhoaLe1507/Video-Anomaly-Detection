@@ -9,3 +9,4 @@ model:
   size: 224
 train:
   accumulate: 4
+  stop_epoch: 50           # same 80-epoch learning-rate schedule, ends early: run A at 112 px was best at epoch 37
