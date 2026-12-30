@@ -113,6 +113,8 @@ Server: Linux, 2x RTX 5060 Ti 16 GB, 32 CPU, Torch 2.14.0+cu130.
 
 ## 8. Lưu ý khi báo cáo số
 - So với Simple-TAD là so qua bài báo: họ dùng ảnh 224, ta 112. Các điểm chưa rõ về cách họ đánh giá nằm ở mục Caveats của `README.md`.
+- Simple-TAD không phát hành điểm từng frame, chỉ có trọng số. `tools/score_simpletad.py` chấm lại các model đó trên DoTA test và so theo cặp (AUC, `pm_auc`, t>=15); đã kiểm tra khớp code của họ trên 1 video, **chưa chạy đủ 1.402 video**. Chỉ dùng `pm_auc` của họ khi AUC công bố được tái tạo.
+- Code của Simple-TAD giữ checkpoint có AUROC cao nhất trên `val_split.txt`, tức chính 1.402 video test (`datasets_frame.py` dòng 216-222, `run_frame_finetuning.py` dòng 681); mình chọn trên val riêng.
 - Run A có thêm CAP; so với model chỉ dùng DoTA thì lấy run B.
 - 1.399/1.402 video test DoTA có chung nguồn YouTube với train (đặc điểm của split chính thức).
 - Chỉ dùng số thứ tự frame, không cần ảnh, đã được khoảng 0.75-0.78 AUC trên DoTA: luôn kèm `pm_auc`.
