@@ -1,0 +1,13 @@
+# Run A3: the network rebuilt for 224 px (oneshot/pyramid.py), random init. Data, losses, augmentation, schedule and checkpoint rule as run A (dota_cap.yaml).
+base: dota_cap_224.yaml
+output_dir: outputs/oneshot/dota_cap_a3
+model:
+  arch: a3
+  dims: [32, 64, 128, 192, 256, 512]     # 112, 56, 28 (conv) | 28, 14, 7 (attention)
+  depths: [1, 2, 1, 2, 6, 2]
+  heads: [6, 8, 16]
+  windows: [7, 14, 7]                    # 14 at 14x14 and 7 at 7x7: the whole frame
+  grad_checkpoint: false
+train:
+  accumulate: 1
+  stop_epoch: 50

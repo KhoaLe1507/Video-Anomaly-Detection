@@ -9,10 +9,11 @@ from movad_scratch.train import load_config
 from src.jpeg_cache import encode, write_video
 from .data import Pairs, Whole
 from .model import make_model
+from .res_tests_util import flat
 from .train import score_videos
 
 torch.manual_seed(0); torch.set_num_threads(4)
-SKIP = {"output_dir", "size", "cache_dir", "cap_frames", "accumulate"}
+SKIP = {"output_dir", "size", "cache_dir", "cap_frames", "accumulate", "stop_epoch"}
 
 
 g = []
@@ -24,10 +25,6 @@ for ck in (True, 4, 0):
     g.append([q.grad for q in m.parameters() if q.grad is not None])
 assert all(torch.allclose(a, b, rtol=1e-4, atol=1e-6) for h in g[1:] for a, b in zip(g[0], h, strict=True))
 print("grad_checkpoint true / 4 / 0: same gradients")
-
-
-def flat(d, p=""):
-    return {k2: v2 for k, v in d.items() for k2, v2 in (flat(v, p + k + ".") if isinstance(v, dict) else {p + k: v}).items()}
 
 
 for small, large, parts in (("dota_cap", "dota_cap_224", 4), ("r2p1d_cap", "r2p1d_cap_224", 8)):

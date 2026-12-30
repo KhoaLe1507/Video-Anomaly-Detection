@@ -41,7 +41,7 @@ def score_videos(model, ds, device, amp, workers=0, batch=None):
     """Online score of every frame: the last step of the window that ends there. Frames 1..14 use the shorter past they have
     (earlier steps of the first two windows), never copies of frame 0; frame 0 gets 0 (it is in no metric that skips t < 4)."""
     was, F, rows = model.training, model.frames, []
-    batch = batch or max(1, 48 * 112 ** 2 // model.size ** 2)         # windows at once: 48 at 112 px, 12 at 224 px
+    batch = batch or getattr(model, "eval_windows", None) or max(1, 48 * 112 ** 2 // model.size ** 2)         # windows at once: 48 at 112 px, 12 at 224 px
     model.eval()
     for x, i in DataLoader(ds, batch_size=1, num_workers=workers, pin_memory=amp):
         x, n = x[0].to(device), x.shape[2]

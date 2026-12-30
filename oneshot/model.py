@@ -78,7 +78,7 @@ class SwinBlock(nn.Module):
         nw, N = x.shape[1:3]
         q, k, v = self.qkv(x).view(B * nw, N, 3, self.h, C // self.h).permute(2, 0, 3, 1, 4)           # 4-D: the fused kernels refuse 5-D input
         m = self.bias[self.rel[:N, :N]].permute(2, 0, 1)[None].to(q.dtype).masked_fill(self.block[:, None, :N, :N], -1e4)    # [nw,h,N,N]
-        m = m[None].expand(B, -1, -1, -1, -1).reshape(B * nw, self.h, N, N)
+        m = m[None].expand(B, -1, -1, -1, -1).reshape(B * nw, self.h, N, N)                            # one window: a view, not a copy
         x = self.out(F.scaled_dot_product_attention(q, k, v, attn_mask=m).transpose(1, 2).reshape(B, nw, N, C))
         x = x.view(B, H // w, W // w, T, w, w, C).permute(0, 3, 1, 4, 2, 5, 6).reshape(B, T, H, W, C)
         return torch.roll(x, (s, s), (2, 3)) if s else x
@@ -100,6 +100,8 @@ class Merge(nn.Module):
 
 
 class ConvSwin(nn.Module):
+    patch = PATCH
+
     def __init__(self, frames=16, size=112, dims=(64, 128, 256, 512), depths=(2, 2, 6, 2), heads=(8, 16), drop_path_rate=0.2, dropout=0.3, latent=256,
                  grad_checkpoint=False):
         super().__init__()
@@ -170,16 +172,17 @@ class ConvSwin(nn.Module):
                 m.momentum = o
 
     def reconstruct(self, x, ratio):
-        """Loss of predicting masked 16x16 patches (the same places in all frames, as in VideoMAE), each patch normalized to mean 0, std 1."""
+        """Loss of predicting masked patches of self.patch pixels (the same places in all frames, as in VideoMAE), each patch normalized to mean 0, std 1."""
         B, _, T, S, _ = x.shape
-        n = S // PATCH
+        P = self.patch
+        n = S // P
         k = round(ratio * n * n)
         m = torch.zeros(B, n * n, dtype=torch.bool, device=x.device).scatter_(1, torch.rand(B, n * n, device=x.device).argsort(1)[:, :k], True).view(B, n, n)
-        mx = m.repeat_interleave(PATCH, 1).repeat_interleave(PATCH, 2)[:, None, None]
+        mx = m.repeat_interleave(P, 1).repeat_interleave(P, 2)[:, None, None]
         with self.frozen_bn():
             p = self.pixels(self.backbone(torch.where(mx, self.mask_rgb.to(x.dtype)[None, :, None, None, None], x))[1]).float()   # [B,T/2,n,n,2*P*P*3]
         with torch.no_grad():
-            t = x.float().view(B, 3, T // 2, 2, n, PATCH, n, PATCH).permute(0, 2, 4, 6, 3, 5, 7, 1).flatten(4)
+            t = x.float().view(B, 3, T // 2, 2, n, P, n, P).permute(0, 2, 4, 6, 3, 5, 7, 1).flatten(4)
             t = (t - t.mean(-1, keepdim=True)) / (t.var(-1, keepdim=True) + 1e-4).sqrt()
         sel = m[:, None].expand(-1, T // 2, -1, -1)
         return F.mse_loss(p[sel], t[sel])
@@ -192,9 +195,13 @@ class ConvSwin(nn.Module):
 
 
 def make_model(M):
-    """Model of a config's model section: Conv-Swin, or the R(2+1)D-18 trunk with the same heads (model.arch: r2plus1d)."""
+    """Model of a config's model section: Conv-Swin, the R(2+1)D-18 trunk with the same heads (model.arch: r2plus1d), or run A3 for 224 px (a3)."""
     M = dict(M)
-    if M.pop("arch", "convswin") == "r2plus1d":
+    arch = M.pop("arch", "convswin")
+    if arch == "a3":
+        from .pyramid import PyramidSwin
+        return PyramidSwin(**M)
+    if arch == "r2plus1d":
         from .r2plus1d import R2Plus1D
         return R2Plus1D(**M)
     return ConvSwin(**M)

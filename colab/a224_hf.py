@@ -5,7 +5,7 @@
   python colab/a224_hf.py pull-data VAD_DIR    DoTA is unpacked into data/DoTA, the CAP tars go to VAD_DIR/data; every train and val video is checked
   python colab/a224_hf.py push-run  VAD_DIR
   python colab/a224_hf.py loop      VAD_DIR    push-run after every epoch
-Environment: HF_DATA, HF_RUN (user/name). Token: /content/.hf_token
+Environment: HF_DATA, HF_RUN (user/name), RUN_NAME (default dota_cap_224; dota_cap_a3 = run A3, which may start without a checkpoint). Token: /content/.hf_token
 A free account holds 100 GB of private files and DoTA + CAP need 104, so two of the four DoTA shards leave out the test videos (training never reads them).
 The complete shards stay on Drive. The test set is scored on Drive or on the server, not here.
 """
@@ -16,7 +16,7 @@ from huggingface_hub import HfApi, hf_hub_download, snapshot_download
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 TOKEN = open(os.environ.get("HF_TOKEN_FILE", "/content/.hf_token"), encoding="utf-8-sig").read().strip()
-DATA, RUN, NAME = os.environ["HF_DATA"], os.environ["HF_RUN"], "dota_cap_224"
+DATA, RUN, NAME = os.environ["HF_DATA"], os.environ["HF_RUN"], os.environ.get("RUN_NAME", "dota_cap_224")
 DRIVE = os.environ.get("VAD", "/content/drive/MyDrive/VAD")
 DOTA = os.path.join(ROOT, "data/DoTA"); GROUPS = ("1-10", "11", "12-42", "43", "44-62")
 FULL, SMALL = "cache_256.%dof4.tar", "cache_256.%dof4.trainval.tar"
@@ -132,17 +132,19 @@ def push_run(vad):
 def pull_run(vad):
     private()
     if not api.file_exists(RUN, f"{NAME}/checkpoints/last.pth", repo_type="model"):
+        if NAME == "dota_cap_a3":
+            return say("new run: nothing on Hugging Face yet")
         sys.exit("no checkpoint on Hugging Face: run `push` first")
     t = os.path.join(vad, "_dl"); snapshot_download(RUN, repo_type="model", allow_patterns=f"{NAME}/*", local_dir=t, token=TOKEN)
     shutil.copytree(os.path.join(t, NAME), os.path.join(vad, "outputs/oneshot", NAME), dirs_exist_ok=True); shutil.rmtree(t); say("run restored")
 
 
 def loop(vad):
-    p = os.path.join(vad, "outputs/oneshot", NAME, "checkpoints/last.pth"); seen = os.path.getmtime(p)
+    p = os.path.join(vad, "outputs/oneshot", NAME, "checkpoints/last.pth"); seen = os.path.getmtime(p) if os.path.exists(p) else None
     while True:
         time.sleep(60)
         try:
-            m = os.path.getmtime(p)
+            m = os.path.getmtime(p) if os.path.exists(p) else None
             if m != seen:
                 time.sleep(30); push_run(vad); seen = m              # the epoch's line in the log comes just after last.pth
         except (Exception, SystemExit) as e:
