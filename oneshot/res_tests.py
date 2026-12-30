@@ -15,6 +15,17 @@ torch.manual_seed(0); torch.set_num_threads(4)
 SKIP = {"output_dir", "size", "cache_dir", "cap_frames", "accumulate"}
 
 
+g = []
+for ck in (True, 4, 0):
+    torch.manual_seed(0)
+    m = make_model(dict(frames=16, size=112, dims=[16, 32, 64, 128], depths=[1, 1, 4, 2], heads=[2, 4], drop_path_rate=0.2, dropout=0.3, grad_checkpoint=ck)).train()
+    x = torch.randn(2, 3, 16, 112, 112); s, e, p = m(x)
+    (s.square().sum() + e.sum() + p.square().mean() + m.reconstruct(x, 0.75)).backward()
+    g.append([q.grad for q in m.parameters() if q.grad is not None])
+assert all(torch.allclose(a, b, rtol=1e-4, atol=1e-6) for h in g[1:] for a, b in zip(g[0], h, strict=True))
+print("grad_checkpoint true / 4 / 0: same gradients")
+
+
 def flat(d, p=""):
     return {k2: v2 for k, v in d.items() for k2, v2 in (flat(v, p + k + ".") if isinstance(v, dict) else {p + k: v}).items()}
 

@@ -131,7 +131,12 @@ class ConvSwin(nn.Module):
 
     def backbone(self, x):
         """[B,3,T,S,S] -> stage 3 [B,T/2,S/8,S/8,c], stage 4 [B,T/2,S/16,S/16,d]."""
-        run = (lambda b, z: checkpoint(b, z, use_reentrant=False)) if self.ck and self.training else (lambda b, z: b(z))
+        left = (len(self.s3) + len(self.s4) if self.ck is True else int(self.ck)) if self.training else 0
+
+        def run(b, z):                                               # grad_checkpoint: true = every Swin block, n = the first n. Less memory, more time, same gradients
+            nonlocal left
+            left -= 1
+            return checkpoint(b, z, use_reentrant=False) if left >= 0 else b(z)
         x = self.d3(self.s2(self.d2(self.s1(self.stem(x))))).permute(0, 2, 3, 4, 1)
         for b in self.s3:
             x = run(b, x)

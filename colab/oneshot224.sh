@@ -3,7 +3,8 @@
 #                                                         bash colab/oneshot224_r2p1d.sh   R(2+1)D-18 at 224 px (or continue it)
 # Restores both 256 px caches, measures speed and memory, trains; checkpoints and log on Drive VAD/outputs/oneshot/<name>. Validation only.
 # MAX_HOURS (default 10): the script ends that long after its start, so that compute units are left for the test scoring; run again to continue.
-# The number of gradient parts is the smallest that fits in 40 GB (BatchNorm sees as many windows as possible) and is kept when a run continues.
+# The number of gradient parts is the smallest that fits in 40 GB (BatchNorm sees as many windows as possible); then the fastest way to compute the same
+# gradients. The choice is kept when a run continues.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 START=$(date +%s); N=${1:?config name}; shift; TRY="$*"
@@ -21,26 +22,26 @@ python tools/build_cap_cache.py check --out data/CAP --size 256
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 W=$(( $(nproc) > 4 ? $(nproc) - 2 : 2 ))
 run() { python -m oneshot.train --config "oneshot/configs/$N.yaml" "$@"; }
-ACC=""
+SET=""
 if [ -f "$OUT/checkpoints/last.pth" ]; then
-  ACC=$(python -c "import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))['train']['accumulate'])" "$OUT/config.yaml")
+  SET=$(python -c "import sys, yaml; c = yaml.safe_load(open(sys.argv[1])); print('train.accumulate=%s model.grad_checkpoint=%s' % (c['train']['accumulate'], str(c['model']['grad_checkpoint']).lower()))" "$OUT/config.yaml")
 else
-  for a in $TRY; do
-    echo "== speed and memory, gradients in $a parts"
-    if run --bench --set data.num_workers=$W train.accumulate=$a 2>&1 | tee bench.log; then
+  for t in $TRY; do                                                  # <gradient parts>:<Swin blocks computed twice to save memory>, best first
+    S="train.accumulate=${t%:*} model.grad_checkpoint=${t#*:}"; echo "== speed and memory, $S"
+    if run --bench --set data.num_workers=$W $S 2>&1 | tee bench.log; then
       m=$(grep -o '"peak_mem_gib": [0-9]*' bench.log | grep -o '[0-9]*$' || echo 99)
-      [ "$m" -lt 36 ] && { ACC=$a; break; }
+      [ "$m" -lt 36 ] && { SET=$S; break; }
     fi
-    echo "$a parts do not fit safely"
+    echo "does not fit safely"
   done
 fi
-[ -n "$ACC" ] || { echo "no setting fits"; exit 1; }
-echo "== training, gradients in $ACC parts"
+[ -n "$SET" ] || { echo "no setting fits"; exit 1; }
+echo "== training, $SET"
 for i in 1 2 3; do
   left=$(python -c "print(int($START + $MAX_HOURS * 3600 - $(date +%s)))"); [ "$left" -gt 60 ] || break
   python tools/pick_checkpoint.py "$OUT" || exit 1
   R=""; [ -f "$OUT/checkpoints/last.pth" ] && R="--resume"
-  rc=0; timeout "$left" python -m oneshot.train --config "oneshot/configs/$N.yaml" $R --set data.num_workers=$W train.accumulate=$ACC output_dir="$OUT" || rc=$?
+  rc=0; timeout "$left" python -m oneshot.train --config "oneshot/configs/$N.yaml" $R --set data.num_workers=$W $SET output_dir="$OUT" || rc=$?
   [ $rc = 0 ] && { echo "== TRAINING FINISHED"; break; }
   [ $rc = 124 ] && { echo "== TIME LIMIT of $MAX_HOURS h: stopped, continues from the last finished epoch"; break; }
   echo "crashed (rc $rc), try $i"; [ -f "$OUT/checkpoints/last.pth" ] || exit 1; sleep 20
