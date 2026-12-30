@@ -2,7 +2,7 @@
 and no weight of theirs enters our models.
 
   git clone https://github.com/tue-mps/simple-tad third_party/ext_simple-tad/simple-tad
-  python tools/score_simpletad.py score --model dapt-s                 needs the original DoTA frames; run again to continue. -> outputs/simple_tad/dapt-s/test.csv.gz
+  python tools/score_simpletad.py score --model dapt-s                 needs the original DoTA frames (--frames folder or dota-dataset.zip); run again to continue. -> outputs/simple_tad/dapt-s/test.csv.gz
   python tools/score_simpletad.py compare outputs/oneshot/dota_cap/predictions/test_best.csv.gz outputs/simple_tad/dapt-s/test.csv.gz
 
 As in their code (dota.py mode "test", run_inference_simple.py): 16 frames at 10 FPS, window ending at the scored frame, so frames 0..14 get no score;
@@ -17,6 +17,7 @@ import sys
 import time
 import types
 import urllib.request
+import zipfile
 
 import cv2
 import numpy as np
@@ -71,7 +72,21 @@ def build(name, fast=True):
 
 class Frames(Dataset):
     def __init__(self, videos, root):
-        self.videos, self.root = videos, root
+        self.videos, self.root, self.z, self.names = videos, root, None, {}
+        if root.endswith(".zip"):                                    # the Kaggle archive as it is; every worker opens it for itself
+            with zipfile.ZipFile(root) as z:
+                want = set(videos)
+                for n in z.namelist():
+                    q = n.split("/")
+                    if len(q) >= 3 and q[-2] == "images" and q[-3] in want:
+                        self.names[q[-3], q[-1]] = n
+            assert {v for v, _ in self.names} == want, "videos missing in the zip"
+
+    def read(self, v, k):
+        if not self.names:
+            return np.fromfile(f"{self.root}/{v}/images/{k:06d}.jpg", np.uint8)
+        self.z = self.z or zipfile.ZipFile(self.root)
+        return np.frombuffer(self.z.read(self.names[v, f"{k:06d}.jpg"]), np.uint8)
 
     def __len__(self):
         return len(self.videos)
@@ -82,7 +97,7 @@ class Frames(Dataset):
         t = sorted(int(os.path.splitext(os.path.basename(l["image_path"]))[0]) for l in ann)
         x = []
         for k in t:
-            im = cv2.imdecode(np.fromfile(f"{self.root}/{v}/images/{k:06d}.jpg", np.uint8), cv2.IMREAD_COLOR)
+            im = cv2.imdecode(self.read(v, k), cv2.IMREAD_COLOR)
             assert im is not None, f"unreadable: {v} frame {k}"
             x.append(cv2.cvtColor(cv2.resize(im, (224, 224), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2RGB))
         return i, torch.from_numpy(np.stack(x))                      # uint8 [T,224,224,3]
