@@ -43,13 +43,19 @@ def score_videos(model, ds, device, amp, workers=0, batch=None):
     was, F, rows = model.training, model.frames, []
     batch = batch or getattr(model, "eval_windows", None) or max(1, 48 * 112 ** 2 // model.size ** 2)         # windows at once: 48 at 112 px, 12 at 224 px
     model.eval()
+    dtype = torch.bfloat16 if not amp or torch.cuda.is_bf16_supported(including_emulation=False) else torch.float16     # T4: no bfloat16
     for x, i in DataLoader(ds, batch_size=1, num_workers=workers, pin_memory=amp):
         x, n = x[0].to(device), x.shape[2]
         s = torch.zeros(n)
         pad = max(0, F + 1 - n)                                      # very short video: repeat the last frame, outputs before it do not see it
         z = norm(torch.cat([x, x[:, -1:].expand(-1, pad, -1, -1)], 1).float()[None] / 255)[0]
         w = z.unfold(1, F, 1).permute(1, 0, 4, 2, 3)                 # [windows,3,F,S,S]
-        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=amp):
+        if dtype == torch.float16 and not rows:                      # first video: float16 must give the float32 scores
+            with torch.autocast("cuda", dtype=dtype):
+                h = model(w[:8])[0].sigmoid()
+            d = (h - model(w[:8])[0].sigmoid()).abs().max().item(); print(f"float16 against float32: largest score difference {d:.5f}", flush=True)
+            dtype = dtype if d < 0.005 else torch.float32
+        with torch.autocast("cuda", dtype=dtype, enabled=amp and dtype != torch.float32):
             o = torch.cat([model(w[a:a + batch])[0] for a in range(0, len(w), batch)]).sigmoid().cpu()
         for a in (1, 0):
             t = torch.arange(1, F, 2) + a
