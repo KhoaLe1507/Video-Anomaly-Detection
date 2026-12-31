@@ -126,7 +126,19 @@ def push_run(vad):
         api.super_squash_history(RUN, repo_type="model")             # old checkpoints would fill the quota
     except Exception as e:
         say("history not squashed:", repr(e)[:200])
+    try:
+        drop_old()
+    except Exception as e:
+        say("old checkpoints not removed:", repr(e)[:200])
     say("run saved on Hugging Face")
+
+
+def drop_old():
+    """Overwritten versions of THIS run's last.pth and best.pth keep counting against the 100 GB until deleted for good. Files in use are never touched."""
+    use = {f.lfs.sha256 for b in api.list_repo_refs(RUN, repo_type="model").branches for f in api.list_repo_tree(RUN, recursive=True, revision=b.name, repo_type="model") if getattr(f, "lfs", None)}
+    old = [f for f in api.list_lfs_files(RUN, repo_type="model") if f.filename in (f"{NAME}/checkpoints/last.pth", f"{NAME}/checkpoints/best.pth") and f.file_oid not in use]
+    if use and old:
+        api.permanently_delete_lfs_files(RUN, old, rewrite_history=False, repo_type="model"); say(f"{len(old)} overwritten checkpoints removed")
 
 
 def pull_run(vad):

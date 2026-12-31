@@ -1,0 +1,4 @@
+# r2p1d_cap.yaml continued on a rented GPU (colab/r2p1d_hub.sh): epochs 16-37, the epoch where run A peaked. Same learning-rate schedule.
+base: r2p1d_cap.yaml
+train:
+  stop_epoch: 38
