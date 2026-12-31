@@ -54,7 +54,15 @@ def main():
     videos = sorted(v for v in index if index[v]["subset"] == "test")[:a.limit]
     tag = "test" + (f"_first{a.limit}" if a.limit else "")
     t0 = time.time()
-    df = score_videos(model, Streams(videos, a.cache, model.size), dev, dev.type == "cuda", workers=4)
+    parts = os.path.join(out, "parts"); os.makedirs(parts, exist_ok=True); dfs = []      # saved every 100 videos: a lost machine continues from there
+    for k in range(0, len(videos), 100):
+        v, f = videos[k:k + 100], os.path.join(parts, f"{tag}_epoch{ck['epoch']}_{k:04d}.csv.gz")
+        if not os.path.exists(f):
+            d = score_videos(model, Streams(v, a.cache, model.size), dev, dev.type == "cuda", workers=4)
+            d.to_csv(f + ".tmp", index=False, compression="gzip"); os.replace(f + ".tmp", f)
+        dfs.append(pd.read_csv(f)); assert set(dfs[-1].video_id.str.rsplit("@", n=1).str[0]) == set(v), f"{f} holds other videos"
+        print(f"{min(k + 100, len(videos))}/{len(videos)} videos, {(time.time() - t0) / 60:.0f} min", flush=True)
+    df = pd.concat(dfs, ignore_index=True)
     vo = df.video_id.str.rsplit("@", n=1, expand=True)
     df = pd.DataFrame({"video_id": vo[0], "frame_id": df.frame_id * STRIDE + vo[1].astype(int), "anomaly_score": df.anomaly_score})
     df = df.sort_values(["video_id", "frame_id"], ignore_index=True)
