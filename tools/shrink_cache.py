@@ -1,4 +1,4 @@
-"""python tools/shrink_cache.py SRC DST [size]     256 px .jpgs cache -> .npy cache of 128 px frames (bicubic, as tools/build_cache.py), for runs begun on cache_128.
+"""python tools/shrink_cache.py SRC DST [size]     256 px cache (.npy or .jpgs) -> .npy cache of 128 px frames (bicubic, as tools/build_cache.py), for runs begun on cache_128.
 
 Not bit-identical to the cache built from the original frames: mean difference about 0.4 of 255 (docs/HANDOFF.md). Run again to continue."""
 import os, shutil, sys
@@ -23,7 +23,7 @@ def one(a):
 
 if __name__ == "__main__":
     src, dst, n = sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 128
-    os.makedirs(dst, exist_ok=True); vs = sorted(f[:-5] for f in os.listdir(src) if f.endswith(".jpgs"))
+    os.makedirs(dst, exist_ok=True); vs = sorted({os.path.splitext(f)[0] for f in os.listdir(src) if f.endswith((".jpgs", ".npy"))})
     with ProcessPoolExecutor(os.cpu_count()) as ex:
         ok = list(ex.map(one, [(src, dst, v, n) for v in vs], chunksize=8))
     if os.path.exists(os.path.join(src, "index.json")):

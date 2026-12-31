@@ -16,7 +16,7 @@ finish() {
 trap finish EXIT
 echo "== $(date -u) commit $(git rev-parse --short HEAD)"; nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 pip install -q -U huggingface_hub
-python colab/a224_hf.py pull-run $VAD; python tools/pick_checkpoint.py $O
+python colab/a224_hf.py pull-run $VAD; mkdir -p $O/reports $O/predictions $O/logs; python tools/pick_checkpoint.py $O
 SKIP_DOTA_CACHE=1 bash colab/bootstrap.sh
 [ -f data/DoTA/.cache_256_ready ] || python colab/a224_hf.py pull-data $VAD
 python tools/data_manifest.py restore-cap
