@@ -144,7 +144,7 @@ def drop_old():
 def pull_run(vad):
     private()
     if not api.file_exists(RUN, f"{NAME}/checkpoints/last.pth", repo_type="model"):
-        if NAME == "dota_cap_a3":
+        if NAME == "dota_cap_a3" or NAME.startswith("control_"):
             return say("new run: nothing on Hugging Face yet")
         sys.exit("no checkpoint on Hugging Face: run `push` first")
     t = os.path.join(vad, "_dl"); snapshot_download(RUN, repo_type="model", allow_patterns=f"{NAME}/*", local_dir=t, token=TOKEN)

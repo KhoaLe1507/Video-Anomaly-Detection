@@ -1,0 +1,6 @@
+# control_r2p1d_k400_lr1e-4.yaml on a rented GPU (colab/control_hub.sh). Same 80-epoch schedule. At most the 33 epochs that the from-scratch
+# run r2p1d_cap was given (best epoch 28), and it ends after 6 epochs without a better val AUC.
+base: control_r2p1d_k400_lr1e-4.yaml
+train:
+  stop_epoch: 33
+  patience: 6
