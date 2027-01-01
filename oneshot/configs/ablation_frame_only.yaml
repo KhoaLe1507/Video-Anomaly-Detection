@@ -1,0 +1,15 @@
+# ABLATION of run A (dota_cap.yaml): only the frame loss (event). rank, place, ego and recon are off; model, data, augmentation, EMA, schedule and
+# seed are run A's. The place map still pools features for the decision, it only gets no boxes to learn from. Compare with run A on validation.
+# Run A peaked at epoch 37, and the longest wait between two of its improvements was 6 epochs: the limits below would not have cut it short.
+base: dota_cap.yaml
+output_dir: outputs/oneshot/ablation_frame_only
+model:
+  grad_checkpoint: false      # same gradients as run A, faster, more memory (colab/ablation_hub.sh turns it on again if it does not fit)
+loss:
+  rank: 0.0
+  place: 0.0
+  ego: 0.0
+  recon: 0.0
+train:
+  stop_epoch: 40
+  patience: 6
