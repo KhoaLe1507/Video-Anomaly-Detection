@@ -1,0 +1,11 @@
+# ABLATION of run A (dota_cap.yaml): no place loss (P2). The learned place map still pools the features, but no accident boxes teach it where to look (P1 removes both).
+# Model, data, augmentation, EMA, schedule and seed are run A's. Compare with run A on validation. Same limits as the other ablations.
+base: dota_cap.yaml
+output_dir: outputs/oneshot/ablation_no_place_loss
+model:
+  grad_checkpoint: false      # same gradients as run A, faster
+loss:
+  place: 0.0
+train:
+  stop_epoch: 40
+  patience: 6

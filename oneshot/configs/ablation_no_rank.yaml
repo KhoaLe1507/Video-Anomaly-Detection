@@ -1,0 +1,11 @@
+# ABLATION of run A (dota_cap.yaml): no ranking of accident frames above normal frames of the same video.
+# Model, data, augmentation, EMA, schedule and seed are run A's. Compare with run A on validation. Same limits as the other ablations.
+base: dota_cap.yaml
+output_dir: outputs/oneshot/ablation_no_rank
+model:
+  grad_checkpoint: false      # same gradients as run A, faster
+loss:
+  rank: 0.0
+train:
+  stop_epoch: 40
+  patience: 6
