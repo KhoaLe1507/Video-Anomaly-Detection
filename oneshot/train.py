@@ -97,10 +97,14 @@ def main(argv=None):
     else:
         model = make_model(M).to(device)
     control = cfg.get("control_init")                                # pre-trained control (kinetics.py): never a from-scratch model
-    if control:
-        from .kinetics import load_kinetics
-        assert control == "kinetics400" and M.get("arch") == "r2plus1d" and "control" in os.path.basename(out)
-        load_kinetics(model)                                         # always: --resume and --eval then load their checkpoint over it
+    if control:                                                      # always loaded: --resume and --eval then load their checkpoint over it
+        assert (control, M.get("arch")) in (("kinetics400", "r2plus1d"), ("dapt-s", "dapt-s")) and "control" in os.path.basename(out)
+        if control == "dapt-s":
+            from .dapt import load_dapt as load_control
+        else:
+            from .kinetics import load_kinetics as load_control
+        load_control(model)
+    assert control or M.get("arch") != "dapt-s"
     origin = f"{ORIGIN}-control-{control}" if control else ORIGIN
 
     def load(p):
@@ -149,6 +153,9 @@ def main(argv=None):
         x = norm(color(x, D["color"], D["blur"]).flatten(0, 1))
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=cuda):
             s, e, p = model(x)
+        if place.shape[-1] == 4 * p.shape[-1]:                       # a place map on cells of 16 px (dapt.py) instead of 8 px
+            g = round(place.shape[-1] ** 0.5)
+            place = place.unflatten(-1, (g // 2, 2, g // 2, 2)).mean((-1, -3)).flatten(-2)
         yf = y.flatten(0, 1)
         r["event"] = event_loss(s, yf, src.repeat_interleave(K))
         r["rank"] = rank_loss(s.view(V, -1), y.flatten(1))
@@ -213,7 +220,7 @@ def main(argv=None):
             e = ep + k / n_up
             f = (e + 1e-3) / T["warmup_epochs"] if e < T["warmup_epochs"] else 0.5 * (1 + math.cos(math.pi * (e - T["warmup_epochs"]) / (T["epochs"] - T["warmup_epochs"])))
             for g in opt.param_groups:
-                g["lr"] = T["lr"] * max(f, 0.01)
+                g["lr"] = T["lr"] * max(f, 0.01) * g.get("scale", 1.0)
             terms, s, y, src = step(batch)
             if not all(map(math.isfinite, terms.values())):
                 raise FloatingPointError(f"non-finite loss at step {gs}: {terms}")

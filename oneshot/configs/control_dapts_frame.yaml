@@ -1,0 +1,8 @@
+# CONTROL: control_dapts_recipe.yaml with the frame loss only. Same network, start, data, augmentation, EMA, schedule and seed.
+base: control_dapts_recipe.yaml
+output_dir: outputs/oneshot/control_dapts_frame
+loss:
+  rank: 0.0
+  place: 0.0
+  ego: 0.0
+  recon: 0.0

@@ -1,0 +1,18 @@
+# CONTROL, not a model of the project: the released DAPT-VideoMAE-S encoder (oneshot/dapt.py), trained with run A's recipe (data, augmentation, all 5
+# losses, EMA). Question: does the recipe also help a pre-trained network? Compare with control_dapts_frame (the same without rank, place, ego, recon)
+# and with the authors' fine-tuned model. Allowed by the user on 2027-01-01 for this purpose only.
+# Learning rate and layer decay are the authors' (1e-3 x 64 windows / 256, 0.6), set before any result; shorter schedule than from random weights.
+base: dota_cap_224.yaml
+output_dir: outputs/oneshot/control_dapts_recipe
+control_init: dapt-s
+model:
+  arch: dapt-s
+  layer_decay: 0.6
+  grad_checkpoint: false
+train:
+  lr: 0.00025
+  epochs: 30
+  warmup_epochs: 3
+  stop_epoch: 30
+  patience: 6
+  accumulate: 2

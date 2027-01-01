@@ -134,13 +134,17 @@ class ConvSwin(nn.Module):
 
     def backbone(self, x):
         """[B,3,T,S,S] -> stage 3 [B,T/2,S/8,S/8,c], stage 4 [B,T/2,S/16,S/16,d]."""
+        return self.tail(self.s2(self.d2(self.s1(self.stem(x)))))
+
+    def tail(self, x):
+        """Stages 3 and 4, from the convolutional stage 2."""
         left = (len(self.s3) + len(self.s4) if self.ck is True else int(self.ck)) if self.training else 0
 
         def run(b, z):                                               # grad_checkpoint: true = every Swin block, n = the first n. Less memory, more time, same gradients
             nonlocal left
             left -= 1
             return checkpoint(b, z, use_reentrant=False) if left >= 0 else b(z)
-        x = self.d3(self.s2(self.d2(self.s1(self.stem(x))))).permute(0, 2, 3, 4, 1)
+        x = self.d3(x).permute(0, 2, 3, 4, 1)
         for b in self.s3:
             x = run(b, x)
         y = self.d4(x.permute(0, 4, 1, 2, 3)).permute(0, 2, 3, 4, 1)
@@ -151,14 +155,22 @@ class ConvSwin(nn.Module):
     def forward(self, x):
         """-> event logits [B,steps], ego logits [B,steps], place logits [B,steps,cells of stage 3]."""
         f3, f4 = self.backbone(x)
-        B, T, H, W, _ = f3.shape
-        z = F.gelu(self.fine(f3) + self.up(f4).repeat_interleave(2, 2).repeat_interleave(2, 3))
+        z = self.fuse(f3, f4)
         place = self.place(z).flatten(2).float()
+        return *self.judge(f4, z, place), place
+
+    def fuse(self, f3, f4):
+        """Both stages on the 14x14 grid, for the place map and for what is pooled at it."""
+        return F.gelu(self.fine(f3) + self.up(f4).repeat_interleave(2, 2).repeat_interleave(2, 3))
+
+    def judge(self, f4, z, place):
+        """-> event logits, ego logits [B,steps] from the whole view and the features at the place map."""
+        B, T = f4.shape[:2]
         w = place.softmax(-1) if self.place_pool else torch.full_like(place, 1 / place.shape[-1])
         near = torch.einsum("btn,btnc->btc", w.to(z.dtype), z.flatten(2, 3))
         g = self.pool(self.squeeze(f4).flatten(0, 1).permute(0, 3, 1, 2)).flatten(1).view(B, T, -1)
         h = self.feat(torch.cat([g, near], -1))
-        return self.event(h)[..., 0].float(), self.ego(h)[..., 0].float(), place
+        return self.event(h)[..., 0].float(), self.ego(h)[..., 0].float()
 
     @contextlib.contextmanager
     def frozen_bn(self):
@@ -175,14 +187,23 @@ class ConvSwin(nn.Module):
 
     def reconstruct(self, x, ratio):
         """Loss of predicting masked patches of self.patch pixels (the same places in all frames, as in VideoMAE), each patch normalized to mean 0, std 1."""
-        B, _, T, S, _ = x.shape
-        P = self.patch
-        n = S // P
-        k = round(ratio * n * n)
-        m = torch.zeros(B, n * n, dtype=torch.bool, device=x.device).scatter_(1, torch.rand(B, n * n, device=x.device).argsort(1)[:, :k], True).view(B, n, n)
-        mx = m.repeat_interleave(P, 1).repeat_interleave(P, 2)[:, None, None]
+        mx, hit = self.mask(x, ratio, self.patch)
         with self.frozen_bn():
             p = self.pixels(self.backbone(torch.where(mx, self.mask_rgb.to(x.dtype)[None, :, None, None, None], x))[1]).float()   # [B,T/2,n,n,2*P*P*3]
+        return self.patch_loss(p, x, hit, self.patch)
+
+    @staticmethod
+    def mask(x, ratio, P):
+        """-> pixel mask [B,1,1,S,S], patch mask [B,n,n]."""
+        B, n = len(x), x.shape[-1] // P
+        k = round(ratio * n * n)
+        m = torch.zeros(B, n * n, dtype=torch.bool, device=x.device).scatter_(1, torch.rand(B, n * n, device=x.device).argsort(1)[:, :k], True).view(B, n, n)
+        return m.repeat_interleave(P, 1).repeat_interleave(P, 2)[:, None, None], m
+
+    @staticmethod
+    def patch_loss(p, x, m, P):
+        B, _, T, S, _ = x.shape
+        n = S // P
         with torch.no_grad():
             t = x.float().view(B, 3, T // 2, 2, n, P, n, P).permute(0, 2, 4, 6, 3, 5, 7, 1).flatten(4)
             t = (t - t.mean(-1, keepdim=True)) / (t.var(-1, keepdim=True) + 1e-4).sqrt()
@@ -204,6 +225,9 @@ def make_model(M):
         assert arch in ("convswin", "r2plus1d")
         m = make_model({"arch": arch, **M}); m.place_pool = False
         return m
+    if arch == "dapt-s":                                             # pre-trained control only
+        from .dapt import DaptS
+        return DaptS(**M)
     if arch == "a3":
         from .pyramid import PyramidSwin
         return PyramidSwin(**M)
