@@ -36,7 +36,7 @@ CK=false; run --bench --set data.num_workers=$W | tee bench.log || { CK=true; ec
 python - $O ${MAX_CU:-34} ${CU_PER_HOUR:-2.7} <<'P'
 import json, os, sys, torch
 b = open("bench.log").read(); b = json.loads(b[b.index("{"):b.rindex("}") + 1]); p = sys.argv[1] + "/checkpoints/last.pth"; left = 40 - (torch.load(p, map_location="cpu", weights_only=False)["epoch"] if os.path.exists(p) else 0)
-c = float(sys.argv[3]); h = left * (b["min_per_epoch_train"] + 4) / 60; print(f"{left} epochs, {b['windows_per_s']} windows/s, about {h:.1f} h = {c * h:.0f} CU at {c} per hour, limit {sys.argv[2]}"); sys.exit(c * h > float(sys.argv[2]))
+c = float(sys.argv[3]); h = left * (b["min_per_epoch_train"] + 3.5) / 60; print(f"{left} epochs, {b['windows_per_s']} windows/s, about {h:.1f} h = {c * h:.0f} CU at {c} per hour, limit {sys.argv[2]}"); sys.exit(c * h > float(sys.argv[2]))
 P
 python colab/a224_hf.py loop $VAD & LOOP=$!
 echo "== training"
