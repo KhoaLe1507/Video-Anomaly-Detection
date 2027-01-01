@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs ON a rented GPU VM without Google Drive: an ABLATION of run A (112 px, random init), a new run or continued if Hugging Face holds a checkpoint.
-# As control_hub.sh. Before training, the config must differ from run A only in the losses. Validation only. The measured speed must fit in MAX_CU at
+# As control_hub.sh. Before training, the config must differ from run A only in the losses (and the place pooling). Validation only. The measured speed must fit in MAX_CU at
 # CU_PER_HOUR. Every epoch is saved on Hugging Face. Log: /content/ablation.log. Releases the VM 10 min after the end.
 set -euo pipefail
 cd "$(dirname "$0")/.."; R=$PWD; export VAD=/content/vad RUN_NAME=ablation_${ABLATION:-frame_only}; C=oneshot/configs/$RUN_NAME.yaml; LOOP=; O=$VAD/outputs/oneshot/$RUN_NAME
@@ -29,7 +29,7 @@ import sys
 from movad_scratch.train import load_config
 a, b = load_config("oneshot/configs/dota_cap.yaml"), load_config(sys.argv[1]); flat = lambda c: {f"{k}.{j}": v for k, d in c.items() if isinstance(d, dict) for j, v in d.items()}
 a, b = flat(a), flat(b); d = {k: (a.get(k), b.get(k)) for k in {*a, *b} if a.get(k) != b.get(k)}; print(d)
-bad = [k for k in d if not k.startswith("loss.") and k not in ("model.grad_checkpoint", "train.stop_epoch", "train.patience")]; sys.exit(f"also changed: {bad}" if bad or b.get("control_init") else 0)
+bad = [k for k in d if not k.startswith("loss.") and k not in ("model.grad_checkpoint", "train.stop_epoch", "train.patience", "model.place_pool")]; sys.exit(f"also changed: {bad}" if bad or b.get("control_init") else 0)
 P
 echo "== speed"
 CK=false; run --bench --set data.num_workers=$W | tee bench.log || { CK=true; echo "does not fit: gradient checkpointing on, as run A"; run --bench --set data.num_workers=$W model.grad_checkpoint=true | tee bench.log; }

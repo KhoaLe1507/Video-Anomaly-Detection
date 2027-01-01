@@ -1,0 +1,13 @@
+# ABLATION P1 of run A (dota_cap.yaml): no place head. The decision pools the same features with a plain average instead of the learned place map, and the
+# place loss is off. Same parameters; event, rank, ego and recon losses, data, augmentation, EMA, schedule and seed are run A's.
+# Limits as in ablation_frame_only.yaml. Compare with run A on validation.
+base: dota_cap.yaml
+output_dir: outputs/oneshot/ablation_no_place
+model:
+  grad_checkpoint: false
+  place_pool: false
+loss:
+  place: 0.0
+train:
+  stop_epoch: 40
+  patience: 6

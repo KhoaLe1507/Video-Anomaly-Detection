@@ -101,6 +101,7 @@ class Merge(nn.Module):
 
 class ConvSwin(nn.Module):
     patch = PATCH
+    place_pool = True                                                # False (ablation): plain average instead of the place map, same parameters
 
     def __init__(self, frames=16, size=112, dims=(64, 128, 256, 512), depths=(2, 2, 6, 2), heads=(8, 16), drop_path_rate=0.2, dropout=0.3, latent=256,
                  grad_checkpoint=False):
@@ -153,7 +154,8 @@ class ConvSwin(nn.Module):
         B, T, H, W, _ = f3.shape
         z = F.gelu(self.fine(f3) + self.up(f4).repeat_interleave(2, 2).repeat_interleave(2, 3))
         place = self.place(z).flatten(2).float()
-        near = torch.einsum("btn,btnc->btc", place.softmax(-1).to(z.dtype), z.flatten(2, 3))
+        w = place.softmax(-1) if self.place_pool else torch.full_like(place, 1 / place.shape[-1])
+        near = torch.einsum("btn,btnc->btc", w.to(z.dtype), z.flatten(2, 3))
         g = self.pool(self.squeeze(f4).flatten(0, 1).permute(0, 3, 1, 2)).flatten(1).view(B, T, -1)
         h = self.feat(torch.cat([g, near], -1))
         return self.event(h)[..., 0].float(), self.ego(h)[..., 0].float(), place
@@ -198,6 +200,10 @@ def make_model(M):
     """Model of a config's model section: Conv-Swin, the R(2+1)D-18 trunk with the same heads (model.arch: r2plus1d), or run A3 for 224 px (a3)."""
     M = dict(M)
     arch = M.pop("arch", "convswin")
+    if M.pop("place_pool", True) is False:
+        assert arch in ("convswin", "r2plus1d")
+        m = make_model({"arch": arch, **M}); m.place_pool = False
+        return m
     if arch == "a3":
         from .pyramid import PyramidSwin
         return PyramidSwin(**M)
